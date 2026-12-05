@@ -24,6 +24,7 @@ Budowanie opiera się na oficjalnym [systemie budowania Armbiana](https://docs.a
 | Plik | Do czego służy |
 |---|---|
 | `zbuduj-obraz-pr.sh` | Buduje obrazy od v0.6 z oficjalnego systemu budowania Armbiana, który od listopada 2026 ma obsługę LeMakera ([#11293](https://github.com/armbian/build/pull/11293), [#11294](https://github.com/armbian/build/pull/11294), [#11296](https://github.com/armbian/build/pull/11296), wszystkie przyjęte). Ekran włącza się linią `overlays=lemaker-lcd7` (`lcd5`, `lcd7-hdmi`), tak jak w oficjalnym Armbianie. Buduje też obraz konsoli [Arkada20](../arkada20/README.pl.md) (`--konsola`). |
+| `przerob-obraz.sh` | Przerabia oficjalny obraz Armbiana (pobrany, a nie zbudowany) na Arkadę20, Bosmana20 albo obraz z włączonym ekranem LeMaker, zobacz [niżej](#systemy-na-oficjalnym-obrazie-armbiana). |
 | `zbuduj-obraz.sh` | Skrypt, który robi wszystko: pobiera system budowania Armbiana, kopiuje pliki, uruchamia budowanie. |
 | `lemaker-lcd` | Skrypt do przełączania ekranów, instalowany na płytce jako `/usr/local/sbin/lemaker-lcd`. |
 | `userpatches/kernel/archive/sunxi-6.18/edt-ft5x06-retry-identify-after-bus-recovery.patch` | Poprawka jądra: sterownik dotyku raz ponawia rozpoznanie po odzyskaniu magistrali I2C przy starcie. |
@@ -52,6 +53,31 @@ Skrypt pobiera oficjalny [armbian/build](https://github.com/armbian/build) (domy
 | `--katalog KATALOG` | katalog armbian/build (domyślnie `~/armbian-build`) |
 
 Wymagania są takie same jak niżej. Cotygodniowe oficjalne obrazy Armbiana dla Banana Pro (minimal, jądro `current`) mają tę samą obsługę ekranów, gdy są zbudowane z wersji po 2026-11-10; ten skrypt służy do obrazu z XFCE, ekranu włączonego od pierwszego startu, Arkady20 albo konkretnej wersji Armbiana.
+
+## Systemy na oficjalnym obrazie Armbiana
+
+`przerob-obraz.sh` zaczyna od oficjalnego obrazu, który Armbian zbudował i wydał (z [dl.armbian.com](https://dl.armbian.com/bananapipro/archive/) albo obrazy testowe z `incoming`), a nie od źródeł. Bazą jest wtedy dokładnie to jądro, U-Boot i pakiety, które przeszły testy wydania, a w opisie wydania można podać nazwę obrazu bazowego i jego sumę kontrolną.
+
+```bash
+cd banana-a20/armbian-build
+B=https://dl.armbian.com/bananapipro/archive/Armbian_26.11.3_Bananapipro_trixie_current_6.18.65_minimal.img.xz
+./przerob-obraz.sh --obraz "$B" --konsola --ekran 7 --xz     # Arkada20
+./przerob-obraz.sh --obraz "$B" --klipper --ekran 7 --xz     # Bosman20
+./przerob-obraz.sh --obraz ~/Pobrane/Armbian_..._xfce_desktop.img.xz --ekran 7-hdmi   # tylko ekran
+```
+
+Co robi:
+
+1. Pobiera obraz (albo bierze plik z dysku) i sprawdza go z plikiem `.sha` Armbiana.
+2. Rozpakowuje go, dodaje wolne miejsce (`--miejsce`, domyślnie 3 GB) i powiększa partycję.
+3. Włącza ekran w `/boot/armbianEnv.txt` (`--ekran`, te same wartości co wyżej).
+4. Dla Arkady20 albo Bosmana20: wchodzi do systemu przez `chroot` (programy ARM działają przez QEMU) i uruchamia te same skrypty co `zbuduj-obraz-pr.sh`: `arkada20/customize-konsola.sh` albo `bosman20/customize-bosman20.sh`. Usługi nie startują w czasie instalacji, a `machine-id` i `resolv.conf` wracają na koniec do stanu z obrazu.
+5. Zapisuje w systemie `/etc/armbian-baza-przerobki.txt` (nazwa i suma obrazu bazowego).
+6. Zmniejsza z powrotem system plików i obraz. Przy pierwszym starcie Armbian rozszerza go na całą kartę, tak jak w każdym oficjalnym obrazie.
+
+Wynik trafia do `~/armbian-przerobki/` (`--wyjscie`): `Arkada20_<data>_bananapipro_trixie_<jądro>.img[.xz]`, do tego `.sha` i `.baza.txt` z obrazem bazowym. Arkada20 i Bosman20 potrzebują obrazu Debian trixie minimal, bo RetroArch, rdzenie i pakiety Pythona są zbudowane dla Debiana 13.
+
+Wymagania: `docker` (konto w grupie `docker`; montowanie obrazu odbywa się w kontenerze, tak jak w `compile.sh` Armbiana) albo uruchomienie skryptu jako root, a dla Arkady20 i Bosmana20 też `qemu-user` z `qemu-user-binfmt`. Przed Arkadą20 uruchom `../arkada20/zbuduj-rdzenie.sh` i `../arkada20/zbuduj-retroarch.sh`, przed Bosmanem20 `../bosman20/zbuduj-pakiety-python.sh`.
 
 Dalsza część tej strony opisuje `zbuduj-obraz.sh` (obrazy do v0.5, przełączanie ekranów poleceniem `lemaker-lcd`).
 

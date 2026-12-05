@@ -24,6 +24,7 @@ The build is based on the official [Armbian build framework](https://docs.armbia
 | File | Purpose |
 |---|---|
 | `zbuduj-obraz-pr.sh` | Builds the images since v0.6 from the official Armbian build framework, which includes the LeMaker support since November 2026 ([#11293](https://github.com/armbian/build/pull/11293), [#11294](https://github.com/armbian/build/pull/11294), [#11296](https://github.com/armbian/build/pull/11296), all merged). The panel is enabled with `overlays=lemaker-lcd7` (`lcd5`, `lcd7-hdmi`), as in official Armbian. Also builds the [Arkada20](../arkada20/README.md) game console image (`--konsola`). |
+| `przerob-obraz.sh` | Turns an official Armbian image (downloaded, not built) into Arkada20, Bosman20 or an image with a LeMaker panel enabled, see [below](#systems-on-top-of-an-official-armbian-image). |
 | `zbuduj-obraz.sh` | Script that does everything ("build image"): downloads Armbian build, copies the files, starts the build. |
 | `lemaker-lcd` | Panel switch script installed on the board as `/usr/local/sbin/lemaker-lcd`. |
 | `userpatches/kernel/archive/sunxi-6.18/edt-ft5x06-retry-identify-after-bus-recovery.patch` | Kernel patch: the touch driver retries the identification once after the I2C bus recovery at boot. |
@@ -52,6 +53,31 @@ The script fetches the official [armbian/build](https://github.com/armbian/build
 | `--katalog DIR` | armbian/build folder (default `~/armbian-build`) |
 
 The requirements are the same as below. The weekly official Armbian images for the Banana Pro (minimal, `current` kernel) contain the same LCD support once they are built from a version after 2026-11-10; this script is for the XFCE image, a panel enabled from the first boot, Arkada20 or a fixed Armbian version.
+
+## Systems on top of an official Armbian image
+
+`przerob-obraz.sh` starts from an official image that Armbian built and released (from [dl.armbian.com](https://dl.armbian.com/bananapipro/archive/) or the test images in `incoming`), not from the sources. The base is then exactly the kernel, U-Boot and packages that were tested for the release, and the release notes can name the base image and its checksum.
+
+```bash
+cd banana-a20/armbian-build
+B=https://dl.armbian.com/bananapipro/archive/Armbian_26.11.3_Bananapipro_trixie_current_6.18.65_minimal.img.xz
+./przerob-obraz.sh --obraz "$B" --konsola --ekran 7 --xz     # Arkada20
+./przerob-obraz.sh --obraz "$B" --klipper --ekran 7 --xz     # Bosman20
+./przerob-obraz.sh --obraz ~/Downloads/Armbian_..._xfce_desktop.img.xz --ekran 7-hdmi   # only the panel
+```
+
+What it does:
+
+1. Downloads the image (or takes a local file) and checks it against Armbian's `.sha` file.
+2. Unpacks it, adds free space (`--miejsce`, 3 GB by default) and grows the partition.
+3. Enables the panel in `/boot/armbianEnv.txt` (`--ekran`, same values as above).
+4. For Arkada20 or Bosman20: enters the system with `chroot` (ARM programs run through QEMU) and runs the same scripts as `zbuduj-obraz-pr.sh`: `arkada20/customize-konsola.sh` or `bosman20/customize-bosman20.sh`. Services are not started during the installation, `machine-id` and `resolv.conf` are put back afterwards.
+5. Writes `/etc/armbian-baza-przerobki.txt` into the system (base image name and checksum).
+6. Shrinks the file system and the image again. On the first boot Armbian grows it to the whole card, as with every official image.
+
+The result goes to `~/armbian-przerobki/` (`--wyjscie`): `Arkada20_<date>_bananapipro_trixie_<kernel>.img[.xz]`, plus `.sha` and `.baza.txt` with the base image. Arkada20 and Bosman20 need a Debian trixie minimal image, because RetroArch, the cores and the Python packages are built for Debian 13.
+
+Requirements: `docker` (your account in the `docker` group; mounting the image happens in a container, as in Armbian's `compile.sh`) or running the script as root, and `qemu-user` with `qemu-user-binfmt` for Arkada20 and Bosman20. Before Arkada20 run `../arkada20/zbuduj-rdzenie.sh` and `../arkada20/zbuduj-retroarch.sh`, before Bosman20 `../bosman20/zbuduj-pakiety-python.sh`.
 
 The rest of this page describes `zbuduj-obraz.sh` (images up to v0.5, panel switching with `lemaker-lcd`).
 
