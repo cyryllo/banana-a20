@@ -8,6 +8,13 @@ Obraz to oficjalny **Armbian minimal (Debian 13 trixie)** dla Banana Pi Pro z za
 
 > **Ekranis Solo** to wersja na jeden ekran systemu **Ekranis**, który zarządza wieloma ekranami z jednego serwera. Kod obu przechodzi ostatnie testy i niedługo zostanie opublikowany na GitHubie autora. Do tego czasu źródła Ekranis Solo są dołączone do każdego wydania tego obrazu (AGPL-3.0).
 
+<table>
+<tr>
+<td width="50%"><img src="zrzuty/panel-pl.png" alt="Panel Ekranis Solo"><br><sub>Panel: stan ekranu, co wyświetlać, pliki w kolejności playlisty</sub></td>
+<td width="50%"><img src="zrzuty/logowanie-pl.png" alt="Logowanie"><br><sub>Logowanie z podpowiedzią domyślnych danych</sub></td>
+</tr>
+</table>
+
 ## Co dostajesz
 
 - playlistę filmów (MP4, MKV, MOV, WEBM) i zdjęć (JPG, PNG, GIF, WEBP) w pętli albo jedną stronę WWW na pełnym ekranie

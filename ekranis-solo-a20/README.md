@@ -8,6 +8,13 @@ The image is the official **Armbian minimal (Debian 13 trixie)** for the Banana 
 
 > **Ekranis Solo** is the single-screen version of **Ekranis**, a system that manages many screens from one server. The source code of both is going through its final tests and will soon be published on the author's GitHub. Until then the source of Ekranis Solo is attached to every release of this image (AGPL-3.0).
 
+<table>
+<tr>
+<td width="50%"><img src="zrzuty/panel-en.png" alt="Ekranis Solo panel"><br><sub>The panel: screen status, what to show, files in playlist order</sub></td>
+<td width="50%"><img src="zrzuty/logowanie-en.png" alt="Login"><br><sub>Login, with the default data shown until you change them</sub></td>
+</tr>
+</table>
+
 ## What you get
 
 - a playlist of videos (MP4, MKV, MOV, WEBM) and pictures (JPG, PNG, GIF, WEBP) in a loop, or one web page full screen
