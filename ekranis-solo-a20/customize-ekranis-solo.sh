@@ -18,14 +18,6 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -q --no-install-recommends cog "${SRC}"/ekranis-solo_*_all.deb
 
-# CO: link "Kod zrodlowy" w stopce panelu (AGPL) prowadzi do opisu obrazu,
-# gdzie jest archiwum zrodel dolaczone do wydania.
-install -d /etc/systemd/system/ekranis-solo-panel.service.d
-cat > /etc/systemd/system/ekranis-solo-panel.service.d/zrodlo.conf <<- 'EOF'
-	[Service]
-	Environment=EKRANIS_SOLO_ZRODLO=https://github.com/cyryllo/banana-a20/tree/master/ekranis-solo-a20
-EOF
-
 apt-get install -y -q --no-install-recommends network-manager sudo > /dev/null
 
 # CO: konto admin/ekranis do SSH, zmiana hasla przy pierwszym logowaniu;

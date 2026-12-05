@@ -6,7 +6,7 @@ A ready **kiosk image** for the LeMaker Banana Pro (Banana Pi Pro, Allwinner A20
 
 The image is the official **Armbian minimal (Debian 13 trixie)** for the Banana Pi Pro with **Ekranis Solo** installed as a package. Kernel, U-Boot and system packages are exactly Armbian's, so `apt upgrade` keeps working.
 
-> **Ekranis Solo** is the single-screen version of **Ekranis**, a system that manages many screens from one server. The source code of both is going through its final tests and will soon be published on the author's GitHub. Until then the source of Ekranis Solo is attached to every release of this image (AGPL-3.0).
+> **Ekranis Solo** is the single-screen version of **Ekranis**, a system that manages many screens from one server. Ekranis Solo is open source (AGPL-3.0): [github.com/cyryllo/Ekranis-solo](https://github.com/cyryllo/Ekranis-solo). The code of the full Ekranis is going through its final tests and will soon be published on the author's GitHub too.
 
 <table>
 <tr>
@@ -19,6 +19,7 @@ The image is the official **Armbian minimal (Debian 13 trixie)** for the Banana 
 
 - a playlist of videos (MP4, MKV, MOV, WEBM) and pictures (JPG, PNG, GIF, WEBP) in a loop, or one web page full screen
 - **touchscreen**: on a screen with touch (the LeMaker 5" and 7" panels) web pages react to taps like on a phone, so you can build your own interface in HTML (buttons, menus, an information kiosk); in the playlist mode touch does nothing
+- **your own web page as a ZIP** uploaded in the panel, and an example touch interface (tiles, detail screens, return to the home screen): how to write one is in [Your own web page and touch interface](https://github.com/cyryllo/Ekranis-solo/blob/main/docs/strony-www.md)
 - a web panel: upload, preview, reorder and delete files, picture time, rotation, sound, web page address, restart the screen, change the password (English and Polish)
 - no desktop: the player (mpv) and the browser (cog, WPE WebKit) draw directly on the screen; cog uses the A20 graphics (OpenGL ES 2.0)
 - the 7" panel enabled from the first boot; when there is nothing to show, the screen shows the panel address and the IP address

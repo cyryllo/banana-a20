@@ -6,7 +6,7 @@ Gotowy **obraz kiosku** dla LeMaker Banana Pro (Banana Pi Pro, Allwinner A20) z 
 
 Obraz to oficjalny **Armbian minimal (Debian 13 trixie)** dla Banana Pi Pro z zainstalowanym pakietem **Ekranis Solo**. Jądro, U-Boot i pakiety systemu są dokładnie takie jak w Armbianie, więc `apt upgrade` działa normalnie.
 
-> **Ekranis Solo** to wersja na jeden ekran systemu **Ekranis**, który zarządza wieloma ekranami z jednego serwera. Kod obu przechodzi ostatnie testy i niedługo zostanie opublikowany na GitHubie autora. Do tego czasu źródła Ekranis Solo są dołączone do każdego wydania tego obrazu (AGPL-3.0).
+> **Ekranis Solo** to wersja na jeden ekran systemu **Ekranis**, który zarządza wieloma ekranami z jednego serwera. Ekranis Solo ma otwarty kod (AGPL-3.0): [github.com/cyryllo/Ekranis-solo](https://github.com/cyryllo/Ekranis-solo). Kod pełnego Ekranisa przechodzi ostatnie testy i niedługo też trafi na GitHuba autora.
 
 <table>
 <tr>
@@ -19,6 +19,7 @@ Obraz to oficjalny **Armbian minimal (Debian 13 trixie)** dla Banana Pi Pro z za
 
 - playlistę filmów (MP4, MKV, MOV, WEBM) i zdjęć (JPG, PNG, GIF, WEBP) w pętli albo jedną stronę WWW na pełnym ekranie
 - **ekran dotykowy**: na ekranie z dotykiem (ekrany LeMaker 5" i 7") strony WWW reagują na stuknięcia jak na telefonie, więc można zbudować własny interfejs w HTML (przyciski, menu, kiosk informacyjny); w trybie playlisty dotyk nic nie robi
+- **własną stronę WWW jako ZIP** wgrywaną w panelu i przykładowy interfejs dotykowy (kafelki, ekrany szczegółów, powrót na start): jak go napisać, opisuje [Własna strona WWW i interfejs dotykowy](https://github.com/cyryllo/Ekranis-solo/blob/main/docs/strony-www.pl.md)
 - panel WWW: wgrywanie, podgląd, kolejność i usuwanie plików, czas zdjęcia, obrót, dźwięk, adres strony, ponowne uruchomienie ekranu, zmiana hasła (po angielsku i po polsku)
 - bez pulpitu: odtwarzacz (mpv) i przeglądarka (cog, WPE WebKit) rysują prosto na ekranie; cog korzysta z grafiki A20 (OpenGL ES 2.0)
 - ekran 7" włączony od pierwszego startu; gdy nie ma czego wyświetlać, na ekranie jest adres panelu i adres IP
