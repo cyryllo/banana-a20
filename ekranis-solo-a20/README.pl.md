@@ -18,6 +18,7 @@ Obraz to oficjalny **Armbian minimal (Debian 13 trixie)** dla Banana Pi Pro z za
 ## Co dostajesz
 
 - playlistę filmów (MP4, MKV, MOV, WEBM) i zdjęć (JPG, PNG, GIF, WEBP) w pętli albo jedną stronę WWW na pełnym ekranie
+- **ekran dotykowy**: na ekranie z dotykiem (ekrany LeMaker 5" i 7") strony WWW reagują na stuknięcia jak na telefonie, więc można zbudować własny interfejs w HTML (przyciski, menu, kiosk informacyjny); w trybie playlisty dotyk nic nie robi
 - panel WWW: wgrywanie, podgląd, kolejność i usuwanie plików, czas zdjęcia, obrót, dźwięk, adres strony, ponowne uruchomienie ekranu, zmiana hasła (po angielsku i po polsku)
 - bez pulpitu: odtwarzacz (mpv) i przeglądarka (cog, WPE WebKit) rysują prosto na ekranie; cog korzysta z grafiki A20 (OpenGL ES 2.0)
 - ekran 7" włączony od pierwszego startu; gdy nie ma czego wyświetlać, na ekranie jest adres panelu i adres IP
@@ -61,15 +62,16 @@ Albo zainstaluj [lemaker-screen](../lemaker-screen/README.pl.md) i użyj `sudo l
 
 - Przygotuj filmy w rozdzielczości ekranu (1024x600 dla 7", 800x480 dla 5"). A20 dekoduje filmy programowo: 1024x576 przy 30 kl/s gra płynnie, 1280x720 gubi część klatek.
 - Na własnych stronach animuj tylko `transform` i `opacity`; ciężkie strony z wieloma efektami na A20 szarpią.
+- Dziennik odtwarzacza, mpv i przeglądarki: `journalctl -t ekranis-solo`. Gdy strona WWW pada w kółko, ekran pokazuje adres panelu i po minucie próbuje ponownie.
 - Panel działa przez zwykłe HTTP w Twojej sieci. Nie wystawiaj go do internetu.
 
 ## Aktualizacja Ekranis Solo
 
 Nowy pakiet z późniejszego wydania: `sudo apt install ./ekranis-solo_<wersja>_all.deb`. Pliki i ustawienia zostają.
 
-## Znane problemy
+## Stan i znane problemy
 
-- **Wersja wstępna**: zbudowana na oficjalnym obrazie Armbian 26.11.3 i sprawdzona na komputerze; tryb strony WWW z cog nie był jeszcze uruchamiany na płytce (z Chromium był).
+- **Sprawdzone na płytce** z ekranem 7": playlista, strona pokazowa w cog, panel, aktualizacja pakietu. Wyniki: film 1024x576 gra bez zgubionych klatek (około 66% procesora), film 1280x720 gubi około 6% klatek, strona pokazowa idzie z prędkością 55 do 61 klatek na sekundę przy około 18% procesora, dotyk działa na stronach WWW.
 - **Samo HDMI**: nie sprawdzone. Jądro Armbian 26.11.3 ma błąd HDMI w obrazach z pulpitem ([armbian/build#11555](https://github.com/armbian/build/issues/11555), poprawka [#11557](https://github.com/armbian/build/pull/11557)); kiosku, który rysuje bez X, nie powinien dotyczyć, ale tego nie sprawdzaliśmy.
 
 ## Jak jest zbudowany
