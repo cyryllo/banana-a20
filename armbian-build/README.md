@@ -63,6 +63,7 @@ cd banana-a20/armbian-build
 B=https://dl.armbian.com/bananapipro/archive/Armbian_26.11.3_Bananapipro_trixie_current_6.18.65_minimal.img.xz
 ./przerob-obraz.sh --obraz "$B" --konsola --ekran 7 --xz     # Arkada20
 ./przerob-obraz.sh --obraz "$B" --klipper --ekran 7 --xz     # Bosman20
+./przerob-obraz.sh --obraz "$B" --ekranis-solo ~/Projekty/ekranis-solo --ekran 7 --xz   # Ekranis Solo for A20
 ./przerob-obraz.sh --obraz ~/Downloads/Armbian_..._xfce_desktop.img.xz --ekran 7-hdmi   # only the panel
 ```
 
@@ -71,7 +72,7 @@ What it does:
 1. Downloads the image (or takes a local file) and checks it against Armbian's `.sha` file.
 2. Unpacks it, adds free space (`--miejsce`, 3 GB by default) and grows the partition.
 3. Enables the panel in `/boot/armbianEnv.txt` (`--ekran`, same values as above).
-4. For Arkada20 or Bosman20: enters the system with `chroot` (ARM programs run through QEMU) and runs the same scripts as `zbuduj-obraz-pr.sh`: `arkada20/customize-konsola.sh` or `bosman20/customize-bosman20.sh`. Services are not started during the installation, `machine-id` and `resolv.conf` are put back afterwards.
+4. For Arkada20, Bosman20 or Ekranis Solo for A20: enters the system with `chroot` (ARM programs run through QEMU) and runs `arkada20/customize-konsola.sh`, `bosman20/customize-bosman20.sh` or `ekranis-solo-a20/customize-ekranis-solo.sh` (the last one installs the Ekranis Solo package built from the folder given with `--ekranis-solo`). Services are not started during the installation, `machine-id` and `resolv.conf` are put back afterwards.
 5. Writes `/etc/armbian-baza-przerobki.txt` into the system (base image name and checksum).
 6. Shrinks the file system and the image again. On the first boot Armbian grows it to the whole card, as with every official image.
 

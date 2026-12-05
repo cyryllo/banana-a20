@@ -11,6 +11,7 @@ LeMaker produkował Banana Pro, ekrany LCD i płytki rozszerzeń w latach 2014-2
 | [Ekrany LCD LeMaker](#ekrany-lcd-lemaker) | ekrany dotykowe 5" i 7" na jądrze mainline, gotowe obrazy | gotowe, przyjęte do oficjalnego Armbiana |
 | [Arkada20](arkada20/README.pl.md) | konsola do gier retro: płytka od razu uruchamia RetroArch, jak Lakka | v1.1, sprawdzona z ekranem 7" |
 | [Bosman20](bosman20/README.pl.md) | host drukarki 3D: Klipper, Moonraker, Mainsail i KlipperScreen na ekranie dotykowym, instalowane przez KIAUH | pierwszy obraz, w testach |
+| [Ekranis Solo for A20](ekranis-solo-a20/README.pl.md) | kiosk na jeden ekran: filmy, zdjęcia albo strona WWW na pełnym ekranie, ustawiane w panelu WWW na płytce; na oficjalnym Armbianie minimal (Debian 13) | v0.1, wersja wstępna |
 | [GPIO](gpio/README.pl.md) | grafika pinów, WiringBP (C, `gpio readall`) i LMK.GPIO (Python, API RPi.GPIO) poprawione pod obecne jądro, lg (lgpio/rgpio) zamiast pigpio, przykłady | gotowe, sprawdzone na płytce |
 | [Armbian Watch](armbian-watch/README.pl.md) | ikona w zasobniku dla opiekunów płytek w Armbianie: obrazy do testu przed wydaniem, Twoje PR-y i zgłoszenia, zmiany w plikach płytki, wersja jądra w apt | v1.3.1, `.deb` |
 
@@ -129,6 +130,7 @@ Gotowe pakiety dla Debiana 13 armhf: [gpio/README.pl.md#pakiety-deb](gpio/README
 | [`armbian-build/`](armbian-build/README.pl.md) | skrypty do samodzielnego budowania obrazów |
 | [`arkada20/`](arkada20/README.pl.md) | konsola do gier Arkada20 |
 | [`bosman20/`](bosman20/README.pl.md) | host drukarki 3D Bosman20 |
+| [`ekranis-solo-a20/`](ekranis-solo-a20/README.pl.md) | obraz kiosku Ekranis Solo for A20 |
 | [`testy/`](testy/README.pl.md) | lista kontrolna, skrypt i okno do testów obrazów Armbiana (Debian, Ubuntu) na Banana Pi Pro przed wydaniem |
 | [`lemaker-screen/`](lemaker-screen/README.pl.md) | narzędzie (okienko i polecenia, `.deb`) do wyboru ekranu LeMaker, jasności i resetu dotyku |
 | [`gpio/`](gpio/README.pl.md) | biblioteki GPIO, grafika pinów, przykłady |

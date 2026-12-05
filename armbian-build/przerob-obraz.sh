@@ -1,7 +1,7 @@
 #!/bin/bash
 # Przerabia OFICJALNY obraz Armbian dla Banana Pro na nasz system:
-# Arkada20 (konsola do gier), Bosman20 (host drukarki 3D) albo zwykly obraz
-# z wlaczonym ekranem LeMaker.
+# Arkada20 (konsola do gier), Bosman20 (host drukarki 3D), Ekranis Solo for A20
+# (kiosk na jeden ekran) albo zwykly obraz z wlaczonym ekranem LeMaker.
 #
 # CO: rozpakowuje pobrany obraz .img.xz, powieksza go, wchodzi do systemu
 #     (chroot z emulacja ARM przez QEMU), uruchamia te same skrypty, ktorych
@@ -18,6 +18,7 @@
 # Przyklady:
 #   ./przerob-obraz.sh --obraz https://dl.armbian.com/bananapipro/archive/Armbian_26.11.3_Bananapipro_trixie_current_6.18.65_minimal.img.xz --konsola --ekran 7
 #   ./przerob-obraz.sh --obraz ~/Pobrane/Armbian_..._trixie_current_..._minimal.img.xz --klipper --ekran 7
+#   ./przerob-obraz.sh --obraz ~/Pobrane/Armbian_..._trixie_current_..._minimal.img.xz --ekranis-solo ~/Projekty/ekranis-solo --ekran 7
 #   ./przerob-obraz.sh --obraz ~/Pobrane/Armbian_..._resolute_current_..._xfce_desktop.img.xz --ekran 7-hdmi
 
 set -euo pipefail
@@ -26,6 +27,7 @@ SKRYPT=$(realpath "${BASH_SOURCE[0]}")
 REPO=$(dirname "$(dirname "${SKRYPT}")")
 KONSOLA_DIR="${REPO}/arkada20"
 BOSMAN_DIR="${REPO}/bosman20"
+ESOLO_A20_DIR="${REPO}/ekranis-solo-a20"
 
 blad() {
 	echo "BLAD: $*" >&2
@@ -101,7 +103,8 @@ wewnatrz() {
 	esac
 	# DLACZEGO tylko trixie: RetroArch, rdzenie i pakiety Pythona Bosmana20 sa
 	# zbudowane dla Debiana 13 (biblioteki, Python 3.13).
-	if [[ "${PROJEKT}" == "Arkada20" || "${PROJEKT}" == "Bosman20" ]]; then
+	# Ekranis Solo for A20: przegladarka cog (WPE WebKit) jest tylko w Debianie.
+	if [[ -n "${PROJEKT}" ]]; then
 		[[ "${WYDANIE}" == "trixie" ]] || blad "${PROJEKT} wymaga obrazu Debian trixie, a ten jest ${WYDANIE}"
 	fi
 
@@ -234,6 +237,7 @@ OBRAZ=""
 EKRAN="brak"
 KONSOLA="no"
 KLIPPER="no"
+ESOLO=""
 GRY=""
 MIEJSCE=3072
 XZ="no"
@@ -249,6 +253,8 @@ pomoc() {
 		  -g, --konsola         Arkada20 (obraz trixie minimal; najpierw ../arkada20/zbuduj-rdzenie.sh
 		                        i ../arkada20/zbuduj-retroarch.sh)
 		      --klipper         Bosman20 (obraz trixie minimal; najpierw ../bosman20/zbuduj-pakiety-python.sh)
+		      --ekranis-solo DIR  Ekranis Solo for A20 (obraz trixie minimal); DIR = katalog
+		                        repozytorium Ekranis Solo (z instaluj.sh)
 		      --gry DIR         gry startowe dla Arkada20, DIR/<system>/plik; takiego obrazu nie publikuj
 		  -m, --miejsce MB      ile miejsca dodac na czas instalacji (domyslnie ${MIEJSCE})
 		  -w, --wyjscie DIR     katalog na pobrane i gotowe obrazy (domyslnie ${WYJSCIE})
@@ -263,6 +269,7 @@ while [[ $# -gt 0 ]]; do
 		-e | --ekran) EKRAN="${2:-}"; shift 2 ;;
 		-g | --konsola) KONSOLA="yes"; shift ;;
 		--klipper) KLIPPER="yes"; shift ;;
+		--ekranis-solo) ESOLO="${2:-}"; shift 2 ;;
 		--gry) GRY="${2:-}"; shift 2 ;;
 		-m | --miejsce) MIEJSCE="${2:-}"; shift 2 ;;
 		-w | --wyjscie) WYJSCIE="${2:-}"; shift 2 ;;
@@ -278,13 +285,17 @@ case "${EKRAN}" in
 	*) blad "nieznany ekran: ${EKRAN} (brak, 7, 7-hdmi albo 5)" ;;
 esac
 [[ "${MIEJSCE}" =~ ^[0-9]+$ ]] || blad "--miejsce to liczba MB"
-[[ "${KONSOLA}" == "yes" && "${KLIPPER}" == "yes" ]] && blad "--konsola i --klipper to dwa rozne systemy, wybierz jeden"
+SYSTEMY=0
+[[ "${KONSOLA}" == "yes" ]] && SYSTEMY=$((SYSTEMY + 1))
+[[ "${KLIPPER}" == "yes" ]] && SYSTEMY=$((SYSTEMY + 1))
+[[ -n "${ESOLO}" ]] && SYSTEMY=$((SYSTEMY + 1))
+[[ ${SYSTEMY} -le 1 ]] || blad "--konsola, --klipper i --ekranis-solo to rozne systemy, wybierz jeden"
 [[ -n "${GRY}" && "${KONSOLA}" != "yes" ]] && blad "--gry dziala tylko z --konsola"
 for p in xz sha256sum curl; do
 	command -v "${p}" > /dev/null || blad "brak programu ${p}"
 done
 # DLACZEGO binfmt: bez rejestracji qemu-arm programy ARM w chroot sie nie uruchomia.
-if [[ "${KONSOLA}" == "yes" || "${KLIPPER}" == "yes" ]]; then
+if [[ ${SYSTEMY} -eq 1 ]]; then
 	[[ -e /proc/sys/fs/binfmt_misc/qemu-arm ]] ||
 		blad "brak emulacji ARM (sudo apt install qemu-user qemu-user-binfmt)"
 fi
@@ -312,8 +323,8 @@ fi
 
 # DLACZEGO po nazwie: oficjalne obrazy maja w nazwie rodzaj (minimal / xfce_desktop),
 # a Arkada20 i Bosman20 zajmuja caly ekran bez pulpitu.
-if [[ "${KONSOLA}" == "yes" || "${KLIPPER}" == "yes" ]]; then
-	[[ "${BAZA_NAZWA}" == *_minimal.img* ]] || blad "Arkada20 i Bosman20 potrzebuja obrazu minimal (bez pulpitu)"
+if [[ ${SYSTEMY} -eq 1 ]]; then
+	[[ "${BAZA_NAZWA}" == *_minimal.img* ]] || blad "Arkada20, Bosman20 i Ekranis Solo potrzebuja obrazu minimal (bez pulpitu)"
 fi
 
 PROJEKT=""
@@ -350,6 +361,20 @@ if [[ "${KLIPPER}" == "yes" ]]; then
 	mkdir -p "${PRACA}/overlay/bosman20"
 	cp -r "${BOSMAN_DIR}"/{customize-bosman20.sh,instaluj-stos.sh,systemctl-budowanie,wheels} "${PRACA}/overlay/bosman20/"
 	SKRYPT_CHROOT=/tmp/overlay/bosman20/customize-bosman20.sh
+fi
+if [[ -n "${ESOLO}" ]]; then
+	PROJEKT="Ekranis-Solo-A20"
+	[[ -x "${ESOLO}/pakiet/zbuduj-deb.sh" ]] || blad "w ${ESOLO} nie ma pakiet/zbuduj-deb.sh (repozytorium Ekranis Solo)"
+	# CO: pakiet .deb Ekranis Solo zbudowany z podanego katalogu i nasz skrypt dla A20.
+	# DLACZEGO pakiet: Ekranis Solo ma wlasne repozytorium i dziala na roznych
+	# plytkach; w obrazie jest tak samo jak po "apt install", da sie go zaktualizowac
+	# nowa paczka. Tu sa tylko ustawienia obrazu dla Banana Pro.
+	mkdir -p "${PRACA}/overlay/ekranis-solo"
+	DEB=$("${ESOLO}/pakiet/zbuduj-deb.sh" | tail -1)
+	cp "${DEB}" "${PRACA}/overlay/ekranis-solo/"
+	cp "${ESOLO_A20_DIR}/customize-ekranis-solo.sh" "${PRACA}/overlay/"
+	SKRYPT_CHROOT=/tmp/overlay/customize-ekranis-solo.sh
+	echo ">> Ekranis Solo $(cat "${ESOLO}/WERSJA") z ${ESOLO} ($(git -C "${ESOLO}" describe --always --dirty 2> /dev/null || echo bez gita))"
 fi
 
 echo ">> Rozpakowuje obraz"

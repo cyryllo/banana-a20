@@ -1,0 +1,74 @@
+[English](README.md) | **Polski**
+
+# Ekranis Solo for A20
+
+Gotowy **obraz kiosku** dla LeMaker Banana Pro (Banana Pi Pro, Allwinner A20) z ekranem LeMaker. Nagraj go na kartę SD, podłącz płytkę do sieci, a pokaże Twoje filmy, zdjęcia albo stronę WWW na pełnym ekranie. Wszystko ustawiasz w panelu WWW na płytce: `http://ekranis-solo.local`.
+
+Obraz to oficjalny **Armbian minimal (Debian 13 trixie)** dla Banana Pi Pro z zainstalowanym pakietem **Ekranis Solo**. Jądro, U-Boot i pakiety systemu są dokładnie takie jak w Armbianie, więc `apt upgrade` działa normalnie.
+
+> **Ekranis Solo** to wersja na jeden ekran systemu **Ekranis**, który zarządza wieloma ekranami z jednego serwera. Kod obu przechodzi ostatnie testy i niedługo zostanie opublikowany na GitHubie autora. Do tego czasu źródła Ekranis Solo są dołączone do każdego wydania tego obrazu (AGPL-3.0).
+
+## Co dostajesz
+
+- playlistę filmów (MP4, MKV, MOV, WEBM) i zdjęć (JPG, PNG, GIF, WEBP) w pętli albo jedną stronę WWW na pełnym ekranie
+- panel WWW: wgrywanie, podgląd, kolejność i usuwanie plików, czas zdjęcia, obrót, dźwięk, adres strony, ponowne uruchomienie ekranu, zmiana hasła (po angielsku i po polsku)
+- bez pulpitu: odtwarzacz (mpv) i przeglądarka (cog, WPE WebKit) rysują prosto na ekranie; cog korzysta z grafiki A20 (OpenGL ES 2.0)
+- ekran 7" włączony od pierwszego startu; gdy nie ma czego wyświetlać, na ekranie jest adres panelu i adres IP
+- stronę pokazową z lekkimi animacjami: `http://ekranis-solo.local/static/demo/index.html`
+
+## Pierwsze uruchomienie
+
+1. Nagraj obraz na kartę SD (USBImager, balenaEtcher albo `xz -dc <obraz>.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync`).
+2. Podłącz ekran 7" i **kabel sieciowy**, włóż kartę, włącz zasilanie. Po około minucie na ekranie pojawi się „Ekranis Solo”, adres panelu i adres IP.
+3. Otwórz **http://ekranis-solo.local** (albo `http://<adres IP>`) w przeglądarce na komputerze lub telefonie w tej samej sieci.
+4. Zaloguj się domyślnymi danymi z tabeli niżej i ustaw nowe hasło.
+5. Wgraj filmy i zdjęcia albo wybierz **Stronę WWW** i wpisz jej adres. Ekran zmieni się w ciągu kilku sekund.
+
+**Domyślne dane logowania** (oba miejsca proszą o nowe hasło przy pierwszym logowaniu):
+
+| Gdzie | Użytkownik | Hasło |
+|---|---|---|
+| panel WWW `http://ekranis-solo.local` | `admin` | `ekranis` |
+| SSH `ssh admin@ekranis-solo.local` | `admin` | `ekranis` |
+
+Root nie loguje się hasłem, używaj `sudo`.
+
+## Wi-Fi
+
+Zaloguj się przez SSH (przy podłączonym kablu) i uruchom `sudo nmtui` → **Activate a connection**, wybierz sieć, wpisz hasło. Płytka ją zapamięta, potem kabel można odłączyć.
+
+## Wybór ekranu
+
+Przez SSH zmień `/boot/armbianEnv.txt` (`sudo nano /boot/armbianEnv.txt`) i uruchom płytkę ponownie:
+
+| Linia | Ekran |
+|---|---|
+| `overlays=lemaker-lcd7` | LeMaker 7" (domyślnie) |
+| `overlays=lemaker-lcd5` | LeMaker 5" |
+| `overlays=lemaker-lcd7-hdmi` | 7" razem z monitorem HDMI; dopisz też `extraargs=video=HDMI-A-1:1920x1080@60` |
+| bez `lemaker-lcd...` w linii `overlays=` | samo HDMI (jeszcze nie sprawdzone) |
+
+Albo zainstaluj [lemaker-screen](../lemaker-screen/README.pl.md) i użyj `sudo lemaker-screen set 5`.
+
+## Wskazówki
+
+- Przygotuj filmy w rozdzielczości ekranu (1024x600 dla 7", 800x480 dla 5"). A20 dekoduje filmy programowo: 1024x576 przy 30 kl/s gra płynnie, 1280x720 gubi część klatek.
+- Na własnych stronach animuj tylko `transform` i `opacity`; ciężkie strony z wieloma efektami na A20 szarpią.
+- Panel działa przez zwykłe HTTP w Twojej sieci. Nie wystawiaj go do internetu.
+
+## Aktualizacja Ekranis Solo
+
+Nowy pakiet z późniejszego wydania: `sudo apt install ./ekranis-solo_<wersja>_all.deb`. Pliki i ustawienia zostają.
+
+## Znane problemy
+
+- **Wersja wstępna**: zbudowana na oficjalnym obrazie Armbian 26.11.3 i sprawdzona na komputerze; tryb strony WWW z cog nie był jeszcze uruchamiany na płytce (z Chromium był).
+- **Samo HDMI**: nie sprawdzone. Jądro Armbian 26.11.3 ma błąd HDMI w obrazach z pulpitem ([armbian/build#11555](https://github.com/armbian/build/issues/11555), poprawka [#11557](https://github.com/armbian/build/pull/11557)); kiosku, który rysuje bez X, nie powinien dotyczyć, ale tego nie sprawdzaliśmy.
+
+## Jak jest zbudowany
+
+`armbian-build/przerob-obraz.sh --obraz <oficjalny Armbian trixie minimal> --ekranis-solo <katalog Ekranis Solo> --ekran 7 --xz`: skrypt buduje pakiet Ekranis Solo i uruchamia w obrazie [customize-ekranis-solo.sh](customize-ekranis-solo.sh): pakiet z `cog`, konto `admin`, NetworkManager, nazwa `ekranis-solo`. Szczegóły w [armbian-build/README.pl.md](../armbian-build/README.pl.md#systemy-na-oficjalnym-obrazie-armbiana).
+
+## Licencja
+
+Ekranis Solo: AGPL-3.0-only. Armbian i pakiety Debiana mają własne licencje.
