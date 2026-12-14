@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1130" viewBox="0 0 1000 1130">
+<defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444444"/></marker></defs>
+<rect width="1000" height="1130" fill="#ffffff"/>
+<text id="tekst1" x="240.0" y="40" font-family="DejaVu Sans" font-size="18" font-weight="bold" fill="#2f6fb4" text-anchor="middle">Komputer</text>
+<text id="tekst2" x="760.0" y="40" font-family="DejaVu Sans" font-size="18" font-weight="bold" fill="#3a8f45" text-anchor="middle">Płytka</text>
+<line x1="500" y1="55" x2="500" y2="1115" stroke="#cccccc" stroke-width="1.5" stroke-dasharray="4,4"/>
+<rect id="pole3" x="30" y="70" width="420" height="42" rx="10" fill="#e8f0fb" stroke="#2f6fb4" stroke-width="1.6"/>
+<text id="tekst4" x="240.0" y="96.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">1. Sprawdzenie pliku .sha obok obrazu</text>
+<rect id="pole5" x="30" y="138" width="420" height="42" rx="10" fill="#e8f0fb" stroke="#2f6fb4" stroke-width="1.6"/>
+<text id="tekst6" x="240.0" y="164.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">2. SSH: model, procesor, karta i jej rozmiar</text>
+<line x1="240.0" y1="112" x2="240.0" y2="136" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole7" x="30" y="206" width="420" height="42" rx="10" fill="#e8f0fb" stroke="#2f6fb4" stroke-width="1.6"/>
+<text id="tekst8" x="240.0" y="232.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">3. Podsumowanie, wpisujesz YES</text>
+<line x1="240.0" y1="180" x2="240.0" y2="204" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole9" x="30" y="274" width="420" height="42" rx="10" fill="#e8f0fb" stroke="#2f6fb4" stroke-width="1.6"/>
+<text id="tekst10" x="240.0" y="300.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">4. SSH: dysk w RAM, busybox, odbiornik</text>
+<line x1="240.0" y1="248" x2="240.0" y2="272" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole11" x="550" y="342" width="420" height="42" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="1.6"/>
+<text id="tekst12" x="760.0" y="368.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">5. Watchdog i swap na dyskach wyłączone</text>
+<line x1="240.0" y1="316" x2="760.0" y2="340" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole13" x="30" y="410" width="420" height="42" rx="10" fill="#e8f0fb" stroke="#2f6fb4" stroke-width="1.6"/>
+<text id="tekst14" x="240.0" y="436.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">6. Wysyłka obrazu przez sieć</text>
+<line x1="760.0" y1="384" x2="240.0" y2="408" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole15" x="550" y="478" width="420" height="42" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="1.6"/>
+<text id="tekst16" x="760.0" y="504.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">7. Zamrożenie programów starego systemu</text>
+<line x1="240.0" y1="452" x2="760.0" y2="476" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole17" x="550" y="546" width="420" height="42" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="1.6"/>
+<text id="tekst18" x="760.0" y="572.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">8. Systemy plików tylko do odczytu</text>
+<line x1="760.0" y1="520" x2="760.0" y2="544" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole19" x="550" y="614" width="420" height="42" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="1.6"/>
+<text id="tekst20" x="760.0" y="640.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">9. Zapis obrazu, liczba bajtów, SHA-256</text>
+<line x1="760.0" y1="588" x2="760.0" y2="612" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole21" x="550" y="682" width="420" height="42" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="1.6"/>
+<text id="tekst22" x="760.0" y="708.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">10. Odczyt karty, druga suma SHA-256</text>
+<line x1="760.0" y1="656" x2="760.0" y2="680" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole23" x="550" y="750" width="420" height="42" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="1.6"/>
+<text id="tekst24" x="760.0" y="776.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">11. Wysłanie wyniku do komputera</text>
+<line x1="760.0" y1="724" x2="760.0" y2="748" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole25" x="30" y="818" width="420" height="42" rx="10" fill="#e8f0fb" stroke="#2f6fb4" stroke-width="1.6"/>
+<text id="tekst26" x="240.0" y="844.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">12. Porównanie z własną sumą</text>
+<line x1="760.0" y1="792" x2="240.0" y2="816" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole27" x="550" y="818" width="420" height="42" rx="10" fill="#fdecec" stroke="#c62828" stroke-width="1.6"/>
+<text id="tekst28" x="760.0" y="844.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">Błąd: odmrożenie, bez restartu</text>
+<line x1="450" y1="839.0" x2="548" y2="839.0" stroke="#c62828" stroke-width="2" marker-end="url(#grot)" stroke-dasharray="6,4"/>
+<text id="tekst29" x="500" y="831.0" font-family="DejaVu Sans" font-size="13" font-weight="normal" fill="#c62828" text-anchor="middle">niezgodne</text>
+<rect id="pole30" x="30" y="886" width="420" height="42" rx="10" fill="#e8f0fb" stroke="#2f6fb4" stroke-width="1.6"/>
+<text id="tekst31" x="240.0" y="912.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">13. Wszystko się zgadza: RESTART</text>
+<line x1="240.0" y1="860" x2="240.0" y2="884" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<text id="tekst32" x="250.0" y="877" font-family="DejaVu Sans" font-size="13" font-weight="normal" fill="#3a8f45" text-anchor="start">zgodne</text>
+<rect id="pole33" x="550" y="954" width="420" height="42" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="1.6"/>
+<text id="tekst34" x="760.0" y="980.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">14. Restart (watchdog na zapas)</text>
+<line x1="450" y1="907.0" x2="548" y2="975.0" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<rect id="pole35" x="30" y="1022" width="420" height="42" rx="10" fill="#e8f0fb" stroke="#2f6fb4" stroke-width="1.6"/>
+<text id="tekst36" x="240.0" y="1048.25" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">15. Czekanie, aż płytka przestanie odpowiadać</text>
+<line x1="550" y1="975.0" x2="452" y2="1043.0" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+<defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444444"/></marker></defs>
+<rect width="1000" height="520" fill="#ffffff"/>
+<rect id="pole1" x="20" y="30" width="470" height="280" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="2"/>
+<text id="tekst2" x="255.0" y="56" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#3a8f45" text-anchor="middle">RAM (tmpfs /run/netflash): działa dalej</text>
+<rect id="pole3" x="40" y="75" width="430" height="70" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="1.6"/>
+<text id="tekst4" x="255.0" y="105.45" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#1d1d1f" text-anchor="middle">busybox: statyczny, bez bibliotek z karty</text>
+<text id="tekst5" x="255.0" y="124.35000000000001" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#1d1d1f" text-anchor="middle">odbiornik w osobnym netflash.slice</text>
+<rect id="pole6" x="40" y="160" width="430" height="130" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="1.6"/>
+<text id="tekst7" x="70" y="211.0" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1d1d1f" text-anchor="start" xml:space="preserve">obraz -&gt; tee -&gt; dd -&gt; karta SD</text>
+<text id="tekst8" x="70" y="229.9" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1d1d1f" text-anchor="start" xml:space="preserve">         tee -&gt; sha256sum</text>
+<text id="tekst9" x="70" y="248.8" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1d1d1f" text-anchor="start" xml:space="preserve">         tee -&gt; wc -c</text>
+<rect id="pole10" x="510" y="30" width="470" height="280" rx="10" fill="#eeeeee" stroke="#8a8f98" stroke-width="2"/>
+<text id="tekst11" x="745.0" y="56" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#8a8f98" text-anchor="middle">Stary system na karcie: zamrożony</text>
+<rect id="pole12" x="530" y="75" width="430" height="215" rx="10" fill="#eeeeee" stroke="#8a8f98" stroke-width="1.6"/>
+<text id="tekst13" x="745.0" y="157.375" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">system.slice: sshd, journald, usługi</text>
+<text id="tekst14" x="745.0" y="177.625" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">user.slice: zalogowani użytkownicy</text>
+<text id="tekst15" x="745.0" y="197.875" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">systemy plików: tylko do odczytu</text>
+<text id="tekst16" x="745.0" y="218.125" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">nic już nie czyta karty</text>
+<rect id="pole17" x="20" y="350" width="960" height="55" rx="10" fill="#fff6e0" stroke="#c98a00" stroke-width="1.6"/>
+<text id="tekst18" x="500.0" y="382.75" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">Jądro Linuksa (w RAM): sieć, sterownik karty SD, sysrq, watchdog</text>
+<rect id="pole19" x="400" y="445" width="200" height="55" rx="10" fill="#fdf0e6" stroke="#c2611f" stroke-width="1.6"/>
+<text id="tekst20" x="500.0" y="477.75" font-family="DejaVu Sans" font-size="15" font-weight="bold" fill="#1d1d1f" text-anchor="middle">Karta SD</text>
+<line x1="255" y1="310" x2="255" y2="348" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<line x1="500" y1="405" x2="500" y2="443" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+</svg>

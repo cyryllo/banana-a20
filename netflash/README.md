@@ -40,75 +40,17 @@ SSH_KEY=~/.ssh/banana-pro-test
 
 ## The idea in one picture
 
-```mermaid
-flowchart LR
-    subgraph PC["Your computer"]
-        IMG[("image file<br/>(disk, NAS share<br/>or download)")]
-        SCRIPT["netflash.sh"]
-    end
-    subgraph BOARD["Banana Pro (running)"]
-        RAM["small RAM disk<br/>busybox + receiver"]
-        CARD[("SD card")]
-    end
-    IMG --> SCRIPT
-    SCRIPT -- "(1) SSH: prepare" --> RAM
-    SCRIPT -- "(2) image over the network" --> RAM
-    RAM -- "(3) write + check" --> CARD
-    RAM -- "(4) restart" --> CARD
-```
+![The idea: computer, RAM disk on the board, SD card](diagramy/diagram-przeglad.png)
 
 The trick is in step 1. Writing the image **overwrites the system the board is running from**. So everything that does the writing (a static busybox and a small receiver script) is first copied to a RAM disk (tmpfs). From then on nothing needed for the writing is read from the card that is being replaced.
 
 ## Step by step
 
-```mermaid
-sequenceDiagram
-    participant PC as Computer (netflash.sh)
-    participant B as Board (old system)
-    participant R as Receiver in RAM
-    participant C as SD card
-
-    PC->>PC: check the .sha file next to the image (if there is one)
-    PC->>B: SSH: model, CPU, which disk is the system on, card size
-    PC->>PC: summary, you type YES
-    PC->>B: SSH: RAM disk, static busybox, receiver as its own service
-    B->>B: hardware watchdog off, swap on disks off
-    PC->>R: connect, send the image
-    R->>B: freeze all programs of the old system
-    R->>B: all file systems read-only (sysrq u)
-    R->>C: write the image (dd), count bytes and SHA-256 on the way
-    R->>C: drop caches, read the card back, second SHA-256
-    R->>PC: result: bytes, sum of received data, sum read from the card
-    PC->>PC: compare both sums with its own sum of the image
-    alt everything matches
-        PC->>R: second connection: RESTART
-        R->>B: arm the hardware watchdog, restart (sysrq b)
-        PC->>PC: wait until the board stops answering ping
-    else something is wrong
-        R->>B: unfreeze the old system, no restart
-        PC->>PC: error message, the board stays reachable over SSH
-    end
-```
+![Step by step](diagramy/diagram-kroki.png)
 
 ## What runs where during the write
 
-```mermaid
-flowchart TB
-    subgraph RAMD["RAM (tmpfs /run/netflash) - keeps working"]
-        BB["busybox (static, no libraries from the card)"]
-        NC["receiver: nc -l -e receiver.sh<br/>own slice: netflash.slice"]
-        PIPE["tee -> dd -> card<br/>tee -> sha256sum<br/>tee -> wc -c"]
-    end
-    subgraph OLD["Old system on the card - frozen"]
-        SYS["system.slice<br/>(sshd, journald, services)"]
-        USR["user.slice<br/>(logged-in users)"]
-        FS["file systems: read-only"]
-    end
-    KERNEL["Linux kernel (in RAM): network, SD card driver, sysrq, watchdog"]
-    NC --> PIPE
-    PIPE --> KERNEL
-    KERNEL --> CARD[("SD card")]
-```
+![What runs where during the write](diagramy/diagram-zapis.png)
 
 ## Safety checks
 
@@ -152,3 +94,5 @@ The card from that test was checked in a card reader: only 2 of 124 blocks of 16
 - **Images on the NAS:** the script already takes a folder and uses the newest image in it, so a share on the NAS is enough.
 - **An application** (idea): a window where you enter the board's address and login, pick an image from a list and start it. This script would do the work inside.
 - **Considered and put aside:** booting from the network (TFTP + NBD) does not test U-Boot and the first boot from the card; FEL over USB needs a special U-Boot build; an SD card switch (SDWire) and a power switch controlled over the network would make even non-booting images testable, worth it when there are many tests.
+
+The diagrams are drawn by `diagramy/generuj-diagramy.py` (needs Inkscape), which also checks that every text fits inside its box. Change the texts there and run it again.

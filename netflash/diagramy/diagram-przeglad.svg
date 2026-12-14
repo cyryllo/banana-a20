@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="410" viewBox="0 0 1000 410">
+<defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444444"/></marker></defs>
+<rect width="1000" height="410" fill="#ffffff"/>
+<rect id="pole1" x="20" y="40" width="330" height="300" rx="10" fill="#f6f9fe" stroke="#2f6fb4" stroke-width="2"/>
+<text id="tekst2" x="185.0" y="66" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#2f6fb4" text-anchor="middle">Your computer</text>
+<rect id="pole3" x="650" y="40" width="330" height="300" rx="10" fill="#f5fbf5" stroke="#3a8f45" stroke-width="2"/>
+<text id="tekst4" x="815.0" y="66" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#3a8f45" text-anchor="middle">Banana Pro (running)</text>
+<rect id="pole5" x="45" y="95" width="280" height="75" rx="10" fill="#e8f0fb" stroke="#2f6fb4" stroke-width="1.6"/>
+<text id="tekst6" x="185.0" y="127.625" font-family="DejaVu Sans" font-size="15" font-weight="bold" fill="#1d1d1f" text-anchor="middle">Image file</text>
+<text id="tekst7" x="185.0" y="147.875" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">(disk, NAS share, download)</text>
+<rect id="pole8" x="45" y="230" width="280" height="75" rx="10" fill="#e8f0fb" stroke="#2f6fb4" stroke-width="1.6"/>
+<text id="tekst9" x="185.0" y="272.75" font-family="DejaVu Sans" font-size="15" font-weight="bold" fill="#1d1d1f" text-anchor="middle">netflash.sh</text>
+<rect id="pole10" x="675" y="95" width="280" height="75" rx="10" fill="#fdf0e6" stroke="#c2611f" stroke-width="1.6"/>
+<text id="tekst11" x="815.0" y="127.625" font-family="DejaVu Sans" font-size="15" font-weight="bold" fill="#1d1d1f" text-anchor="middle">SD card</text>
+<text id="tekst12" x="815.0" y="147.875" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">(the system being replaced)</text>
+<rect id="pole13" x="675" y="230" width="280" height="75" rx="10" fill="#e9f6ea" stroke="#3a8f45" stroke-width="1.6"/>
+<text id="tekst14" x="815.0" y="262.625" font-family="DejaVu Sans" font-size="15" font-weight="bold" fill="#1d1d1f" text-anchor="middle">RAM disk (tmpfs)</text>
+<text id="tekst15" x="815.0" y="282.875" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#1d1d1f" text-anchor="middle">busybox + receiver</text>
+<line x1="185" y1="170" x2="185" y2="228" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<line x1="325" y1="252" x2="673" y2="252" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<text id="tekst16" x="500" y="243" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#333333" text-anchor="middle">(1) SSH: prepare</text>
+<line x1="325" y1="290" x2="673" y2="290" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<text id="tekst17" x="500" y="281" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#333333" text-anchor="middle">(2) image over the network</text>
+<line x1="745" y1="230" x2="745" y2="172" stroke="#444444" stroke-width="2" marker-end="url(#grot)"/>
+<text id="tekst18" x="755" y="206" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#333333" text-anchor="start">(3) write, check twice</text>
+<text id="tekst19" x="500" y="385" font-family="DejaVu Sans" font-size="15" font-weight="bold" fill="#3a8f45" text-anchor="middle">(4) when both checksums match, the board restarts into the new system</text>
+</svg>

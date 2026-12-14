@@ -40,75 +40,17 @@ SSH_KEY=~/.ssh/banana-pro-test
 
 ## Pomysł na jednym obrazku
 
-```mermaid
-flowchart LR
-    subgraph PC["Twój komputer"]
-        IMG[("plik obrazu<br/>(dysk, udział z NAS-a<br/>albo pobranie)")]
-        SCRIPT["netflash.sh"]
-    end
-    subgraph BOARD["Banana Pro (działa)"]
-        RAM["mały dysk w RAM<br/>busybox + odbiornik"]
-        CARD[("karta SD")]
-    end
-    IMG --> SCRIPT
-    SCRIPT -- "(1) SSH: przygotowanie" --> RAM
-    SCRIPT -- "(2) obraz przez sieć" --> RAM
-    RAM -- "(3) zapis + sprawdzenie" --> CARD
-    RAM -- "(4) restart" --> CARD
-```
+![Pomysł: komputer, dysk w RAM na płytce, karta SD](diagramy/diagram-przeglad-pl.png)
 
 Cała sztuczka jest w kroku 1. Zapis obrazu **nadpisuje system, z którego płytka właśnie działa**. Dlatego wszystko, co zapisuje (statyczny busybox i mały skrypt odbiornika), najpierw trafia na dysk w pamięci RAM (tmpfs). Od tej chwili nic potrzebnego do zapisu nie jest czytane z karty, którą podmieniamy.
 
 ## Krok po kroku
 
-```mermaid
-sequenceDiagram
-    participant PC as Komputer (netflash.sh)
-    participant B as Płytka (stary system)
-    participant R as Odbiornik w RAM
-    participant C as Karta SD
-
-    PC->>PC: sprawdzenie pliku .sha obok obrazu (jeśli jest)
-    PC->>B: SSH: model, procesor, z którego dysku działa system, rozmiar karty
-    PC->>PC: podsumowanie, wpisujesz YES
-    PC->>B: SSH: dysk w RAM, statyczny busybox, odbiornik jako osobna usługa
-    B->>B: wyłączenie sprzętowego watchdoga i swapu na dyskach
-    PC->>R: połączenie, wysyłka obrazu
-    R->>B: zamrożenie wszystkich programów starego systemu
-    R->>B: wszystkie systemy plików tylko do odczytu (sysrq u)
-    R->>C: zapis obrazu (dd), po drodze liczba bajtów i SHA-256
-    R->>C: opróżnienie pamięci podręcznej, odczyt karty, druga SHA-256
-    R->>PC: wynik: bajty, suma odebranych danych, suma odczytana z karty
-    PC->>PC: porównanie obu sum z własną sumą obrazu
-    alt wszystko się zgadza
-        PC->>R: drugie połączenie: RESTART
-        R->>B: włączenie sprzętowego watchdoga, restart (sysrq b)
-        PC->>PC: czekanie, aż płytka przestanie odpowiadać na ping
-    else coś się nie zgadza
-        R->>B: odmrożenie starego systemu, bez restartu
-        PC->>PC: komunikat o błędzie, płytka zostaje dostępna przez SSH
-    end
-```
+![Krok po kroku](diagramy/diagram-kroki-pl.png)
 
 ## Co gdzie działa w czasie zapisu
 
-```mermaid
-flowchart TB
-    subgraph RAMD["RAM (tmpfs /run/netflash) - działa dalej"]
-        BB["busybox (statyczny, bez bibliotek z karty)"]
-        NC["odbiornik: nc -l -e receiver.sh<br/>osobny slice: netflash.slice"]
-        PIPE["tee -> dd -> karta<br/>tee -> sha256sum<br/>tee -> wc -c"]
-    end
-    subgraph OLD["Stary system na karcie - zamrożony"]
-        SYS["system.slice<br/>(sshd, journald, usługi)"]
-        USR["user.slice<br/>(zalogowani użytkownicy)"]
-        FS["systemy plików: tylko do odczytu"]
-    end
-    KERNEL["jądro Linuksa (w RAM): sieć, sterownik karty SD, sysrq, watchdog"]
-    NC --> PIPE
-    PIPE --> KERNEL
-    KERNEL --> CARD[("karta SD")]
-```
+![Co gdzie działa w czasie zapisu](diagramy/diagram-zapis-pl.png)
 
 ## Zabezpieczenia
 
@@ -152,3 +94,5 @@ Karta z tego testu została sprawdzona w czytniku: od obrazu różniły się tyl
 - **Obrazy na NAS-ie:** skrypt już teraz przyjmuje katalog i bierze z niego najnowszy obraz, więc wystarczy udział z NAS-a.
 - **Aplikacja** (pomysł): okienko, w którym podajesz adres i dane logowania płytki, wybierasz obraz z listy i uruchamiasz. W środku pracowałby ten skrypt.
 - **Rozważone i odłożone:** start z sieci (TFTP + NBD) nie testuje U-Boota i pierwszego startu z karty; FEL przez USB wymaga specjalnie zbudowanego U-Boota; przełącznik karty SD (SDWire) i gniazdko sterowane przez sieć pozwoliłyby testować nawet obrazy, które nie startują, warto przy dużej liczbie testów.
+
+Diagramy rysuje `diagramy/generuj-diagramy.py` (potrzebny Inkscape), który przy okazji sprawdza, czy każdy napis mieści się w swoim polu. Teksty zmienia się tam i uruchamia skrypt ponownie.
