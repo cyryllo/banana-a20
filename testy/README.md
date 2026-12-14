@@ -22,7 +22,7 @@ Wi-Fi is set up the usual way, in the first-boot wizard or later with `armbian-c
 
 ## Writing a new image without taking out the SD card
 
-`wgraj-obraz.sh` runs on your computer and writes a new image to the SD card of a running board over the network, then restarts the board into it. Not tested on the board yet.
+`wgraj-obraz.sh` runs on your computer and writes a new image to the SD card of a running board over the network, then restarts the board into it. Tested on a Banana Pro (Armbian 26.11.3, 2 GB image in about 6 minutes).
 
 ```bash
 ./wgraj-obraz.sh --plytka 192.168.0.238 --obraz ~/Downloads/Armbian_..._minimal.img.xz
@@ -30,7 +30,7 @@ Wi-Fi is set up the usual way, in the first-boot wizard or later with `armbian-c
 ./wgraj-obraz.sh --plytka 192.168.0.238 --obraz https://.../Armbian_..._minimal.img.xz
 ```
 
-How it works: over SSH it mounts a small RAM disk on the board, copies a static busybox and a small receiver there, and sends the image. The board switches its file systems to read-only, writes the image to the card, checks it (SHA-256 of what came over the network and of what it reads back from the card) and restarts only after the computer confirms that everything matches. The programs that do the writing run from RAM, so they read nothing from the card they are overwriting.
+How it works: over SSH it mounts a small RAM disk on the board, copies a static busybox and a small receiver there, and sends the image. The board freezes the programs of the old system, switches its file systems to read-only, writes the image to the card, checks it (SHA-256 of what came over the network and of what it reads back from the card) and restarts only after the computer confirms that everything matches. The programs that do the writing run from RAM, so they read nothing from the card they are overwriting.
 
 - Needs SSH as root (or a user with sudo without a password) and a working network on the board. The `.sha` file next to an Armbian image is checked first, if present.
 - If the writing stops halfway (power, network), the card does not boot any more and has to be written on a computer.

@@ -225,12 +225,17 @@ if [[ -n "${ROZMIAR}" ]] && ((ROZMIAR > ROZMIAR_KARTY)); then
 	blad "obraz ($((ROZMIAR / 1048576)) MiB) jest wiekszy niz karta ($((ROZMIAR_KARTY / 1048576)) MiB)"
 fi
 
+if [[ -n "${ROZMIAR}" ]]; then
+	OPIS_ROZMIARU="$((ROZMIAR / 1048576)) MiB po rozpakowaniu"
+else
+	OPIS_ROZMIARU="nieznany (sprawdzimy po zapisie)"
+fi
 cat << EOF
 
   Plytka:     ${PLYTKA} (${MODEL:-nieznany model})
   Karta:      ${URZADZENIE}, $((ROZMIAR_KARTY / 1048576)) MiB (system teraz z $(wartosc ROOTSRC))
   Obraz:      ${PLIK}
-  Rozmiar:    ${ROZMIAR:+$((ROZMIAR / 1048576)) MiB po rozpakowaniu}${ROZMIAR:-nieznany}
+  Rozmiar:    ${OPIS_ROZMIARU}
   Sprawdzenie odczytem po zapisie: $([[ ${SPRAWDZ} == 1 ]] && echo tak || echo nie)
 
   Cala zawartosc karty ${URZADZENIE} na plytce zostanie zastapiona obrazem,
@@ -260,6 +265,17 @@ W=/run/wgraj
 DEV=${URZADZENIE}
 SPRAWDZ=${SPRAWDZ}
 exec 2>> \$W/odbior.log
+
+# CO: zamrozenie wszystkich programow starego systemu (cgroup freezer),
+#     poza naszym odbiornikiem, ktory dziala w osobnym wgraj.slice.
+# DLACZEGO: programy, ktore dalej czytaja pliki z karty w trakcie zapisu,
+#     trafiaja na dane nowego obrazu. Obsluga ext4 uznaje to za blad i
+#     zapisuje na karte swoj stary naglowek (superblok), na wierzch nowego
+#     obrazu, nawet gdy system plikow jest tylko do odczytu. Tak zepsul sie
+#     pierwszy test (2026-12-14). Zamrozone programy niczego nie czytaja.
+for g in /sys/fs/cgroup/system.slice /sys/fs/cgroup/user.slice /sys/fs/cgroup/machine.slice; do
+	[ -e "\$g/cgroup.freeze" ] && echo 1 > "\$g/cgroup.freeze"
+done
 
 # CO: wszystkie systemy plikow tylko do odczytu (sysrq "u").
 # DLACZEGO: inaczej stary system moglby po zapisie dopisac na karte swoje
@@ -299,11 +315,23 @@ exec >&- <&-
 #     wlaczona (system tylko do odczytu), mozna sprobowac jeszcze raz.
 # DLACZEGO sysrq "b": zwykly reboot uruchamia programy z karty, a tam jest
 #     juz nowy obraz. Systemy plikow sa tylko do odczytu, wiec nic nie ginie.
+# DLACZEGO bez sync: dane sa juz na karcie (dd conv=fsync), a sync przed
+#     restartem w pierwszym tescie najpewniej sie zawiesil i plytka zostala
+#     ze starym systemem. Na zapas wlaczamy sprzetowy watchdog i nie
+#     odswiezamy go: jesli restart przez sysrq nie zadziala, watchdog
+#     zresetuje plytke po kilkunastu sekundach.
 ODP=\$(\$BB timeout 120 \$BB nc -l -p ${PORT_POTW} < /dev/null)
 if [ "\$ODP" = RESTART ]; then
-	\$BB sync
+	[ -e /dev/watchdog ] && exec 3> /dev/watchdog
 	echo b > /proc/sysrq-trigger
+	\$BB sleep 60
 fi
+
+# CO: bez potwierdzenia odmrazamy stary system, zeby dalo sie wejsc przez SSH
+#     i sprobowac jeszcze raz (karta jest wtedy i tak do ponownego zapisu).
+for g in /sys/fs/cgroup/system.slice /sys/fs/cgroup/user.slice /sys/fs/cgroup/machine.slice; do
+	[ -e "\$g/cgroup.freeze" ] && echo 0 > "\$g/cgroup.freeze"
+done
 EOF
 
 cat > "${PACZKA}/przygotuj.sh" << EOF
@@ -341,9 +369,11 @@ done < /proc/swaps
 
 # CO: odbiornik jako osobna usluga systemd.
 # DLACZEGO systemd-run: proces nie moze zginac razem z sesja SSH.
+# DLACZEGO --slice=wgraj: odbiornik musi byc poza system.slice i user.slice,
+#     ktore zamrazamy na czas zapisu.
 systemctl stop wgraj-obraz.service 2>/dev/null || true
 systemctl reset-failed wgraj-obraz.service 2>/dev/null || true
-systemd-run --quiet --unit=wgraj-obraz \$W/busybox nc -l -p ${PORT} -e \$W/odbior.sh
+systemd-run --quiet --unit=wgraj-obraz --slice=wgraj \$W/busybox nc -l -p ${PORT} -e \$W/odbior.sh
 echo GOTOWE
 EOF
 
@@ -462,6 +492,29 @@ Mozna sprobowac jeszcze raz, jesli SSH dalej dziala. Jesli nie, karte trzeba
 wyjac i nagrac na komputerze.
 EOF
 	exit 1
+fi
+
+# CO: sprawdzenie, czy plytka naprawde sie zrestartowala: przez chwile
+#     musi przestac odpowiadac na ping.
+# DLACZEGO ping, a nie SSH: port SSH odpowiada nawet przy zamrozonym sshd
+#     (polaczenie przyjmuje jadro), a ping tylko dziala do restartu.
+echo "Sprawdzanie restartu plytki ..."
+CISZA=0
+for _ in $(seq 1 40); do
+	if ping -c 1 -W 1 "${PLYTKA}" > /dev/null 2>&1; then
+		CISZA=0
+		sleep 1
+	else
+		CISZA=$((CISZA + 1))
+		((CISZA >= 3)) && break
+	fi
+done
+if ((CISZA < 3)); then
+	cat >&2 << EOF
+
+UWAGA: plytka dalej odpowiada, wyglada na to, ze sie nie zrestartowala.
+Obraz jest na karcie i sprawdzony. Wylacz i wlacz zasilanie plytki.
+EOF
 fi
 
 ssh-keygen -R "${PLYTKA}" -f "${ZNANE}" > /dev/null 2>&1 || true
