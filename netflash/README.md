@@ -78,15 +78,6 @@ docker run --rm --privileged -v /dev/sdX:/dev/card -v "$PWD/image.img":/image.im
   sh -c 'dd if=/image.img of=/dev/card bs=4M conv=fsync status=progress'
 ```
 
-## What went wrong in the first test
-
-Worth knowing, because it explains two parts of the script:
-
-1. **The board did not restart.** Most likely `sync` before the restart hung. Now the restart goes without `sync` (the data is already on the card thanks to `dd conv=fsync`), and the hardware watchdog resets the board if the restart does not happen.
-2. **The old system damaged the new image.** Programs of the old system kept reading files during the write and found data of the new image. The ext4 driver took that as an error and wrote its old superblock to the card, on top of the new image, even though the file system was read-only. U-Boot then could not find the boot files: black screen. Now all programs of the old system are frozen (cgroup freezer) for the whole write.
-
-The card from that test was checked in a card reader: only 2 of 124 blocks of 16 MiB differed from the image, the first one at the superblock.
-
 ## Plans
 
 - **Banana Pi M1+ and Olimex A20 boards:** test as soon as the boards are at hand. Then also a warning when the image is meant for another board (the board name is in the image file name and in `/etc/armbian-release` on the board).

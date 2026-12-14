@@ -78,15 +78,6 @@ docker run --rm --privileged -v /dev/sdX:/dev/karta -v "$PWD/obraz.img":/obraz.i
   sh -c 'dd if=/obraz.img of=/dev/karta bs=4M conv=fsync status=progress'
 ```
 
-## Co poszło źle w pierwszym teście
-
-Warto wiedzieć, bo to tłumaczy dwie części skryptu:
-
-1. **Płytka się nie zrestartowała.** Najpewniej zawiesił się `sync` przed restartem. Teraz restart idzie bez `sync` (dane są już na karcie dzięki `dd conv=fsync`), a jeśli nie zadziała, płytkę resetuje sprzętowy watchdog.
-2. **Stary system zepsuł nowy obraz.** Programy starego systemu dalej czytały pliki w trakcie zapisu i trafiały na dane nowego obrazu. Sterownik ext4 uznał to za błąd i zapisał na kartę swój stary nagłówek (superblok), na wierzch nowego obrazu, mimo trybu tylko do odczytu. U-Boot nie znalazł wtedy plików startowych: czarny ekran. Teraz na cały czas zapisu wszystkie programy starego systemu są zamrażane (cgroup freezer).
-
-Karta z tego testu została sprawdzona w czytniku: od obrazu różniły się tylko 2 ze 124 bloków po 16 MiB, pierwszy w miejscu superbloku.
-
 ## Plany
 
 - **Banana Pi M1+ i płytki Olimex A20:** test, gdy płytki będą pod ręką. Przy okazji ostrzeżenie, gdy obraz jest dla innej płytki (nazwa płytki jest w nazwie pliku obrazu i w `/etc/armbian-release` na płytce).
