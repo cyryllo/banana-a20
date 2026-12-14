@@ -1,151 +1,161 @@
 #!/bin/bash
-# Wgrywa nowy obraz systemu na karte SD dzialajacej plytki Banana Pro (A20),
-# bez wyjmowania karty. Do testow obrazow Armbiana i naszych systemow.
+# netflash: wgrywa nowy obraz systemu na karte SD dzialajacej plytki z
+# Allwinner A20 (Banana Pro), bez wyjmowania karty. Do testow obrazow
+# Armbiana i naszych systemow. Opcje i komunikaty po angielsku.
 #
 # CO: przez SSH zaklada na plytce maly system plikow w RAM (tmpfs), wrzuca tam
 #     statyczny busybox i skrypt odbiornika, a potem wysyla obraz przez siec.
-#     Plytka przelacza swoj system na tylko do odczytu, zapisuje obraz na karte,
-#     liczy sume kontrolna (tego, co dostala, i tego, co odczyta z karty),
-#     odsyla wynik i sama sie restartuje do nowego systemu.
+#     Plytka zamraza programy starego systemu, przelacza systemy plikow na
+#     tylko do odczytu, zapisuje obraz na karte, liczy sume kontrolna (tego,
+#     co dostala, i tego, co odczyta z karty), odsyla wynik i po potwierdzeniu
+#     z komputera sama sie restartuje do nowego systemu.
 # DLACZEGO z RAM: zapis nadpisuje system, z ktorego plytka wlasnie dziala.
 #     Wszystko, co pracuje podczas zapisu (busybox, odbiornik), lezy w tmpfs,
-#     wiec nie czyta niczego z karty, ktora wlasnie zmieniamy. Reszta systemu
-#     moze sie w tym czasie wysypac i nic to nie szkodzi, bo potem jest restart.
+#     wiec nie czyta niczego z karty, ktora wlasnie zmieniamy.
 #
 # Ryzyko: jesli zapis przerwie sie w polowie (zasilanie, siec), karta nie
 # uruchomi systemu i trzeba ja wyjac i nagrac na komputerze.
 #
-# Potrzebne na komputerze: ssh, curl, xz (dla .xz), zstd (dla .zst), python3.
-# Na plytce: dowolny Armbian/Debian z siecia, dostep SSH jako root albo jako
-# uzytkownik z sudo bez hasla.
+# Potrzebne na komputerze: ssh, curl, python3, xz (dla .xz), zstd (dla .zst).
+# Na plytce: Armbian/Debian z systemd i siecia, SSH jako root albo jako
+# uzytkownik z sudo bez hasla, system uruchomiony z karty SD.
 #
 # Przyklady:
-#   ./wgraj-obraz.sh --plytka 192.168.0.238 --obraz ~/Pobrane/Armbian_26.11.3_Bananapipro_trixie_current_6.18.65_minimal.img.xz
-#   ./wgraj-obraz.sh --plytka 192.168.0.238 --obraz /mnt/nas/obrazy/        # najnowszy obraz w katalogu
-#   ./wgraj-obraz.sh --plytka 192.168.0.238 --obraz https://fi.mirror.armbian.de/incoming/igorpecovnik/bananapipro/archive/....img.xz
+#   ./netflash.sh --board 192.168.0.182 --image ~/Downloads/Armbian_26.11.3_Bananapipro_trixie_current_6.18.65_minimal.img.xz
+#   ./netflash.sh --board 192.168.0.182 --image /mnt/nas/images/        # najnowszy obraz w katalogu
+#   ./netflash.sh --board 192.168.0.182 --image https://fi.mirror.armbian.de/incoming/igorpecovnik/bananapipro/archive/....img.xz
 #
-# Stale ustawienia mozna wpisac do ~/.config/wgraj-obraz.conf, np.:
-#   PLYTKA=192.168.0.238
-#   OBRAZ=/mnt/nas/obrazy/
-#   KLUCZ=~/.ssh/banana-pro-test
+# Stale ustawienia mozna wpisac do ~/.config/netflash.conf, np.:
+#   BOARD=192.168.0.182
+#   IMAGE=/mnt/nas/images/
+#   SSH_KEY=~/.ssh/banana-pro-test
 
 set -euo pipefail
 
 blad() {
-	echo "BLAD: $*" >&2
+	echo "ERROR: $*" >&2
 	exit 1
 }
 
 pomoc() {
 	cat << 'EOF'
-Uzycie: wgraj-obraz.sh --plytka ADRES --obraz PLIK|KATALOG|URL [opcje]
+Usage: netflash.sh --board ADDRESS --image FILE|FOLDER|URL [options]
 
-  --plytka ADRES       adres IP albo nazwa plytki (SSH)
-  --obraz CO           plik .img / .img.xz / .img.zst / .img.gz,
-                       katalog (bierze najnowszy obraz) albo adres http(s)
-  --uzytkownik NAZWA   konto SSH na plytce (domyslnie root)
-  --klucz PLIK         klucz SSH (domyslnie ~/.ssh/banana-pro-test, jesli jest)
-  --port N             port odbiornika na plytce (domyslnie 5555)
-  --urzadzenie DEV     karta na plytce (domyslnie wykrywana: dysk z systemem)
-  --bez-sprawdzania    nie odczytuj karty po zapisie (szybciej, mniej pewnie)
-  --tak                bez pytania o potwierdzenie
-  --pomoc              ta pomoc
+Writes a new system image to the SD card of a running Allwinner A20 board
+(Banana Pro) over the network, then restarts the board into it.
 
-Po udanym zapisie plytka sama sie restartuje. Swiezy obraz Armbiana:
-logowanie root / 1234 i kreator pierwszego logowania.
+  --board ADDRESS     IP address or name of the board (SSH)
+  --image WHAT        .img / .img.xz / .img.zst / .img.gz file,
+                      a folder (the newest image in it) or an http(s) address
+  --user NAME         SSH account on the board (default: root);
+                      another account needs sudo without a password
+  --key FILE          SSH key (default: ~/.ssh/banana-pro-test if it exists)
+  --port N            receiver port on the board (default: 5555, N+1 is
+                      used for the restart confirmation)
+  --device DEV        the card on the board (default: the disk the running
+                      system is on, must be /dev/mmcblkN)
+  --no-verify         do not read the card back after writing
+  --yes               do not ask for confirmation
+  --help              this help
+
+Settings can also be put in ~/.config/netflash.conf
+(BOARD=, IMAGE=, SSH_USER=, SSH_KEY=, PORT=).
+
+After a successful write the board restarts by itself. A fresh Armbian
+image: log in as root / 1234, then the first-login wizard.
 EOF
 }
 
 # ---------------------------------------------------------------------------
 # Ustawienia
 # ---------------------------------------------------------------------------
-PLYTKA=""
-OBRAZ=""
-UZYTKOWNIK="root"
-KLUCZ=""
+BOARD=""
+IMAGE=""
+SSH_USER="root"
+SSH_KEY=""
 PORT=5555
-URZADZENIE=""
-SPRAWDZ=1
-TAK=0
+DEVICE=""
+VERIFY=1
+YES=0
 
-KONF="${XDG_CONFIG_HOME:-$HOME/.config}/wgraj-obraz.conf"
+KONF="${XDG_CONFIG_HOME:-$HOME/.config}/netflash.conf"
 # shellcheck source=/dev/null
 [[ -f "${KONF}" ]] && source "${KONF}"
 
 while [[ $# -gt 0 ]]; do
 	case "$1" in
-		--plytka) PLYTKA="${2:?}"; shift 2 ;;
-		--obraz) OBRAZ="${2:?}"; shift 2 ;;
-		--uzytkownik) UZYTKOWNIK="${2:?}"; shift 2 ;;
-		--klucz) KLUCZ="${2:?}"; shift 2 ;;
+		--board) BOARD="${2:?}"; shift 2 ;;
+		--image) IMAGE="${2:?}"; shift 2 ;;
+		--user) SSH_USER="${2:?}"; shift 2 ;;
+		--key) SSH_KEY="${2:?}"; shift 2 ;;
 		--port) PORT="${2:?}"; shift 2 ;;
-		--urzadzenie) URZADZENIE="${2:?}"; shift 2 ;;
-		--bez-sprawdzania) SPRAWDZ=0; shift ;;
-		--tak) TAK=1; shift ;;
-		--pomoc | -h | --help) pomoc; exit 0 ;;
-		*) blad "nieznana opcja: $1 (zobacz --pomoc)" ;;
+		--device) DEVICE="${2:?}"; shift 2 ;;
+		--no-verify) VERIFY=0; shift ;;
+		--yes) YES=1; shift ;;
+		--help | -h) pomoc; exit 0 ;;
+		*) blad "unknown option: $1 (see --help)" ;;
 	esac
 done
 
-[[ -n "${PLYTKA}" ]] || blad "podaj --plytka ADRES"
-[[ -n "${OBRAZ}" ]] || blad "podaj --obraz PLIK|KATALOG|URL"
-[[ "${PORT}" =~ ^[0-9]+$ ]] || blad "zly port: ${PORT}"
-if [[ -n "${URZADZENIE}" && ! "${URZADZENIE}" =~ ^/dev/mmcblk[0-9]+$ ]]; then
-	blad "--urzadzenie musi byc karta SD w postaci /dev/mmcblkN"
+[[ -n "${BOARD}" ]] || blad "give --board ADDRESS"
+[[ -n "${IMAGE}" ]] || blad "give --image FILE|FOLDER|URL"
+[[ "${PORT}" =~ ^[0-9]+$ ]] || blad "bad port: ${PORT}"
+if [[ -n "${DEVICE}" && ! "${DEVICE}" =~ ^/dev/mmcblk[0-9]+$ ]]; then
+	blad "--device must be an SD card, /dev/mmcblkN"
 fi
-KLUCZ="${KLUCZ/#\~/$HOME}"
-if [[ -z "${KLUCZ}" && -f "$HOME/.ssh/banana-pro-test" ]]; then
-	KLUCZ="$HOME/.ssh/banana-pro-test"
+SSH_KEY="${SSH_KEY/#\~/$HOME}"
+if [[ -z "${SSH_KEY}" && -f "$HOME/.ssh/banana-pro-test" ]]; then
+	SSH_KEY="$HOME/.ssh/banana-pro-test"
 fi
 
-PAMIEC="${XDG_CACHE_HOME:-$HOME/.cache}/wgraj-obraz"
+PAMIEC="${XDG_CACHE_HOME:-$HOME/.cache}/netflash"
 mkdir -p "${PAMIEC}"
 
-# CO: osobny plik znanych kluczy SSH tylko dla plytki testowej.
+# CO: osobny plik znanych kluczy SSH tylko dla plytek testowych.
 # DLACZEGO: po kazdym wgraniu plytka ma nowy klucz SSH. Wpis kasujemy po
 #     udanym zapisie, wiec nastepne polaczenie nie konczy sie ostrzezeniem
 #     o zmianie klucza, a glowny ~/.ssh/known_hosts zostaje nietkniety.
 ZNANE="${PAMIEC}/known_hosts"
 SSH_OPCJE=(-o BatchMode=yes -o ConnectTimeout=10 -o "UserKnownHostsFile=${ZNANE}" -o StrictHostKeyChecking=accept-new)
-[[ -n "${KLUCZ}" ]] && SSH_OPCJE+=(-i "${KLUCZ}")
+[[ -n "${SSH_KEY}" ]] && SSH_OPCJE+=(-i "${SSH_KEY}")
 
 na_plytce() {
-	ssh "${SSH_OPCJE[@]}" "${UZYTKOWNIK}@${PLYTKA}" "$@"
+	ssh "${SSH_OPCJE[@]}" "${SSH_USER}@${BOARD}" "$@"
 }
 
 SUDO=""
-[[ "${UZYTKOWNIK}" == "root" ]] || SUDO="sudo -n"
+[[ "${SSH_USER}" == "root" ]] || SUDO="sudo -n"
 
 # ---------------------------------------------------------------------------
 # Obraz: plik, katalog albo adres
 # ---------------------------------------------------------------------------
-if [[ "${OBRAZ}" =~ ^https?:// ]]; then
+if [[ "${IMAGE}" =~ ^https?:// ]]; then
 	# CO: pobranie do pamieci podrecznej (z wznawianiem), razem z suma .sha.
 	# DLACZEGO nie strumieniem prosto na plytke: przy przerwanym pobieraniu
 	#     karta zostalaby w polowie zapisana. Najpierw caly plik, potem zapis.
-	NAZWA=$(basename "${OBRAZ%%\?*}")
-	echo "Pobieranie ${NAZWA} ..."
-	curl -fL --retry 3 -C - -o "${PAMIEC}/${NAZWA}" "${OBRAZ}" || blad "nie udalo sie pobrac ${OBRAZ}"
-	curl -fsL -o "${PAMIEC}/${NAZWA}.sha" "${OBRAZ}.sha" 2> /dev/null || rm -f "${PAMIEC}/${NAZWA}.sha"
+	NAZWA=$(basename "${IMAGE%%\?*}")
+	echo "Downloading ${NAZWA} ..."
+	curl -fL --retry 3 -C - -o "${PAMIEC}/${NAZWA}" "${IMAGE}" || blad "could not download ${IMAGE}"
+	curl -fsL -o "${PAMIEC}/${NAZWA}.sha" "${IMAGE}.sha" 2> /dev/null || rm -f "${PAMIEC}/${NAZWA}.sha"
 	PLIK="${PAMIEC}/${NAZWA}"
-elif [[ -d "${OBRAZ}" ]]; then
-	PLIK=$(find "${OBRAZ}" -maxdepth 1 -type f \( -name '*.img' -o -name '*.img.xz' -o -name '*.img.zst' -o -name '*.img.gz' \) \
+elif [[ -d "${IMAGE}" ]]; then
+	PLIK=$(find "${IMAGE}" -maxdepth 1 -type f \( -name '*.img' -o -name '*.img.xz' -o -name '*.img.zst' -o -name '*.img.gz' \) \
 		-printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)
-	[[ -n "${PLIK}" ]] || blad "brak obrazow (*.img, *.img.xz, *.img.zst, *.img.gz) w ${OBRAZ}"
-	echo "Najnowszy obraz w katalogu: $(basename "${PLIK}")"
+	[[ -n "${PLIK}" ]] || blad "no images (*.img, *.img.xz, *.img.zst, *.img.gz) in ${IMAGE}"
+	echo "Newest image in the folder: $(basename "${PLIK}")"
 else
-	PLIK="${OBRAZ/#\~/$HOME}"
+	PLIK="${IMAGE/#\~/$HOME}"
 fi
-[[ -f "${PLIK}" ]] || blad "nie ma pliku ${PLIK}"
+[[ -f "${PLIK}" ]] || blad "no such file: ${PLIK}"
 
 # CO: sprawdzenie sumy z pliku .sha / .sha256 obok obrazu (Armbian je publikuje).
 for s in "${PLIK}.sha" "${PLIK}.sha256"; do
 	[[ -f "${s}" ]] || continue
-	echo "Sprawdzanie sumy kontrolnej z $(basename "${s}") ..."
+	echo "Checking the checksum from $(basename "${s}") ..."
 	OCZEKIWANA=$(awk '{print tolower($1); exit}' "${s}")
 	MAMY=$(sha256sum "${PLIK}" | cut -d' ' -f1)
-	[[ "${OCZEKIWANA}" == "${MAMY}" ]] || blad "suma kontrolna pliku sie nie zgadza (plik uszkodzony albo niepelny)"
-	echo "  zgodna"
+	[[ "${OCZEKIWANA}" == "${MAMY}" ]] || blad "the checksum of the file does not match (damaged or incomplete file)"
+	echo "  OK"
 	break
 done
 
@@ -177,20 +187,20 @@ if [[ ! -x "${BUSYBOX}" ]]; then
 	# DLACZEGO statyczny: dynamiczny czytalby biblioteki (libc) z karty, ktora
 	#     wlasnie nadpisujemy. DLACZEGO z indeksu Debiana: numer wersji pakietu
 	#     sie zmienia, a indeks podaje aktualna nazwe pliku i jego sume.
-	echo "Pobieranie busybox-static (armhf) z Debiana ..."
+	echo "Downloading busybox-static (armhf) from Debian ..."
 	TMP=$(mktemp -d)
 	trap 'rm -rf "${TMP}"' EXIT
 	LUSTRO="https://deb.debian.org/debian"
 	curl -fsSL -o "${TMP}/Packages.xz" "${LUSTRO}/dists/trixie/main/binary-armhf/Packages.xz" ||
-		blad "nie udalo sie pobrac indeksu pakietow Debiana"
+		blad "could not download the Debian package index"
 	read -r SCIEZKA SUMA < <(xz -dc "${TMP}/Packages.xz" | awk '
 		/^Package: busybox-static$/ {p = 1}
 		p && /^Filename:/ {f = $2}
 		p && /^SHA256:/ {s = $2}
 		p && /^$/ {print f, s; exit}')
-	[[ -n "${SCIEZKA:-}" ]] || blad "nie znaleziono busybox-static w indeksie Debiana"
-	curl -fsSL -o "${TMP}/bb.deb" "${LUSTRO}/${SCIEZKA}" || blad "nie udalo sie pobrac ${SCIEZKA}"
-	[[ "$(sha256sum "${TMP}/bb.deb" | cut -d' ' -f1)" == "${SUMA}" ]] || blad "zla suma pakietu busybox-static"
+	[[ -n "${SCIEZKA:-}" ]] || blad "busybox-static not found in the Debian package index"
+	curl -fsSL -o "${TMP}/bb.deb" "${LUSTRO}/${SCIEZKA}" || blad "could not download ${SCIEZKA}"
+	[[ "$(sha256sum "${TMP}/bb.deb" | cut -d' ' -f1)" == "${SUMA}" ]] || blad "wrong checksum of busybox-static"
 	dpkg-deb -x "${TMP}/bb.deb" "${TMP}/x"
 	install -m 755 "${TMP}/x/usr/bin/busybox" "${BUSYBOX}"
 	echo "  $(basename "${SCIEZKA}")"
@@ -199,52 +209,52 @@ fi
 # ---------------------------------------------------------------------------
 # Rozpoznanie plytki
 # ---------------------------------------------------------------------------
-echo "Laczenie z ${UZYTKOWNIK}@${PLYTKA} ..."
+echo "Connecting to ${SSH_USER}@${BOARD} ..."
 INFO=$(na_plytce "${SUDO} sh -s" << 'ZDALNIE'
 set -e
-[ "$(id -u)" = 0 ] || { echo "BLAD=brak uprawnien root (sudo bez hasla)"; exit 0; }
+[ "$(id -u)" = 0 ] || { echo "BLAD=no root rights (sudo without a password needed)"; exit 0; }
 echo "MODEL=$(tr -d '\000' < /proc/device-tree/model 2>/dev/null)"
 echo "ARCH=$(uname -m)"
 ROOTSRC=$(findmnt -n -o SOURCE /)
 echo "ROOTSRC=${ROOTSRC}"
 echo "DEV=/dev/$(lsblk -no PKNAME "${ROOTSRC}" 2>/dev/null | head -1)"
 ZDALNIE
-) || blad "nie udalo sie polaczyc przez SSH z ${UZYTKOWNIK}@${PLYTKA}"
+) || blad "could not connect over SSH to ${SSH_USER}@${BOARD}"
 
 wartosc() { sed -n "s/^$1=//p" <<< "${INFO}" | head -1; }
 [[ -z "$(wartosc BLAD)" ]] || blad "$(wartosc BLAD)"
 MODEL=$(wartosc MODEL)
 ARCH=$(wartosc ARCH)
-[[ "${ARCH}" == armv7l ]] || blad "plytka to ${ARCH}, skrypt jest dla A20 (armv7l)"
-[[ -n "${URZADZENIE}" ]] || URZADZENIE=$(wartosc DEV)
-[[ "${URZADZENIE}" =~ ^/dev/mmcblk[0-9]+$ ]] ||
-	blad "system plytki nie jest na karcie SD (${URZADZENIE}), podaj --urzadzenie /dev/mmcblkN"
+[[ "${ARCH}" == armv7l ]] || blad "the board is ${ARCH}, this script is for the A20 (armv7l)"
+[[ -n "${DEVICE}" ]] || DEVICE=$(wartosc DEV)
+[[ "${DEVICE}" =~ ^/dev/mmcblk[0-9]+$ ]] ||
+	blad "the board's system is not on an SD card (${DEVICE}), give --device /dev/mmcblkN"
 
-ROZMIAR_KARTY=$(na_plytce "${SUDO} blockdev --getsize64 ${URZADZENIE}") || blad "nie znam rozmiaru ${URZADZENIE}"
+ROZMIAR_KARTY=$(na_plytce "${SUDO} blockdev --getsize64 ${DEVICE}") || blad "cannot read the size of ${DEVICE}"
 if [[ -n "${ROZMIAR}" ]] && ((ROZMIAR > ROZMIAR_KARTY)); then
-	blad "obraz ($((ROZMIAR / 1048576)) MiB) jest wiekszy niz karta ($((ROZMIAR_KARTY / 1048576)) MiB)"
+	blad "the image ($((ROZMIAR / 1048576)) MiB) is bigger than the card ($((ROZMIAR_KARTY / 1048576)) MiB)"
 fi
 
 if [[ -n "${ROZMIAR}" ]]; then
-	OPIS_ROZMIARU="$((ROZMIAR / 1048576)) MiB po rozpakowaniu"
+	OPIS_ROZMIARU="$((ROZMIAR / 1048576)) MiB unpacked"
 else
-	OPIS_ROZMIARU="nieznany (sprawdzimy po zapisie)"
+	OPIS_ROZMIARU="unknown (checked after writing)"
 fi
 cat << EOF
 
-  Plytka:     ${PLYTKA} (${MODEL:-nieznany model})
-  Karta:      ${URZADZENIE}, $((ROZMIAR_KARTY / 1048576)) MiB (system teraz z $(wartosc ROOTSRC))
-  Obraz:      ${PLIK}
-  Rozmiar:    ${OPIS_ROZMIARU}
-  Sprawdzenie odczytem po zapisie: $([[ ${SPRAWDZ} == 1 ]] && echo tak || echo nie)
+  Board:      ${BOARD} (${MODEL:-unknown model})
+  Card:       ${DEVICE}, $((ROZMIAR_KARTY / 1048576)) MiB (system now on $(wartosc ROOTSRC))
+  Image:      ${PLIK}
+  Size:       ${OPIS_ROZMIARU}
+  Read back after writing: $([[ ${VERIFY} == 1 ]] && echo yes || echo no)
 
-  Cala zawartosc karty ${URZADZENIE} na plytce zostanie zastapiona obrazem,
-  a plytka uruchomi sie ponownie.
+  Everything on the card ${DEVICE} of the board will be replaced by the image,
+  and the board will restart.
 
 EOF
-if [[ ${TAK} != 1 ]]; then
-	read -r -p "Wpisz TAK, zeby kontynuowac: " ODP
-	[[ "${ODP}" == "TAK" ]] || blad "przerwano"
+if [[ ${YES} != 1 ]]; then
+	read -r -p "Type YES to continue: " ODP
+	[[ "${ODP}" == "YES" ]] || blad "stopped"
 fi
 
 PORT_POTW=$((PORT + 1))
@@ -258,16 +268,16 @@ cp "${BUSYBOX}" "${PACZKA}/busybox"
 
 # CO: odbiornik uruchamiany przez "busybox nc -l -e" po polaczeniu komputera.
 #     stdin = dane obrazu z sieci, stdout = odpowiedz do komputera.
-cat > "${PACZKA}/odbior.sh" << EOF
-#!/run/wgraj/busybox sh
-BB=/run/wgraj/busybox
-W=/run/wgraj
-DEV=${URZADZENIE}
-SPRAWDZ=${SPRAWDZ}
-exec 2>> \$W/odbior.log
+cat > "${PACZKA}/receiver.sh" << EOF
+#!/run/netflash/busybox sh
+BB=/run/netflash/busybox
+W=/run/netflash
+DEV=${DEVICE}
+VERIFY=${VERIFY}
+exec 2>> \$W/receiver.log
 
 # CO: zamrozenie wszystkich programow starego systemu (cgroup freezer),
-#     poza naszym odbiornikiem, ktory dziala w osobnym wgraj.slice.
+#     poza naszym odbiornikiem, ktory dziala w osobnym netflash.slice.
 # DLACZEGO: programy, ktore dalej czytaja pliki z karty w trakcie zapisu,
 #     trafiaja na dane nowego obrazu. Obsluga ext4 uznaje to za blad i
 #     zapisuje na karte swoj stary naglowek (superblok), na wierzch nowego
@@ -289,30 +299,29 @@ echo u > /proc/sysrq-trigger
 # DLACZEGO osobne liczenie bajtow: busybox dd nie wypisuje ich liczby.
 \$BB rm -f \$W/fifo \$W/fifo2
 \$BB mkfifo \$W/fifo \$W/fifo2
-\$BB sha256sum < \$W/fifo > \$W/suma &
-\$BB wc -c < \$W/fifo2 > \$W/bajty &
+\$BB sha256sum < \$W/fifo > \$W/sum &
+\$BB wc -c < \$W/fifo2 > \$W/bytes &
 \$BB tee \$W/fifo \$W/fifo2 | \$BB dd of="\$DEV" bs=4M iflag=fullblock conv=notrunc,fsync 2> \$W/dd.log
 KOD=\$?
 wait
-SUMA=\$(\$BB cut -d' ' -f1 < \$W/suma)
-BAJTY=\$(\$BB tr -dc 0-9 < \$W/bajty)
+SUMA=\$(\$BB cut -d' ' -f1 < \$W/sum)
+BAJTY=\$(\$BB tr -dc 0-9 < \$W/bytes)
 
 # CO: odczyt z karty i druga suma.
 # DLACZEGO drop_caches: bez tego odczyt przyszedlby z pamieci podrecznej,
 #     a nie z karty, i nie wykrylby wadliwej karty.
 ODCZYT=-
-if [ "\$KOD" = 0 ] && [ "\$SPRAWDZ" = 1 ] && [ -n "\$BAJTY" ]; then
+if [ "\$KOD" = 0 ] && [ "\$VERIFY" = 1 ] && [ -n "\$BAJTY" ]; then
 	echo 3 > /proc/sys/vm/drop_caches
 	ODCZYT=\$(\$BB head -c "\$BAJTY" "\$DEV" | \$BB sha256sum | \$BB cut -d' ' -f1)
 fi
-echo "WYNIK kod=\$KOD bajty=\${BAJTY:-0} suma=\${SUMA:--} odczyt=\$ODCZYT"
+echo "RESULT code=\$KOD bytes=\${BAJTY:-0} sum=\${SUMA:--} readback=\$ODCZYT"
 exec >&- <&-
 
 # CO: restart do nowego systemu dopiero, gdy komputer potwierdzi, ze wszystko
 #     sie zgadza (drugie polaczenie na porcie o 1 wiekszym, slowo RESTART).
 # DLACZEGO potwierdzenie: tylko komputer wie, czy rozpakowanie obrazu skonczylo
-#     sie bez bledu i czy sumy sie zgadzaja. Bez potwierdzenia plytka zostaje
-#     wlaczona (system tylko do odczytu), mozna sprobowac jeszcze raz.
+#     sie bez bledu i czy sumy sie zgadzaja.
 # DLACZEGO sysrq "b": zwykly reboot uruchamia programy z karty, a tam jest
 #     juz nowy obraz. Systemy plikow sa tylko do odczytu, wiec nic nie ginie.
 # DLACZEGO bez sync: dane sa juz na karcie (dd conv=fsync), a sync przed
@@ -334,10 +343,10 @@ for g in /sys/fs/cgroup/system.slice /sys/fs/cgroup/user.slice /sys/fs/cgroup/ma
 done
 EOF
 
-cat > "${PACZKA}/przygotuj.sh" << EOF
+cat > "${PACZKA}/prepare.sh" << EOF
 set -e
-W=/run/wgraj
-chmod 755 \$W/busybox \$W/odbior.sh
+W=/run/netflash
+chmod 755 \$W/busybox \$W/receiver.sh
 
 # CO: wylaczenie sprzetowego watchdoga, jesli pilnuje go systemd.
 # DLACZEGO: podczas zapisu systemd moze sie zawiesic (jego pliki na karcie
@@ -352,7 +361,7 @@ fi
 for s in /sys/class/watchdog/watchdog*/state; do
 	[ -e "\$s" ] || continue
 	if [ "\$(cat "\$s")" = active ]; then
-		echo "BLAD: watchdog \$s jest wlaczony i trzyma go inny program, przerywam" >&2
+		echo "ERROR: watchdog \$s is active and held by another program, stopping" >&2
 		exit 1
 	fi
 done
@@ -369,23 +378,23 @@ done < /proc/swaps
 
 # CO: odbiornik jako osobna usluga systemd.
 # DLACZEGO systemd-run: proces nie moze zginac razem z sesja SSH.
-# DLACZEGO --slice=wgraj: odbiornik musi byc poza system.slice i user.slice,
+# DLACZEGO --slice=netflash: odbiornik musi byc poza system.slice i user.slice,
 #     ktore zamrazamy na czas zapisu.
-systemctl stop wgraj-obraz.service 2>/dev/null || true
-systemctl reset-failed wgraj-obraz.service 2>/dev/null || true
-systemd-run --quiet --unit=wgraj-obraz --slice=wgraj \$W/busybox nc -l -p ${PORT} -e \$W/odbior.sh
-echo GOTOWE
+systemctl stop netflash.service 2>/dev/null || true
+systemctl reset-failed netflash.service 2>/dev/null || true
+systemd-run --quiet --unit=netflash --slice=netflash \$W/busybox nc -l -p ${PORT} -e \$W/receiver.sh
+echo READY
 EOF
 
-echo "Przygotowanie plytki ..."
-tar -C "${PACZKA}" -cf - busybox odbior.sh przygotuj.sh |
-	na_plytce "${SUDO} sh -c 'set -e; mkdir -p /run/wgraj; mountpoint -q /run/wgraj || mount -t tmpfs -o size=32m,mode=700 tmpfs /run/wgraj; tar -x -C /run/wgraj; sh /run/wgraj/przygotuj.sh'" |
-	grep GOTOWE > /dev/null || blad "przygotowanie plytki nie powiodlo sie (plytka nic jeszcze nie zapisala)"
+echo "Preparing the board ..."
+tar -C "${PACZKA}" -cf - busybox receiver.sh prepare.sh |
+	na_plytce "${SUDO} sh -c 'set -e; mkdir -p /run/netflash; mountpoint -q /run/netflash || mount -t tmpfs -o size=32m,mode=700 tmpfs /run/netflash; tar -x -C /run/netflash; sh /run/netflash/prepare.sh'" |
+	grep READY > /dev/null || blad "preparing the board failed (nothing was written yet)"
 
 # ---------------------------------------------------------------------------
 # Wysylka obrazu i wynik
 # ---------------------------------------------------------------------------
-echo "Wysylanie obrazu ..."
+echo "Sending the image ..."
 IFS= read -r -d '' WYSYLKA << 'PYTHON' || true
 # CO: wysyla obraz do odbiornika, liczy wlasna sume i porownuje z odpowiedzia.
 # DLACZEGO Python: trzeba zamknac polaczenie tylko w strone plytki (shutdown),
@@ -403,7 +412,7 @@ for _ in range(30):
     except OSError:
         time.sleep(1)
 if sock is None:
-    print("BLAD: odbiornik na plytce nie odpowiada", file=sys.stderr)
+    print("ERROR: the receiver on the board does not answer", file=sys.stderr)
     rozpakuj.kill()
     sys.exit(2)
 sock.settimeout(None)
@@ -426,11 +435,11 @@ while True:
         tempo = mb / (teraz - start)
         cel = f" / {rozmiar / 1048576:.0f}" if rozmiar else ""
         print(f"\r  {mb:.0f}{cel} MiB, {tempo:.1f} MiB/s   ", end="", file=sys.stderr, flush=True)
-print(f"\r  wyslano {wyslane / 1048576:.0f} MiB w {time.monotonic() - start:.0f} s          ", file=sys.stderr)
+print(f"\r  sent {wyslane / 1048576:.0f} MiB in {time.monotonic() - start:.0f} s          ", file=sys.stderr)
 
 kod_rozpakowania = rozpakuj.wait()
 sock.shutdown(socket.SHUT_WR)
-print("Czekanie na koniec zapisu i sprawdzenie karty (moze potrwac kilka minut) ...", file=sys.stderr)
+print("Waiting for the write to finish and the card to be checked (can take a few minutes) ...", file=sys.stderr)
 odpowiedz = b""
 while True:
     dane = sock.recv(4096)
@@ -441,27 +450,27 @@ sock.close()
 
 wynik = {}
 for linia in odpowiedz.decode(errors="replace").splitlines():
-    if linia.startswith("WYNIK "):
+    if linia.startswith("RESULT "):
         wynik = dict(p.split("=", 1) for p in linia.split()[1:])
 if not wynik:
-    print("BLAD: plytka nie odeslala wyniku (stan karty nieznany)", file=sys.stderr)
+    print("ERROR: the board sent no result (state of the card unknown)", file=sys.stderr)
     sys.exit(1)
 
 nasza = suma.hexdigest()
 bledy = []
 if kod_rozpakowania != 0:
-    bledy.append(f"rozpakowanie obrazu na komputerze nie powiodlo sie (kod {kod_rozpakowania})")
-if wynik.get("kod") != "0":
-    bledy.append(f"dd na plytce zakonczyl sie kodem {wynik.get('kod')}")
-if wynik.get("bajty") != str(wyslane):
-    bledy.append(f"plytka zapisala {wynik.get('bajty')} bajtow, wyslano {wyslane}")
-if wynik.get("suma") != nasza:
-    bledy.append("suma odebranych danych sie nie zgadza")
-if wynik.get("odczyt") not in ("-", nasza):
-    bledy.append("suma odczytana z karty sie nie zgadza (wadliwa karta?)")
+    bledy.append(f"unpacking the image on the computer failed (code {kod_rozpakowania})")
+if wynik.get("code") != "0":
+    bledy.append(f"dd on the board ended with code {wynik.get('code')}")
+if wynik.get("bytes") != str(wyslane):
+    bledy.append(f"the board wrote {wynik.get('bytes')} bytes, {wyslane} were sent")
+if wynik.get("sum") != nasza:
+    bledy.append("the checksum of the received data does not match")
+if wynik.get("readback") not in ("-", nasza):
+    bledy.append("the checksum read back from the card does not match (faulty card?)")
 if bledy:
     for b in bledy:
-        print("BLAD: " + b, file=sys.stderr)
+        print("ERROR: " + b, file=sys.stderr)
     sys.exit(1)
 print(f"  sha256 {nasza}", file=sys.stderr)
 
@@ -474,22 +483,22 @@ for _ in range(30):
     except OSError:
         time.sleep(1)
 else:
-    print("UWAGA: plytka nie odebrala potwierdzenia, zrestartuj ja recznie", file=sys.stderr)
-print("  suma odebranych danych zgodna" + (", odczyt z karty zgodny" if wynik.get("odczyt") != "-" else ""), file=sys.stderr)
+    print("WARNING: the board did not get the confirmation, restart it by hand", file=sys.stderr)
+print("  checksum of the received data OK" + (", read back from the card OK" if wynik.get("readback") != "-" else ""), file=sys.stderr)
 PYTHON
 set +e
-python3 -c "${WYSYLKA}" "${PLYTKA}" "${PORT}" "${PORT_POTW}" "${ROZMIAR:-0}" "${ROZPAKUJ[@]}" "${PLIK}"
+python3 -c "${WYSYLKA}" "${BOARD}" "${PORT}" "${PORT_POTW}" "${ROZMIAR:-0}" "${ROZPAKUJ[@]}" "${PLIK}"
 WYNIK=$?
 set -e
 
 if [[ ${WYNIK} == 2 ]]; then
-	blad "odbiornik nie odpowiada, karta nie zostala zmieniona (usluga wgraj-obraz na plytce: systemctl stop wgraj-obraz)"
+	blad "the receiver does not answer, the card was not changed (on the board: systemctl stop netflash)"
 elif [[ ${WYNIK} != 0 ]]; then
 	cat >&2 << EOF
 
-Zapis NIE powiodl sie, plytka NIE zostala zrestartowana.
-Mozna sprobowac jeszcze raz, jesli SSH dalej dziala. Jesli nie, karte trzeba
-wyjac i nagrac na komputerze.
+The write FAILED, the board was NOT restarted.
+You can try again if SSH still works. If not, take the card out and write it
+on a computer.
 EOF
 	exit 1
 fi
@@ -498,10 +507,10 @@ fi
 #     musi przestac odpowiadac na ping.
 # DLACZEGO ping, a nie SSH: port SSH odpowiada nawet przy zamrozonym sshd
 #     (polaczenie przyjmuje jadro), a ping tylko dziala do restartu.
-echo "Sprawdzanie restartu plytki ..."
+echo "Checking that the board restarts ..."
 CISZA=0
 for _ in $(seq 1 40); do
-	if ping -c 1 -W 1 "${PLYTKA}" > /dev/null 2>&1; then
+	if ping -c 1 -W 1 "${BOARD}" > /dev/null 2>&1; then
 		CISZA=0
 		sleep 1
 	else
@@ -512,16 +521,16 @@ done
 if ((CISZA < 3)); then
 	cat >&2 << EOF
 
-UWAGA: plytka dalej odpowiada, wyglada na to, ze sie nie zrestartowala.
-Obraz jest na karcie i sprawdzony. Wylacz i wlacz zasilanie plytki.
+WARNING: the board still answers, it seems it did not restart.
+The image is on the card and checked. Switch the board off and on.
 EOF
 fi
 
-ssh-keygen -R "${PLYTKA}" -f "${ZNANE}" > /dev/null 2>&1 || true
+ssh-keygen -R "${BOARD}" -f "${ZNANE}" > /dev/null 2>&1 || true
 cat << EOF
 
-Gotowe. Plytka uruchamia sie z nowego obrazu.
-Pierwszy start Armbiana trwa kilka minut (powiekszanie partycji).
-Adres IP moze byc inny niz wczesniej (nowy system, nowy identyfikator DHCP).
-Swiezy Armbian: ssh root@${PLYTKA}, haslo 1234, potem kreator.
+Done. The board is starting the new image.
+The first start of Armbian takes a few minutes (the partition is enlarged).
+The IP address may change (new system, new DHCP identifier).
+Fresh Armbian: ssh root@${BOARD}, password 1234, then the wizard.
 EOF

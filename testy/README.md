@@ -22,7 +22,7 @@ Wi-Fi is set up the usual way, in the first-boot wizard or later with `armbian-c
 
 ## Writing a new image without taking out the SD card
 
-The script that writes a new image to a running board over the network has its own folder now: [`../wgraj-obraz/`](../wgraj-obraz/README.md).
+The script that writes a new image to a running board over the network has its own folder now: [`../netflash/`](../netflash/README.md).
 
 ## 1. Prepare (once per image)
 

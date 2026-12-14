@@ -22,7 +22,7 @@ Wi-Fi ustawia się jak zwykle, w kreatorze pierwszego uruchomienia albo późnie
 
 ## Wgrywanie nowego obrazu bez wyjmowania karty
 
-Skrypt, który wgrywa nowy obraz na działającą płytkę przez sieć, ma teraz własny katalog: [`../wgraj-obraz/`](../wgraj-obraz/README.pl.md).
+Skrypt, który wgrywa nowy obraz na działającą płytkę przez sieć, ma teraz własny katalog: [`../netflash/`](../netflash/README.pl.md).
 
 ## 1. Przygotowanie (raz na obraz)
 

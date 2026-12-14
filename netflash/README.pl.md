@@ -1,8 +1,8 @@
 [English](README.md) | **Polski**
 
-# wgraj-obraz: nowy obraz na działającą płytkę przez sieć
+# netflash: nowy obraz na działającą płytkę przez sieć
 
-`wgraj-obraz.sh` działa na komputerze i wgrywa nowy obraz systemu na kartę SD **działającej** płytki Banana Pro, bez wyjmowania karty. Płytka dostaje obraz przez sieć, zapisuje go na swoją kartę, sprawdza i uruchamia się z nowego systemu.
+`netflash.sh` działa na komputerze i wgrywa nowy obraz systemu na kartę SD **działającej** płytki Banana Pro, bez wyjmowania karty. Płytka dostaje obraz przez sieć, zapisuje go na swoją kartę, sprawdza i uruchamia się z nowego systemu. Nazwa: *flash* to w branży nagrywanie obrazu na kartę albo układ pamięci, *net*, bo przez sieć. Opcje i komunikaty programu są po angielsku.
 
 Powstał do testowania obrazów Armbiana jako opiekun płytki: przed każdym wydaniem jest kilka obrazów do sprawdzenia (Debian i Ubuntu, minimal i z pulpitem), a przekładanie karty między płytką a czytnikiem za każdym razem jest wolne i niszczy gniazdo.
 
@@ -11,29 +11,29 @@ Powstał do testowania obrazów Armbiana jako opiekun płytki: przed każdym wyd
 ## Szybki start
 
 ```bash
-cd wgraj-obraz
-./wgraj-obraz.sh --plytka 192.168.0.182 --obraz ~/Pobrane/Armbian_26.11.3_Bananapipro_trixie_current_6.18.65_minimal.img.xz
+cd netflash
+./netflash.sh --board 192.168.0.182 --image ~/Pobrane/Armbian_26.11.3_Bananapipro_trixie_current_6.18.65_minimal.img.xz
 ```
 
-Skrypt pokazuje podsumowanie (model płytki, karta, obraz, rozmiar) i prosi o wpisanie `TAK`, zanim cokolwiek zmieni.
+Skrypt pokazuje podsumowanie (model płytki, karta, obraz, rozmiar) i prosi o wpisanie `YES`, zanim cokolwiek zmieni.
 
 | Opcja | Znaczenie |
 |---|---|
-| `--plytka ADRES` | adres IP albo nazwa płytki (SSH) |
-| `--obraz CO` | plik obrazu (`.img`, `.img.xz`, `.img.zst`, `.img.gz`), katalog (bierze najnowszy obraz) albo adres `http(s)` |
-| `--uzytkownik NAZWA` | konto SSH na płytce, domyślnie `root`; inne konto musi mieć sudo bez hasła |
-| `--klucz PLIK` | klucz SSH, domyślnie `~/.ssh/banana-pro-test`, jeśli istnieje |
+| `--board ADRES` | adres IP albo nazwa płytki (SSH) |
+| `--image CO` | plik obrazu (`.img`, `.img.xz`, `.img.zst`, `.img.gz`), katalog (bierze najnowszy obraz) albo adres `http(s)` |
+| `--user NAZWA` | konto SSH na płytce, domyślnie `root`; inne konto musi mieć sudo bez hasła |
+| `--key PLIK` | klucz SSH, domyślnie `~/.ssh/banana-pro-test`, jeśli istnieje |
 | `--port N` | port odbiornika na płytce, domyślnie 5555 (i N+1 na potwierdzenie restartu) |
-| `--urzadzenie DEV` | karta na płytce, domyślnie dysk, z którego działa system |
-| `--bez-sprawdzania` | bez odczytu karty po zapisie (szybciej, mniej pewnie) |
-| `--tak` | bez pytania o potwierdzenie |
+| `--device DEV` | karta na płytce, domyślnie dysk, z którego działa system |
+| `--no-verify` | bez odczytu karty po zapisie (szybciej, mniej pewnie) |
+| `--yes` | bez pytania o potwierdzenie |
 
-Stałe ustawienia można wpisać do `~/.config/wgraj-obraz.conf`:
+Stałe ustawienia można wpisać do `~/.config/netflash.conf`:
 
 ```bash
-PLYTKA=192.168.0.182
-OBRAZ=/mnt/nas/obrazy/      # np. udział z NAS-a zamontowany na komputerze
-KLUCZ=~/.ssh/banana-pro-test
+BOARD=192.168.0.182
+IMAGE=/mnt/nas/obrazy/      # np. udział z NAS-a zamontowany na komputerze
+SSH_KEY=~/.ssh/banana-pro-test
 ```
 
 **Potrzebne na komputerze:** `ssh`, `curl`, `python3`, `xz` (dla `.xz`) albo `zstd` (dla `.zst`). **Na płytce:** działający Armbian albo Debian z systemd, sieć, SSH jako root (albo użytkownik z sudo bez hasła) i system uruchomiony z karty SD.
@@ -44,7 +44,7 @@ KLUCZ=~/.ssh/banana-pro-test
 flowchart LR
     subgraph PC["Twój komputer"]
         IMG[("plik obrazu<br/>(dysk, udział z NAS-a<br/>albo pobranie)")]
-        SCRIPT["wgraj-obraz.sh"]
+        SCRIPT["netflash.sh"]
     end
     subgraph BOARD["Banana Pro (działa)"]
         RAM["mały dysk w RAM<br/>busybox + odbiornik"]
@@ -63,14 +63,14 @@ Cała sztuczka jest w kroku 1. Zapis obrazu **nadpisuje system, z którego płyt
 
 ```mermaid
 sequenceDiagram
-    participant PC as Komputer (wgraj-obraz.sh)
+    participant PC as Komputer (netflash.sh)
     participant B as Płytka (stary system)
     participant R as Odbiornik w RAM
     participant C as Karta SD
 
     PC->>PC: sprawdzenie pliku .sha obok obrazu (jeśli jest)
     PC->>B: SSH: model, procesor, z którego dysku działa system, rozmiar karty
-    PC->>PC: podsumowanie, wpisujesz TAK
+    PC->>PC: podsumowanie, wpisujesz YES
     PC->>B: SSH: dysk w RAM, statyczny busybox, odbiornik jako osobna usługa
     B->>B: wyłączenie sprzętowego watchdoga i swapu na dyskach
     PC->>R: połączenie, wysyłka obrazu
@@ -94,9 +94,9 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-    subgraph RAMD["RAM (tmpfs /run/wgraj) - działa dalej"]
+    subgraph RAMD["RAM (tmpfs /run/netflash) - działa dalej"]
         BB["busybox (statyczny, bez bibliotek z karty)"]
-        NC["odbiornik: nc -l -e odbior.sh<br/>osobny slice: wgraj.slice"]
+        NC["odbiornik: nc -l -e receiver.sh<br/>osobny slice: netflash.slice"]
         PIPE["tee -> dd -> karta<br/>tee -> sha256sum<br/>tee -> wc -c"]
     end
     subgraph OLD["Stary system na karcie - zamrożony"]
@@ -114,7 +114,7 @@ flowchart TB
 
 - Najpierw sprawdzana jest suma obrazu z pliku `.sha`, jeśli jest (Armbian je publikuje). Pobierany obraz jest najpierw ściągany w całości, dopiero potem cokolwiek trafia na płytkę.
 - Płytka musi mieć 32-bitowy ARM (A20), system musi być na karcie SD (`/dev/mmcblkN`), a obraz musi się na niej zmieścić.
-- Nic się na płytce nie zmienia, dopóki nie wpiszesz `TAK`.
+- Nic się na płytce nie zmienia, dopóki nie wpiszesz `YES`.
 - Dwie sumy kontrolne: tego, co przyszło przez sieć, i tego, co płytka odczyta z karty (po opróżnieniu pamięci podręcznej, więc naprawdę z karty). Obie muszą się równać sumie, którą komputer policzył przy wysyłaniu.
 - Płytka restartuje się dopiero po potwierdzeniu z komputera. Jeśli coś się nie zgadza (także uszkodzone archiwum `.xz` wykryte przy rozpakowywaniu), płytka się nie restartuje, a stary system zostaje odmrożony.
 - Restart nie czeka na nic, co mogłoby się zawiesić, a na zapas jest włączony sprzętowy watchdog. Komputer sprawdza, czy płytka naprawdę zniknęła z sieci, i ostrzega, jeśli nie.
@@ -124,7 +124,7 @@ flowchart TB
 - Jeśli zapis przerwie się w połowie (zasilanie, sieć), karta przestaje się uruchamiać i trzeba ją nagrać w czytniku (niżej).
 - Jeśli nowy obraz w ogóle nie wystartuje, kolejny też trzeba nagrać w czytniku: skrypt potrzebuje działającego systemu na płytce.
 - Świeży Armbian zaczyna od kreatora pierwszego logowania (`root` / `1234`), a adres IP może się zmienić.
-- Klucz SSH płytki zmienia się z każdym nowym obrazem. Skrypt ma własny plik `known_hosts` (`~/.cache/wgraj-obraz/known_hosts`) i usuwa z niego wpis płytki po zapisie. Jeśli pierwszy start wygeneruje klucze jeszcze raz, usuń wpis poleceniem `ssh-keygen -R ADRES -f ~/.cache/wgraj-obraz/known_hosts`.
+- Klucz SSH płytki zmienia się z każdym nowym obrazem. Skrypt ma własny plik `known_hosts` (`~/.cache/netflash/known_hosts`) i usuwa z niego wpis płytki po zapisie. Jeśli pierwszy start wygeneruje klucze jeszcze raz, usuń wpis poleceniem `ssh-keygen -R ADRES -f ~/.cache/netflash/known_hosts`.
 
 ### Nagranie karty w czytniku bez sudo
 

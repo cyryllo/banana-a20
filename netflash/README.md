@@ -1,8 +1,8 @@
 **English** | [Polski](README.pl.md)
 
-# wgraj-obraz: write a new image to a running board over the network
+# netflash: write a new image to a running board over the network
 
-`wgraj-obraz.sh` ("write image") runs on your computer and puts a new system image on the SD card of a **running** Banana Pro, without taking the card out. The board receives the image over the network, writes it to its own card, checks it and restarts into the new system.
+`netflash.sh` runs on your computer and puts a new system image on the SD card of a **running** Banana Pro, without taking the card out. The board receives the image over the network, writes it to its own card, checks it and restarts into the new system. The name: to *flash* an image is the usual word for writing it to a card or chip, *net* because it goes over the network.
 
 It was made for testing Armbian images as a board maintainer: before every release there are several images to try (Debian and Ubuntu, minimal and desktop), and moving the card between the board and a card reader each time is slow and wears out the slot.
 
@@ -11,29 +11,29 @@ It was made for testing Armbian images as a board maintainer: before every relea
 ## Quick start
 
 ```bash
-cd wgraj-obraz
-./wgraj-obraz.sh --plytka 192.168.0.182 --obraz ~/Downloads/Armbian_26.11.3_Bananapipro_trixie_current_6.18.65_minimal.img.xz
+cd netflash
+./netflash.sh --board 192.168.0.182 --image ~/Downloads/Armbian_26.11.3_Bananapipro_trixie_current_6.18.65_minimal.img.xz
 ```
 
-The script shows a summary (board model, card, image, size) and asks you to type `TAK` ("yes") before it changes anything.
+The script shows a summary (board model, card, image, size) and asks you to type `YES` before it changes anything.
 
 | Option | Meaning |
 |---|---|
-| `--plytka ADDRESS` | IP address or name of the board (SSH) |
-| `--obraz WHAT` | an image file (`.img`, `.img.xz`, `.img.zst`, `.img.gz`), a folder (the newest image in it is used) or an `http(s)` address |
-| `--uzytkownik NAME` | SSH account on the board, default `root`; another account needs sudo without a password |
-| `--klucz FILE` | SSH key, default `~/.ssh/banana-pro-test` if it exists |
+| `--board ADDRESS` | IP address or name of the board (SSH) |
+| `--image WHAT` | an image file (`.img`, `.img.xz`, `.img.zst`, `.img.gz`), a folder (the newest image in it is used) or an `http(s)` address |
+| `--user NAME` | SSH account on the board, default `root`; another account needs sudo without a password |
+| `--key FILE` | SSH key, default `~/.ssh/banana-pro-test` if it exists |
 | `--port N` | port of the receiver on the board, default 5555 (and N+1 for the restart confirmation) |
-| `--urzadzenie DEV` | the card on the board, default: the disk the running system is on |
-| `--bez-sprawdzania` | do not read the card back after writing (faster, less safe) |
-| `--tak` | do not ask for confirmation |
+| `--device DEV` | the card on the board, default: the disk the running system is on |
+| `--no-verify` | do not read the card back after writing (faster, less safe) |
+| `--yes` | do not ask for confirmation |
 
-Fixed settings can go into `~/.config/wgraj-obraz.conf`:
+Fixed settings can go into `~/.config/netflash.conf`:
 
 ```bash
-PLYTKA=192.168.0.182
-OBRAZ=/mnt/nas/images/      # e.g. a share on the NAS mounted on the computer
-KLUCZ=~/.ssh/banana-pro-test
+BOARD=192.168.0.182
+IMAGE=/mnt/nas/images/      # e.g. a share on the NAS mounted on the computer
+SSH_KEY=~/.ssh/banana-pro-test
 ```
 
 **Needed on the computer:** `ssh`, `curl`, `python3`, `xz` (for `.xz`) or `zstd` (for `.zst`). **On the board:** a running Armbian or Debian with systemd, a network connection, SSH as root (or a user with sudo without a password), and the system started from the SD card.
@@ -44,7 +44,7 @@ KLUCZ=~/.ssh/banana-pro-test
 flowchart LR
     subgraph PC["Your computer"]
         IMG[("image file<br/>(disk, NAS share<br/>or download)")]
-        SCRIPT["wgraj-obraz.sh"]
+        SCRIPT["netflash.sh"]
     end
     subgraph BOARD["Banana Pro (running)"]
         RAM["small RAM disk<br/>busybox + receiver"]
@@ -63,14 +63,14 @@ The trick is in step 1. Writing the image **overwrites the system the board is r
 
 ```mermaid
 sequenceDiagram
-    participant PC as Computer (wgraj-obraz.sh)
+    participant PC as Computer (netflash.sh)
     participant B as Board (old system)
     participant R as Receiver in RAM
     participant C as SD card
 
     PC->>PC: check the .sha file next to the image (if there is one)
     PC->>B: SSH: model, CPU, which disk is the system on, card size
-    PC->>PC: summary, you type TAK
+    PC->>PC: summary, you type YES
     PC->>B: SSH: RAM disk, static busybox, receiver as its own service
     B->>B: hardware watchdog off, swap on disks off
     PC->>R: connect, send the image
@@ -94,9 +94,9 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-    subgraph RAMD["RAM (tmpfs /run/wgraj) - keeps working"]
+    subgraph RAMD["RAM (tmpfs /run/netflash) - keeps working"]
         BB["busybox (static, no libraries from the card)"]
-        NC["receiver: nc -l -e odbior.sh<br/>own slice: wgraj.slice"]
+        NC["receiver: nc -l -e receiver.sh<br/>own slice: netflash.slice"]
         PIPE["tee -> dd -> card<br/>tee -> sha256sum<br/>tee -> wc -c"]
     end
     subgraph OLD["Old system on the card - frozen"]
@@ -114,7 +114,7 @@ flowchart TB
 
 - The image is checked against its `.sha` file first, when there is one (Armbian publishes them). A download is completed before anything is written to the board.
 - The board must be a 32-bit ARM (A20), the system must be on an SD card (`/dev/mmcblkN`), and the image must fit on the card.
-- Nothing changes on the board before you type `TAK`.
+- Nothing changes on the board before you type `YES`.
 - Two checksums: of what arrived over the network and of what is read back from the card (with the page cache dropped, so it really comes from the card). Both must equal the checksum the computer computed while sending.
 - The board restarts only after the computer confirms. If anything is wrong (also a broken `.xz` archive found while unpacking), the board does not restart and the old system is unfrozen.
 - The restart does not wait for anything that could hang, and the hardware watchdog is armed as a fallback. The computer checks that the board really went down and warns you if it did not.
@@ -124,7 +124,7 @@ flowchart TB
 - If the writing stops halfway (power, network), the card no longer boots and has to be written in a card reader (below).
 - If the new image does not boot at all, the next one also has to be written in a card reader: the script needs a running system on the board.
 - A fresh Armbian starts with the first-login wizard (`root` / `1234`), and its IP address may change.
-- The SSH host key of the board changes with every new image. The script keeps its own `known_hosts` file (`~/.cache/wgraj-obraz/known_hosts`) and removes the board's entry after writing. If the first boot creates new keys once more, remove the entry with `ssh-keygen -R ADDRESS -f ~/.cache/wgraj-obraz/known_hosts`.
+- The SSH host key of the board changes with every new image. The script keeps its own `known_hosts` file (`~/.cache/netflash/known_hosts`) and removes the board's entry after writing. If the first boot creates new keys once more, remove the entry with `ssh-keygen -R ADDRESS -f ~/.cache/netflash/known_hosts`.
 
 ### Writing the card in a card reader without sudo
 
