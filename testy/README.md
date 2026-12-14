@@ -22,20 +22,7 @@ Wi-Fi is set up the usual way, in the first-boot wizard or later with `armbian-c
 
 ## Writing a new image without taking out the SD card
 
-`wgraj-obraz.sh` runs on your computer and writes a new image to the SD card of a running board over the network, then restarts the board into it. Tested on a Banana Pro (Armbian 26.11.3, 2 GB image in about 6 minutes).
-
-```bash
-./wgraj-obraz.sh --plytka 192.168.0.238 --obraz ~/Downloads/Armbian_..._minimal.img.xz
-./wgraj-obraz.sh --plytka 192.168.0.238 --obraz /mnt/nas/images/      # newest image in the folder
-./wgraj-obraz.sh --plytka 192.168.0.238 --obraz https://.../Armbian_..._minimal.img.xz
-```
-
-How it works: over SSH it mounts a small RAM disk on the board, copies a static busybox and a small receiver there, and sends the image. The board freezes the programs of the old system, switches its file systems to read-only, writes the image to the card, checks it (SHA-256 of what came over the network and of what it reads back from the card) and restarts only after the computer confirms that everything matches. The programs that do the writing run from RAM, so they read nothing from the card they are overwriting.
-
-- Needs SSH as root (or a user with sudo without a password) and a working network on the board. The `.sha` file next to an Armbian image is checked first, if present.
-- If the writing stops halfway (power, network), the card does not boot any more and has to be written on a computer.
-- A fresh Armbian image starts with the first-login wizard (`root` / `1234`), and its IP address may change.
-- Fixed settings can go into `~/.config/wgraj-obraz.conf` (`PLYTKA=`, `OBRAZ=`, `KLUCZ=`). See `./wgraj-obraz.sh --pomoc`.
+The script that writes a new image to a running board over the network has its own folder now: [`../wgraj-obraz/`](../wgraj-obraz/README.md).
 
 ## 1. Prepare (once per image)
 

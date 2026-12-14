@@ -22,20 +22,7 @@ Wi-Fi ustawia się jak zwykle, w kreatorze pierwszego uruchomienia albo późnie
 
 ## Wgrywanie nowego obrazu bez wyjmowania karty
 
-`wgraj-obraz.sh` działa na komputerze: przez sieć wgrywa nowy obraz na kartę SD działającej płytki, a potem restartuje ją do nowego systemu. Sprawdzony na Banana Pro (Armbian 26.11.3, obraz 2 GB w około 6 minut).
-
-```bash
-./wgraj-obraz.sh --plytka 192.168.0.238 --obraz ~/Pobrane/Armbian_..._minimal.img.xz
-./wgraj-obraz.sh --plytka 192.168.0.238 --obraz /mnt/nas/obrazy/      # najnowszy obraz w katalogu
-./wgraj-obraz.sh --plytka 192.168.0.238 --obraz https://.../Armbian_..._minimal.img.xz
-```
-
-Jak to działa: przez SSH zakłada na płytce mały dysk w RAM, kopiuje tam statyczny busybox i mały odbiornik, a potem wysyła obraz. Płytka zamraża programy starego systemu, przełącza systemy plików na tylko do odczytu, zapisuje obraz na kartę, sprawdza go (SHA-256 tego, co przyszło z sieci, i tego, co odczyta z karty) i restartuje się dopiero, gdy komputer potwierdzi, że wszystko się zgadza. Programy, które zapisują, działają z RAM, więc nie czytają nic z nadpisywanej karty.
-
-- Potrzebne: SSH jako root (albo użytkownik z sudo bez hasła) i działająca sieć na płytce. Jeśli obok obrazu Armbiana jest plik `.sha`, najpierw sprawdzana jest suma.
-- Jeśli zapis przerwie się w połowie (zasilanie, sieć), karta przestaje się uruchamiać i trzeba ją nagrać na komputerze.
-- Świeży obraz Armbiana zaczyna od kreatora pierwszego logowania (`root` / `1234`), a adres IP może się zmienić.
-- Stałe ustawienia można wpisać do `~/.config/wgraj-obraz.conf` (`PLYTKA=`, `OBRAZ=`, `KLUCZ=`). Opcje: `./wgraj-obraz.sh --pomoc`.
+Skrypt, który wgrywa nowy obraz na działającą płytkę przez sieć, ma teraz własny katalog: [`../wgraj-obraz/`](../wgraj-obraz/README.pl.md).
 
 ## 1. Przygotowanie (raz na obraz)
 

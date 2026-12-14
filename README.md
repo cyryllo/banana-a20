@@ -13,6 +13,7 @@ LeMaker made the Banana Pro, its LCD panels and add-on boards around 2014-2015. 
 | [Bosman20](bosman20/README.md) | 3D printer host: Klipper, Moonraker, Mainsail and KlipperScreen on the touchscreen, installed with KIAUH | first image, being tested |
 | [Ekranis Solo for A20](ekranis-solo-a20/README.md) | kiosk for one screen: videos, pictures or a web page full screen, set up in a web panel on the board; on the official Armbian minimal (Debian 13), touch interfaces in HTML | v1.0 |
 | [GPIO](gpio/README.md) | pinout, WiringBP (C, `gpio readall`) and LMK.GPIO (Python, RPi.GPIO API) fixed for the current kernel, lg (lgpio/rgpio) instead of pigpio, examples | done, tested on the board |
+| [wgraj-obraz](wgraj-obraz/README.md) | writes a new system image to the SD card of a running board over the network, no card swapping | works on the Banana Pro |
 | [Armbian Watch](armbian-watch/README.md) | tray icon for Armbian board maintainers: test images before a release, your PRs and issues, changes in your board's files, kernel version in apt | v1.3.1, `.deb` |
 
 Ready images are on the [Releases](https://github.com/cyryllo/banana-a20/releases) page: `v0.x-...` for the LCD images, `arkada20-...` for the game console, `bosman20-...` for the printer host.
@@ -122,6 +123,12 @@ The 40-pin header of the Banana Pro, with the two LeMaker libraries working agai
 
 Ready packages for Debian 13 armhf: [gpio/README.md#packages-deb](gpio/README.md#packages-deb). More: [gpio/README.md](gpio/README.md).
 
+## wgraj-obraz
+
+A script for testing images: it sends a new system image from your computer to a running Banana Pro, the board writes it to its own SD card, checks it twice and restarts into the new system. No card swapping between tests.
+
+More, with diagrams of how it works: [wgraj-obraz/README.md](wgraj-obraz/README.md).
+
 ## Repository contents
 
 | Folder | Contents |
@@ -134,6 +141,7 @@ Ready packages for Debian 13 armhf: [gpio/README.md#packages-deb](gpio/README.md
 | [`testy/`](testy/README.md) | checklist, script and window for testing Armbian images (Debian, Ubuntu) on the Banana Pi Pro before a release |
 | [`lemaker-screen/`](lemaker-screen/README.md) | tool (window and commands, `.deb`) to choose the LeMaker panel, brightness and touch reset |
 | [`gpio/`](gpio/README.md) | GPIO libraries, pinout, examples |
+| [`wgraj-obraz/`](wgraj-obraz/README.md) | script that writes a new image to a running board over the network |
 | [`armbian-watch/`](armbian-watch/README.md) | Armbian Watch, a tray monitor for board maintainers (`.deb`) |
 | `stare jądro sunxi 3.4/` | original LeMaker `fex`/`bin` files for the old 3.4 kernel, kept as the source of the panel parameters |
 
