@@ -34,7 +34,7 @@ from pathlib import Path
 
 NAZWA = "armbian-watch"
 TYTUL = "Armbian Watch"
-WERSJA = "1.3.1"
+WERSJA = "1.3.2"
 KATALOG_USTAWIEN = Path.home() / ".config" / NAZWA
 PLIK_USTAWIEN = KATALOG_USTAWIEN / "settings.json"
 PLIK_STANU = Path.home() / ".local" / "state" / NAZWA / "state.json"
@@ -162,6 +162,7 @@ EN = {
     "Pokaż zdarzenia": "Show events",
     "Sprawdź teraz": "Check now",
     "Otwórz: {nazwa}": "Open: {nazwa}",
+    "Otwórz": "Open",
     "Ustawienia…": "Settings…",
     "Uruchamiaj przy starcie": "Start with the desktop",
     "Zakończ": "Quit",
@@ -756,6 +757,82 @@ def rysuj_ikone(stan):
     return ikona
 
 
+# ------------------------------------------------- powiadomienia (D-Bus)
+
+def powiadomienia_klasa():
+    """CO: powiadomienia na pulpicie przez usluge org.freedesktop.Notifications,
+    klik otwiera adres TEGO powiadomienia.
+    DLACZEGO nie QSystemTrayIcon.showMessage: Qt na Linuksie wysyla powiadomienie
+    ta sama usluga, ale z sygnalu ActionInvoked nie sprawdza numeru powiadomienia,
+    wiec messageClicked przychodzi przy kliknieciu w powiadomienie DOWOLNEGO
+    programu (np. SwarmDeck) i otwieral sie link z Armbian Watch. Tu kazde
+    powiadomienie ma swoj numer i adres, obce numery sa pomijane."""
+    from PyQt6.QtCore import QMetaType, QObject, pyqtSlot
+    from PyQt6.QtDBus import QDBusArgument, QDBusConnection, QDBusMessage
+
+    USLUGA = "org.freedesktop.Notifications"
+    SCIEZKA = "/org/freedesktop/Notifications"
+
+    class Powiadomienia(QObject):
+        def __init__(self, na_klik):
+            super().__init__()
+            self.na_klik = na_klik        # na_klik(url) - wolane tylko dla naszych powiadomien
+            self.adresy = {}              # numer powiadomienia -> adres do otwarcia
+            self.szyna = QDBusConnection.sessionBus()
+            self.dziala = self.szyna.isConnected() and self.szyna.interface().isServiceRegistered(USLUGA).value()
+            if self.dziala:
+                self.szyna.connect(USLUGA, SCIEZKA, USLUGA, "ActionInvoked", self.akcja)
+                self.szyna.connect(USLUGA, SCIEZKA, USLUGA, "NotificationClosed", self.zamkniete)
+
+        def pokaz(self, tytul, tresc, ikona, czas_ms, url):
+            """CO: wysyla powiadomienie; zwraca False, gdy uslugi nie ma albo
+            odmowila (wtedy wolajacy uzywa zwyklego showMessage)."""
+            if not self.dziala:
+                return False
+            hints = {"desktop-entry": NAZWA}
+            if ikona:
+                hints["image-path"] = ikona
+            wiadomosc = QDBusMessage.createMethodCall(USLUGA, SCIEZKA, USLUGA, "Notify")
+            wiadomosc.setArguments([
+                TYTUL, QDBusArgument(0, QMetaType.Type.UInt.value), NAZWA, tytul, tresc,
+                # DLACZEGO "default": klik w tresc powiadomienia; drugi przycisk
+                # z ta sama akcja dla serwerow, ktore pokazuja akcje jako przyciski
+                # DLACZEGO QDBusArgument: zwykla lista poszlaby jako "av", a Notify chce "as"
+                QDBusArgument(["default", t("Otwórz")], QMetaType.Type.QStringList.value), hints, czas_ms])
+            odp = self.szyna.call(wiadomosc)
+            if odp.type() != QDBusMessage.MessageType.ReplyMessage or not odp.arguments():
+                return False
+            if url:
+                self.adresy[int(odp.arguments()[0])] = url
+            return True
+
+        @pyqtSlot(QDBusMessage)
+        def akcja(self, wiadomosc):
+            numer, akcja = wiadomosc.arguments()[:2]
+            url = self.adresy.pop(int(numer), None)
+            if url is not None and akcja == "default":
+                self.na_klik(url)
+
+        @pyqtSlot(QDBusMessage)
+        def zamkniete(self, wiadomosc):
+            self.adresy.pop(int(wiadomosc.arguments()[0]), None)
+
+    return Powiadomienia
+
+
+def plik_ikony_powiadomienia(stan):
+    """CO: ikona stanu jako plik PNG dla powiadomienia (hint image-path).
+    DLACZEGO plik: ikona jest rysowana w programie, nie ma jej w motywie ikon."""
+    plik = Path.home() / ".cache" / NAZWA / f"ikona-{stan}.png"
+    try:
+        plik.parent.mkdir(parents=True, exist_ok=True)
+        if not plik.exists():
+            rysuj_ikone(stan).pixmap(64, 64).save(str(plik), "PNG")
+        return str(plik)
+    except OSError:
+        return ""
+
+
 # ------------------------------------------------------ okno ustawien
 
 def okno_ustawien_klasa():
@@ -1243,7 +1320,6 @@ def uruchom_ikone():
             elif stan_ui["ikona"] != "obraz":
                 ustaw_ikone("nowe")
             pokazane = wazne or zdarzenia
-            stan_ui["url_powiadomienia"] = pokazane[0]["url"]
             if obrazy:
                 tytul = t("Nowy obraz do testu!") if len(obrazy) == 1 else \
                     t("Nowe obrazy do testu: {ile}", ile=len(obrazy))
@@ -1255,13 +1331,22 @@ def uruchom_ikone():
                 linie.append(t("…i jeszcze {ile}", ile=len(pokazane) - 5))
             # DLACZEGO wazne powiadomienie bez limitu czasu: obraz do testu ma
             # nie zniknac, zanim uzytkownik go zauwazy.
-            tray.showMessage(tytul, "\n".join(linie), rysuj_ikone("obraz" if obrazy else "nowe"),
-                             0 if wazne else 15000)
+            ikona = "obraz" if obrazy else "nowe"
+            czas = 0 if wazne else 15000
+            if not powiadomienia.pokaz(tytul, "\n".join(linie), plik_ikony_powiadomienia(ikona), czas,
+                                       pokazane[0]["url"]):
+                # DLACZEGO zapas: brak uslugi powiadomien przez D-Bus; wtedy Qt
+                # i tak nie dostanie cudzych klikniec (ta sama usluga).
+                stan_ui["url_powiadomienia"] = pokazane[0]["url"]
+                tray.showMessage(tytul, "\n".join(linie), rysuj_ikone(ikona), czas)
         odswiez_menu()
 
-    def klik_w_powiadomienie():
-        if stan_ui["url_powiadomienia"]:
-            otworz(stan_ui["url_powiadomienia"])
+    def klik_w_powiadomienie(url=None):
+        url = url or stan_ui["url_powiadomienia"]
+        # DLACZEGO czyszczenie: drugi klik (albo cudzy) nie otworzy starego adresu
+        stan_ui["url_powiadomienia"] = None
+        if url:
+            otworz(url)
         oznacz_przeczytane()
 
     def pokaz_okienko():
@@ -1313,8 +1398,11 @@ def uruchom_ikone():
         okna[0].show()
 
     okienko = okienko_klasa()(sprawdz_teraz, lambda: pokaz_ustawienia(False), wyczysc)
+    powiadomienia = powiadomienia_klasa()(klik_w_powiadomienie)
     poslaniec.gotowe.connect(po_sprawdzeniu)
-    tray.messageClicked.connect(klik_w_powiadomienie)
+    # DLACZEGO warunek: messageClicked przychodzi tez przy kliknieciu w powiadomienie
+    # innego programu - liczy sie tylko, gdy powiadomienie poszlo przez showMessage (zapas)
+    tray.messageClicked.connect(lambda: stan_ui["url_powiadomienia"] and klik_w_powiadomienie())
     tray.activated.connect(klik_w_ikone)
     tray.setContextMenu(menu)
     odswiez_menu()

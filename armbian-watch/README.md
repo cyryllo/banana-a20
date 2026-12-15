@@ -26,8 +26,8 @@ The program speaks English and Polish and runs on any desktop with a system tray
 Debian 12/13, Ubuntu and derivatives, Armbian with a desktop. Install it on your own computer, not on the board:
 
 ```bash
-wget https://github.com/cyryllo/banana-a20/raw/master/armbian-watch/dist/armbian-watch_1.3.1_all.deb
-sudo apt install ./armbian-watch_1.3.1_all.deb
+wget https://github.com/cyryllo/banana-a20/raw/master/armbian-watch/dist/armbian-watch_1.3.2_all.deb
+sudo apt install ./armbian-watch_1.3.2_all.deb
 ```
 
 `apt` pulls in `python3` and `python3-pyqt6`. The program shows up in the menu as **Armbian Watch**.

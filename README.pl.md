@@ -14,7 +14,7 @@ LeMaker produkował Banana Pro, ekrany LCD i płytki rozszerzeń w latach 2014-2
 | [Ekranis Solo for A20](ekranis-solo-a20/README.pl.md) | kiosk na jeden ekran: filmy, zdjęcia albo strona WWW na pełnym ekranie, ustawiane w panelu WWW na płytce; na oficjalnym Armbianie minimal (Debian 13), interfejsy dotykowe w HTML | v1.0 |
 | [GPIO](gpio/README.pl.md) | grafika pinów, WiringBP (C, `gpio readall`) i LMK.GPIO (Python, API RPi.GPIO) poprawione pod obecne jądro, lg (lgpio/rgpio) zamiast pigpio, przykłady | gotowe, sprawdzone na płytce |
 | [netflash](netflash/README.pl.md) | wgrywa nowy obraz systemu na kartę SD działającej płytki przez sieć, bez przekładania karty | działa na Banana Pro |
-| [Armbian Watch](armbian-watch/README.pl.md) | ikona w zasobniku dla opiekunów płytek w Armbianie: obrazy do testu przed wydaniem, Twoje PR-y i zgłoszenia, zmiany w plikach płytki, wersja jądra w apt | v1.3.1, `.deb` |
+| [Armbian Watch](armbian-watch/README.pl.md) | ikona w zasobniku dla opiekunów płytek w Armbianie: obrazy do testu przed wydaniem, Twoje PR-y i zgłoszenia, zmiany w plikach płytki, wersja jądra w apt | v1.3.2, `.deb` |
 
 Gotowe obrazy są na stronie [Releases](https://github.com/cyryllo/banana-a20/releases): `v0.x-...` to obrazy z ekranami LCD, `arkada20-...` to konsola do gier, `bosman20-...` to host drukarki 3D.
 

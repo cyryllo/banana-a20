@@ -26,8 +26,8 @@ Program działa po polsku i po angielsku, na każdym pulpicie z zasobnikiem (KDE
 Debian 12/13, Ubuntu i pochodne, Armbian z pulpitem. Program instalujesz na swoim komputerze, nie na płytce:
 
 ```bash
-wget https://github.com/cyryllo/banana-a20/raw/master/armbian-watch/dist/armbian-watch_1.3.1_all.deb
-sudo apt install ./armbian-watch_1.3.1_all.deb
+wget https://github.com/cyryllo/banana-a20/raw/master/armbian-watch/dist/armbian-watch_1.3.2_all.deb
+sudo apt install ./armbian-watch_1.3.2_all.deb
 ```
 
 `apt` sam doinstaluje `python3` i `python3-pyqt6`. Program pojawi się w menu jako **Armbian Watch**.
