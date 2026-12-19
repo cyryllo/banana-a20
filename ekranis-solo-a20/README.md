@@ -73,7 +73,8 @@ A new package from a later release: `sudo apt install ./ekranis-solo_<version>_a
 ## Status and known issues
 
 - **Tested on the board** with the 7" panel: playlist, demo web page with cog, panel, package update. Results: a 1024x576 video plays without dropped frames (about 66% CPU), a 1280x720 video drops about 6% of frames, the demo page runs at 55 to 61 frames per second with about 18% CPU, touch works on web pages.
-- **HDMI only**: not tested. The Armbian 26.11.3 kernel has an HDMI bug on desktop images ([armbian/build#11555](https://github.com/armbian/build/issues/11555), fix [#11557](https://github.com/armbian/build/pull/11557)); it should not affect the kiosk, which draws without X, but this was not checked.
+- **Kernel**: from v1.1 the image has the updated Armbian 26.11.9 system with kernel 6.18.68, which includes the HDMI fix ([armbian/build#11557](https://github.com/armbian/build/pull/11557)). Web page with touch and video checked on the board with this kernel.
+- **HDMI only** (without a panel): not tested yet.
 
 ## How it is built
 

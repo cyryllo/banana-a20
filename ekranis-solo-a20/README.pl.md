@@ -73,7 +73,8 @@ Nowy pakiet z późniejszego wydania: `sudo apt install ./ekranis-solo_<wersja>_
 ## Stan i znane problemy
 
 - **Sprawdzone na płytce** z ekranem 7": playlista, strona pokazowa w cog, panel, aktualizacja pakietu. Wyniki: film 1024x576 gra bez zgubionych klatek (około 66% procesora), film 1280x720 gubi około 6% klatek, strona pokazowa idzie z prędkością 55 do 61 klatek na sekundę przy około 18% procesora, dotyk działa na stronach WWW.
-- **Samo HDMI**: nie sprawdzone. Jądro Armbian 26.11.3 ma błąd HDMI w obrazach z pulpitem ([armbian/build#11555](https://github.com/armbian/build/issues/11555), poprawka [#11557](https://github.com/armbian/build/pull/11557)); kiosku, który rysuje bez X, nie powinien dotyczyć, ale tego nie sprawdzaliśmy.
+- **Jądro**: od v1.1 obraz ma zaktualizowany system Armbian 26.11.9 z jądrem 6.18.68, w którym jest poprawka HDMI ([armbian/build#11557](https://github.com/armbian/build/pull/11557)). Strona z dotykiem i film sprawdzone na płytce z tym jądrem.
+- **Samo HDMI** (bez ekranu LCD): jeszcze nie sprawdzone.
 
 ## Jak jest zbudowany
 

@@ -4,7 +4,8 @@
 # (kiosk na jeden ekran) albo zwykly obraz z wlaczonym ekranem LeMaker.
 #
 # CO: rozpakowuje pobrany obraz .img.xz, powieksza go, wchodzi do systemu
-#     (chroot z emulacja ARM przez QEMU), uruchamia te same skrypty, ktorych
+#     (chroot z emulacja ARM przez QEMU), aktualizuje system (jadro i pakiety
+#     z apt.armbian.com), uruchamia te same skrypty, ktorych
 #     uzywa zbuduj-obraz-pr.sh (arkada20/customize-konsola.sh,
 #     bosman20/customize-bosman20.sh), zmniejsza obraz z powrotem i zapisuje go
 #     pod nazwa projektu.
@@ -75,7 +76,8 @@ wewnatrz() {
 
 	# CO: powiekszenie pliku i partycji o MIEJSCE MB na instalowane pakiety.
 	# DLACZEGO: oficjalny obraz ma system przyciety prawie na styk, a Arkada20
-	# i Bosman20 dokladaja kilkaset MB do ponad 1 GB.
+	# i Bosman20 dokladaja kilkaset MB do ponad 1 GB. Bosman20 z aktualizacja
+	# systemu nie miescil sie w 3 GB (pobrane pakiety apt + kompilacja), stad 5 GB.
 	truncate -s "+${MIEJSCE}M" "${IMG}"
 	echo ", +" | sfdisk -q -N "${NR}" --no-reread --no-tell-kernel "${IMG}"
 
@@ -91,11 +93,16 @@ wewnatrz() {
 
 	# CO: kontrola, czy to oficjalny Armbian dla plytki z A20.
 	[[ -f "${ROOT}/etc/armbian-release" ]] || blad "to nie jest obraz Armbian (brak /etc/armbian-release)"
-	local PLYTKA WERSJA_ARMBIAN WYDANIE JADRO
-	PLYTKA=$(sed -n 's/^BOARD=//p' "${ROOT}/etc/armbian-release")
-	WERSJA_ARMBIAN=$(sed -n 's/^VERSION=//p' "${ROOT}/etc/armbian-release")
-	WYDANIE=$(sed -n 's/^VERSION_CODENAME=//p' "${ROOT}/etc/os-release")
-	JADRO=$(ls -1 "${ROOT}/lib/modules" | sort -V | tail -1)
+	local PLYTKA WERSJA_ARMBIAN WYDANIE JADRO WERSJA_BAZY JADRO_BAZY
+	odczytaj_wersje() {
+		PLYTKA=$(sed -n 's/^BOARD=//p' "${ROOT}/etc/armbian-release")
+		WERSJA_ARMBIAN=$(sed -n 's/^VERSION=//p' "${ROOT}/etc/armbian-release")
+		WYDANIE=$(sed -n 's/^VERSION_CODENAME=//p' "${ROOT}/etc/os-release")
+		JADRO=$(ls -1 "${ROOT}/lib/modules" | sort -V | tail -1)
+	}
+	odczytaj_wersje
+	WERSJA_BAZY="${WERSJA_ARMBIAN}"
+	JADRO_BAZY="${JADRO}"
 	echo ">> Armbian ${WERSJA_ARMBIAN}, plytka ${PLYTKA}, ${WYDANIE}, jadro ${JADRO}"
 	case "${PLYTKA}" in
 		bananapipro | bananapi) ;;
@@ -132,7 +139,7 @@ wewnatrz() {
 		echo ">> armbianEnv.txt: $(grep -E '^(overlays|extraargs)=' "${ENV}" | tr '\n' ' ')"
 	fi
 
-	if [[ -n "${SKRYPT_CHROOT}" ]]; then
+	if [[ -n "${SKRYPT_CHROOT}" || "${AKTUALIZUJ}" == "yes" ]]; then
 		# CO: przygotowanie chroot: urzadzenia, proc, sys, pusty /run, DNS.
 		local d
 		for d in dev dev/pts proc sys run; do
@@ -159,15 +166,48 @@ wewnatrz() {
 		local DBUS_ID_BYL=no
 		[[ -e "${ROOT}/var/lib/dbus/machine-id" || -L "${ROOT}/var/lib/dbus/machine-id" ]] && DBUS_ID_BYL=yes
 
-		# CO: pliki projektu w /tmp/overlay, tak samo jak przy budowaniu przez Armbian.
-		rm -rf "${ROOT}/tmp/overlay"
-		cp -r "${PRACA}/overlay" "${ROOT}/tmp/overlay"
+		w_chroot() {
+			chroot "${ROOT}" /usr/bin/env -i HOME=/root TERM=xterm LANG=C.UTF-8 \
+				DEBIAN_FRONTEND=noninteractive \
+				PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin "$@"
+		}
 
-		echo ">> Uruchamiam ${SKRYPT_CHROOT} w chroot (emulacja ARM, potrwa)"
-		chroot "${ROOT}" /usr/bin/env -i HOME=/root TERM=xterm LANG=C.UTF-8 \
-			PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-			/bin/bash "${SKRYPT_CHROOT}"
-		chroot "${ROOT}" /usr/bin/apt-get clean
+		if [[ "${AKTUALIZUJ}" == "yes" ]]; then
+			# CO: aktualizacja systemu z apt.armbian.com i Debiana, przed instalacja projektu.
+			# DLACZEGO: oficjalne obrazy wychodza rzadziej niz pakiety jadra; poprawki
+			# dla A20 (bez simpledrm, drugi tor obrazu) sa w apt wczesniej niz w nowym
+			# obrazie, a kazdy uzytkownik i tak dostalby je przez "apt upgrade".
+			# DLACZEGO hold na U-Boot: zostaje bootloader dokladnie z oficjalnego
+			# obrazu (ten, ktory testowalismy jako opiekun), aktualizacja go nie dotyka.
+			echo ">> Aktualizuje system w chroot (emulacja ARM, potrwa)"
+			local UBOOT
+			UBOOT=$(w_chroot dpkg-query -W -f '${Status} ${Package}\n' 'linux-u-boot-*' 2> /dev/null |
+				awk '/ installed /{print $NF}' || true)
+			[[ -n "${UBOOT}" ]] && w_chroot apt-mark hold ${UBOOT} > /dev/null
+			w_chroot apt-get update -q
+			w_chroot apt-get -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold full-upgrade
+			w_chroot apt-get -y -q autoremove --purge
+			[[ -n "${UBOOT}" ]] && w_chroot apt-mark unhold ${UBOOT} > /dev/null
+			odczytaj_wersje
+			echo ">> Po aktualizacji: Armbian ${WERSJA_ARMBIAN}, jadro ${JADRO}"
+			# CO: kontrola, czy jadro ma poprawke czarnego ekranu przy samym HDMI.
+			# DLACZEGO: bez niej obraz z pulpitem i Ekranis Solo na HDMI pokazalyby
+			# czarny ekran (simpledrm przejmuje obraz z U-Boota, armbian/build#11555).
+			local KONFIG="${ROOT}/boot/config-${JADRO}"
+			[[ -f "${KONFIG}" ]] || blad "brak ${KONFIG} po aktualizacji"
+			grep -q '^# CONFIG_DRM_SIMPLEDRM is not set' "${KONFIG}" ||
+				blad "jadro ${JADRO} ma jeszcze simpledrm (brak poprawki z armbian/build#11557)"
+		fi
+
+		if [[ -n "${SKRYPT_CHROOT}" ]]; then
+			# CO: pliki projektu w /tmp/overlay, tak samo jak przy budowaniu przez Armbian.
+			rm -rf "${ROOT}/tmp/overlay"
+			cp -r "${PRACA}/overlay" "${ROOT}/tmp/overlay"
+
+			echo ">> Uruchamiam ${SKRYPT_CHROOT} w chroot (emulacja ARM, potrwa)"
+			w_chroot /bin/bash "${SKRYPT_CHROOT}"
+		fi
+		w_chroot /usr/bin/apt-get clean
 
 		# CO: sprzatanie po chroot, przywrocenie plikow obrazu.
 		rm -rf "${ROOT}/tmp/overlay"
@@ -185,7 +225,8 @@ wewnatrz() {
 		echo "przerobiony: $(date -u +%F)"
 		echo "obraz bazowy: ${BAZA_NAZWA}"
 		echo "sha256 obrazu bazowego: ${BAZA_SHA}"
-		echo "armbian: ${WERSJA_ARMBIAN}, ${WYDANIE}, jadro ${JADRO}"
+		echo "armbian w obrazie bazowym: ${WERSJA_BAZY}, jadro ${JADRO_BAZY}"
+		echo "armbian po aktualizacji: ${WERSJA_ARMBIAN}, ${WYDANIE}, jadro ${JADRO}"
 		echo "ekran: ${EKRAN}"
 	} > "${ROOT}/etc/armbian-baza-przerobki.txt"
 
@@ -239,8 +280,9 @@ KONSOLA="no"
 KLIPPER="no"
 ESOLO=""
 GRY=""
-MIEJSCE=3072
+MIEJSCE=5120
 XZ="no"
+AKTUALIZUJ="yes"
 WYJSCIE="${HOME}/armbian-przerobki"
 
 pomoc() {
@@ -259,6 +301,7 @@ pomoc() {
 		  -m, --miejsce MB      ile miejsca dodac na czas instalacji (domyslnie ${MIEJSCE})
 		  -w, --wyjscie DIR     katalog na pobrane i gotowe obrazy (domyslnie ${WYJSCIE})
 		  -x, --xz              spakuj wynik do .img.xz
+		      --bez-aktualizacji  nie aktualizuj systemu (zostaje jadro z obrazu bazowego)
 		  -h, --pomoc           ta pomoc
 	EOF
 }
@@ -274,6 +317,7 @@ while [[ $# -gt 0 ]]; do
 		-m | --miejsce) MIEJSCE="${2:-}"; shift 2 ;;
 		-w | --wyjscie) WYJSCIE="${2:-}"; shift 2 ;;
 		-x | --xz) XZ="yes"; shift ;;
+		--bez-aktualizacji) AKTUALIZUJ="no"; shift ;;
 		-h | --pomoc) pomoc; exit 0 ;;
 		*) pomoc; blad "nieznana opcja: $1" ;;
 	esac
@@ -295,7 +339,7 @@ for p in xz sha256sum curl; do
 	command -v "${p}" > /dev/null || blad "brak programu ${p}"
 done
 # DLACZEGO binfmt: bez rejestracji qemu-arm programy ARM w chroot sie nie uruchomia.
-if [[ ${SYSTEMY} -eq 1 ]]; then
+if [[ ${SYSTEMY} -eq 1 || "${AKTUALIZUJ}" == "yes" ]]; then
 	[[ -e /proc/sys/fs/binfmt_misc/qemu-arm ]] ||
 		blad "brak emulacji ARM (sudo apt install qemu-user qemu-user-binfmt)"
 fi
@@ -389,6 +433,7 @@ cat > "${PRACA}/ustawienia" <<- EOF
 	PROJEKT=$(printf '%q' "${PROJEKT}")
 	SKRYPT_CHROOT=$(printf '%q' "${SKRYPT_CHROOT}")
 	MIEJSCE=$(printf '%q' "${MIEJSCE}")
+	AKTUALIZUJ=$(printf '%q' "${AKTUALIZUJ}")
 	BAZA_NAZWA=$(printf '%q' "${BAZA_NAZWA}")
 	BAZA_SHA=$(printf '%q' "${BAZA_SHA}")
 	WLASCICIEL=$(id -u):$(id -g)

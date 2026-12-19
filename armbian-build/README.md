@@ -70,15 +70,16 @@ B=https://dl.armbian.com/bananapipro/archive/Armbian_26.11.3_Bananapipro_trixie_
 What it does:
 
 1. Downloads the image (or takes a local file) and checks it against Armbian's `.sha` file.
-2. Unpacks it, adds free space (`--miejsce`, 3 GB by default) and grows the partition.
+2. Unpacks it, adds free space (`--miejsce`, 5 GB by default) and grows the partition.
 3. Enables the panel in `/boot/armbianEnv.txt` (`--ekran`, same values as above).
-4. For Arkada20, Bosman20 or Ekranis Solo for A20: enters the system with `chroot` (ARM programs run through QEMU) and runs `arkada20/customize-konsola.sh`, `bosman20/customize-bosman20.sh` or `ekranis-solo-a20/customize-ekranis-solo.sh` (the last one installs the Ekranis Solo package built from the folder given with `--ekranis-solo`). Services are not started during the installation, `machine-id` and `resolv.conf` are put back afterwards.
-5. Writes `/etc/armbian-baza-przerobki.txt` into the system (base image name and checksum).
-6. Shrinks the file system and the image again. On the first boot Armbian grows it to the whole card, as with every official image.
+4. Updates the system from the Armbian and Debian repositories (`apt full-upgrade`), so the image gets the current kernel and fixes, as after `apt upgrade` on the board. U-Boot stays the one from the official image. The script stops if the new kernel still has `simpledrm` (black screen with HDMI only). `--bez-aktualizacji` skips this step.
+5. For Arkada20, Bosman20 or Ekranis Solo for A20: enters the system with `chroot` (ARM programs run through QEMU) and runs `arkada20/customize-konsola.sh`, `bosman20/customize-bosman20.sh` or `ekranis-solo-a20/customize-ekranis-solo.sh` (the last one installs the Ekranis Solo package built from the folder given with `--ekranis-solo`). Services are not started during the installation, `machine-id` and `resolv.conf` are put back afterwards.
+6. Writes `/etc/armbian-baza-przerobki.txt` into the system (base image name and checksum, Armbian and kernel version before and after the update).
+7. Shrinks the file system and the image again. On the first boot Armbian grows it to the whole card, as with every official image.
 
 The result goes to `~/armbian-przerobki/` (`--wyjscie`): `Arkada20_<date>_bananapipro_trixie_<kernel>.img[.xz]`, plus `.sha` and `.baza.txt` with the base image. Arkada20 and Bosman20 need a Debian trixie minimal image, because RetroArch, the cores and the Python packages are built for Debian 13.
 
-Requirements: `docker` (your account in the `docker` group; mounting the image happens in a container, as in Armbian's `compile.sh`) or running the script as root, and `qemu-user` with `qemu-user-binfmt` for Arkada20 and Bosman20. Before Arkada20 run `../arkada20/zbuduj-rdzenie.sh` and `../arkada20/zbuduj-retroarch.sh`, before Bosman20 `../bosman20/zbuduj-pakiety-python.sh`.
+Requirements: `docker` (your account in the `docker` group; mounting the image happens in a container, as in Armbian's `compile.sh`) or running the script as root, and `qemu-user` with `qemu-user-binfmt` (the update and the systems run ARM programs). Before Arkada20 run `../arkada20/zbuduj-rdzenie.sh` and `../arkada20/zbuduj-retroarch.sh`, before Bosman20 `../bosman20/zbuduj-pakiety-python.sh`.
 
 The rest of this page describes `zbuduj-obraz.sh` (images up to v0.5, panel switching with `lemaker-lcd`).
 
