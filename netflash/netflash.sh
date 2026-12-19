@@ -210,6 +210,16 @@ fi
 # Rozpoznanie plytki
 # ---------------------------------------------------------------------------
 echo "Connecting to ${SSH_USER}@${BOARD} ..."
+# CO: zmieniony klucz SSH plytki -> usuniecie starego wpisu i dalej.
+# DLACZEGO: system na plytce mogl zostac wymieniony inaczej niz przez netflash
+#     (karta nagrana w czytniku, inna plytka pod tym samym adresem). Plik
+#     ${ZNANE} sluzy tylko plytkom testowym, glowny ~/.ssh/known_hosts nie jest ruszany.
+# DLACZEGO wynik do zmiennej: przy pipefail "ssh | grep -q" zwraca blad ssh (255).
+TEST_SSH=$(ssh "${SSH_OPCJE[@]}" "${SSH_USER}@${BOARD}" true 2>&1 || true)
+if grep -q 'REMOTE HOST IDENTIFICATION HAS CHANGED' <<< "${TEST_SSH}"; then
+	ssh-keygen -R "${BOARD}" -f "${ZNANE}" > /dev/null 2>&1 || true
+	echo "  The board has a new SSH key (new system on the card), the old entry was removed."
+fi
 INFO=$(na_plytce "${SUDO} sh -s" << 'ZDALNIE'
 set -e
 [ "$(id -u)" = 0 ] || { echo "BLAD=no root rights (sudo without a password needed)"; exit 0; }
@@ -307,13 +317,30 @@ wait
 SUMA=\$(\$BB cut -d' ' -f1 < \$W/sum)
 BAJTY=\$(\$BB tr -dc 0-9 < \$W/bytes)
 
+# CO: poprawka liczby bajtow dla obrazow powyzej 4 GB.
+# DLACZEGO: busybox wc -c na 32-bitowym ARM liczy modulo 2^32 (obraz 5 GB dal
+#     755 MB i falszywy blad odczytu). dd podaje liczbe pelnych blokow 4 MiB,
+#     wiec wiadomo, w ktorym przedziale 4 MiB lezy wynik; brakujace
+#     wielokrotnosci 2^32 dodajemy (arytmetyka powloki jest 64-bitowa).
+PELNE=\$(\$BB sed -n 's/^\([0-9]*\)+[0-9]* records in\$/\1/p' \$W/dd.log | \$BB head -n 1)
+if [ -n "\$BAJTY" ] && [ -n "\$PELNE" ]; then
+	DOLNA=\$((PELNE * 4194304))
+	BAJTY=\$((BAJTY + (DOLNA / 4294967296) * 4294967296))
+	[ "\$BAJTY" -lt "\$DOLNA" ] && BAJTY=\$((BAJTY + 4294967296))
+fi
+
 # CO: odczyt z karty i druga suma.
 # DLACZEGO drop_caches: bez tego odczyt przyszedlby z pamieci podrecznej,
 #     a nie z karty, i nie wykrylby wadliwej karty.
 ODCZYT=-
-if [ "\$KOD" = 0 ] && [ "\$VERIFY" = 1 ] && [ -n "\$BAJTY" ]; then
+if [ "\$KOD" = 0 ] && [ "\$VERIFY" = 1 ] && [ -n "\$BAJTY" ] && [ -n "\$PELNE" ]; then
 	echo 3 > /proc/sys/vm/drop_caches
-	ODCZYT=\$(\$BB head -c "\$BAJTY" "\$DEV" | \$BB sha256sum | \$BB cut -d' ' -f1)
+	# DLACZEGO dd zamiast samego head -c: busybox head nie przyjmuje liczb
+	#     powyzej 4 GB. Pelne bloki 4 MiB czyta dd, reszte (ponizej 4 MiB) head.
+	RESZTA=\$((BAJTY - PELNE * 4194304))
+	ODCZYT=\$( { \$BB dd if="\$DEV" bs=4M count="\$PELNE" 2> /dev/null
+		\$BB dd if="\$DEV" bs=4M skip="\$PELNE" count=1 2> /dev/null | \$BB head -c "\$RESZTA"; } |
+		\$BB sha256sum | \$BB cut -d' ' -f1)
 fi
 echo "RESULT code=\$KOD bytes=\${BAJTY:-0} sum=\${SUMA:--} readback=\$ODCZYT"
 exec >&- <&-
@@ -329,18 +356,25 @@ exec >&- <&-
 #     ze starym systemem. Na zapas wlaczamy sprzetowy watchdog i nie
 #     odswiezamy go: jesli restart przez sysrq nie zadziala, watchdog
 #     zresetuje plytke po kilkunastu sekundach.
-ODP=\$(\$BB timeout 120 \$BB nc -l -p ${PORT_POTW} < /dev/null)
+# DLACZEGO w petli: puste polaczenie (np. sprawdzanie portu) nie moze zuzyc
+#     jedynej szansy na potwierdzenie. Czekamy do 10 minut na slowo RESTART.
+KONIEC=\$((\$(\$BB date +%s) + 600))
+while :; do
+	ODP=\$(\$BB timeout 120 \$BB nc -l -p ${PORT_POTW} < /dev/null)
+	[ "\$ODP" = RESTART ] && break
+	[ "\$(\$BB date +%s)" -ge "\$KONIEC" ] && break
+done
 if [ "\$ODP" = RESTART ]; then
 	[ -e /dev/watchdog ] && exec 3> /dev/watchdog
 	echo b > /proc/sysrq-trigger
 	\$BB sleep 60
 fi
 
-# CO: bez potwierdzenia odmrazamy stary system, zeby dalo sie wejsc przez SSH
-#     i sprobowac jeszcze raz (karta jest wtedy i tak do ponownego zapisu).
-for g in /sys/fs/cgroup/system.slice /sys/fs/cgroup/user.slice /sys/fs/cgroup/machine.slice; do
-	[ -e "\$g/cgroup.freeze" ] && echo 0 > "\$g/cgroup.freeze"
-done
+# CO: bez potwierdzenia stary system zostaje zamrozony.
+# DLACZEGO nie odmrazamy: po rozpoczeciu zapisu starego systemu na karcie juz
+#     nie ma. Odmrozony nie dziala (SSH sie rozlacza), a jego obsluga ext4
+#     zapisuje na karte stary superblok i psuje nowy obraz, takze poprawnie
+#     zapisany (2026-12-19). Plytke trzeba wtedy wylaczyc i wlaczyc.
 EOF
 
 cat > "${PACZKA}/prepare.sh" << EOF
@@ -496,9 +530,8 @@ if [[ ${WYNIK} == 2 ]]; then
 elif [[ ${WYNIK} != 0 ]]; then
 	cat >&2 << EOF
 
-The write FAILED, the board was NOT restarted.
-You can try again if SSH still works. If not, take the card out and write it
-on a computer.
+The write FAILED, the board was NOT restarted (its old system stays frozen).
+Switch the board off, take the card out and write the image on a computer.
 EOF
 	exit 1
 fi

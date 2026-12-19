@@ -42,6 +42,21 @@ rm -f /usr/local/sbin/systemctl
 chage -d 0 "${UZ}"
 passwd -l root
 
+# CO: KlipperScreen z wlasna konfiguracja PAM, bez sprawdzania wygasniecia hasla.
+# DLACZEGO: usluga otwiera sesje uzytkownika bosman (PAMName=%u, a %u w usludze
+# systemowej to "root"), domyslna konfiguracja sprawdza wygasniecie hasla, a haslo
+# jest wygaszone (zmiana przy pierwszym logowaniu). Bez tego na ekranie byl tylko
+# kursor, dopoki ktos nie zmienil hasla przez SSH. SSH dalej wymaga zmiany hasla.
+cat > /etc/pam.d/klipperscreen << 'EOF'
+# KlipperScreen.service (PAMName=klipperscreen): sesja uzytkownika bez sprawdzania
+# wygasniecia hasla, zeby ekran dzialal przed pierwsza zmiana hasla przez SSH.
+auth     required pam_permit.so
+account  required pam_permit.so
+session  include  common-session
+EOF
+mkdir -p /etc/systemd/system/KlipperScreen.service.d
+printf '[Service]\nPAMName=klipperscreen\n' > /etc/systemd/system/KlipperScreen.service.d/pam.conf
+
 # CO: siecia zarzadza NetworkManager (panel sieci w KlipperScreen ustawia Wi-Fi palcem).
 # DLACZEGO wylaczone networkd: inaczej dwa programy zarzadzalyby tymi samymi kartami.
 sed -i 's/renderer: networkd/renderer: NetworkManager/' /etc/netplan/*.yaml 2> /dev/null || true

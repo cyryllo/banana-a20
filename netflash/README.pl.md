@@ -58,7 +58,7 @@ Cała sztuczka jest w kroku 1. Zapis obrazu **nadpisuje system, z którego płyt
 - Płytka musi mieć 32-bitowy ARM (A20), system musi być na karcie SD (`/dev/mmcblkN`), a obraz musi się na niej zmieścić.
 - Nic się na płytce nie zmienia, dopóki nie wpiszesz `YES`.
 - Dwie sumy kontrolne: tego, co przyszło przez sieć, i tego, co płytka odczyta z karty (po opróżnieniu pamięci podręcznej, więc naprawdę z karty). Obie muszą się równać sumie, którą komputer policzył przy wysyłaniu.
-- Płytka restartuje się dopiero po potwierdzeniu z komputera. Jeśli coś się nie zgadza (także uszkodzone archiwum `.xz` wykryte przy rozpakowywaniu), płytka się nie restartuje, a stary system zostaje odmrożony.
+- Płytka restartuje się dopiero po potwierdzeniu z komputera. Jeśli coś się nie zgadza (także uszkodzone archiwum `.xz` wykryte przy rozpakowywaniu), płytka się nie restartuje, a stary system zostaje zamrożony: wyłącz płytkę, wyjmij kartę i nagraj obraz na komputerze. Obrazy większe niż 4 GB są liczone i sprawdzane poprawnie.
 - Restart nie czeka na nic, co mogłoby się zawiesić, a na zapas jest włączony sprzętowy watchdog. Komputer sprawdza, czy płytka naprawdę zniknęła z sieci, i ostrzega, jeśli nie.
 
 ## Ograniczenia i ryzyko
@@ -66,7 +66,7 @@ Cała sztuczka jest w kroku 1. Zapis obrazu **nadpisuje system, z którego płyt
 - Jeśli zapis przerwie się w połowie (zasilanie, sieć), karta przestaje się uruchamiać i trzeba ją nagrać w czytniku (niżej).
 - Jeśli nowy obraz w ogóle nie wystartuje, kolejny też trzeba nagrać w czytniku: skrypt potrzebuje działającego systemu na płytce.
 - Świeży Armbian zaczyna od kreatora pierwszego logowania (`root` / `1234`), a adres IP może się zmienić.
-- Klucz SSH płytki zmienia się z każdym nowym obrazem. Skrypt ma własny plik `known_hosts` (`~/.cache/netflash/known_hosts`) i usuwa z niego wpis płytki po zapisie. Jeśli pierwszy start wygeneruje klucze jeszcze raz, usuń wpis poleceniem `ssh-keygen -R ADRES -f ~/.cache/netflash/known_hosts`.
+- Klucz SSH płytki zmienia się z każdym nowym obrazem. Skrypt ma własny plik `known_hosts` (`~/.cache/netflash/known_hosts`) i usuwa z niego wpis płytki po zapisie. Jeśli klucz i tak się zmienił (karta nagrana w czytniku, inna płytka pod tym samym adresem), skrypt sam usuwa stary wpis przed połączeniem.
 
 ### Nagranie karty w czytniku bez sudo
 

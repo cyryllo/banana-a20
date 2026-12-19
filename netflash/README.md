@@ -58,7 +58,7 @@ The trick is in step 1. Writing the image **overwrites the system the board is r
 - The board must be a 32-bit ARM (A20), the system must be on an SD card (`/dev/mmcblkN`), and the image must fit on the card.
 - Nothing changes on the board before you type `YES`.
 - Two checksums: of what arrived over the network and of what is read back from the card (with the page cache dropped, so it really comes from the card). Both must equal the checksum the computer computed while sending.
-- The board restarts only after the computer confirms. If anything is wrong (also a broken `.xz` archive found while unpacking), the board does not restart and the old system is unfrozen.
+- The board restarts only after the computer confirms. If anything is wrong (also a broken `.xz` archive found while unpacking), the board does not restart and the old system stays frozen: switch the board off, take the card out and write the image on a computer. Images larger than 4 GB are counted and checked correctly.
 - The restart does not wait for anything that could hang, and the hardware watchdog is armed as a fallback. The computer checks that the board really went down and warns you if it did not.
 
 ## Limits and risks
@@ -66,7 +66,7 @@ The trick is in step 1. Writing the image **overwrites the system the board is r
 - If the writing stops halfway (power, network), the card no longer boots and has to be written in a card reader (below).
 - If the new image does not boot at all, the next one also has to be written in a card reader: the script needs a running system on the board.
 - A fresh Armbian starts with the first-login wizard (`root` / `1234`), and its IP address may change.
-- The SSH host key of the board changes with every new image. The script keeps its own `known_hosts` file (`~/.cache/netflash/known_hosts`) and removes the board's entry after writing. If the first boot creates new keys once more, remove the entry with `ssh-keygen -R ADDRESS -f ~/.cache/netflash/known_hosts`.
+- The SSH host key of the board changes with every new image. The script keeps its own `known_hosts` file (`~/.cache/netflash/known_hosts`) and removes the board's entry after writing. If the key changed anyway (the card was written in a reader, another board got the same address), the script removes the old entry itself before connecting.
 
 ### Writing the card in a card reader without sudo
 
