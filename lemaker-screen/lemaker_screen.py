@@ -21,7 +21,7 @@ import shutil
 import subprocess
 import sys
 
-WERSJA = "1.1.0"
+WERSJA = "1.1.1"
 NAZWA = "lemaker-screen"
 
 # CO: katalog glowny systemu; zmienny tylko do testow (LEMAKER_SCREEN_ROOT).
@@ -360,7 +360,11 @@ def wyjscie_lcd():
 def stan_ekranow():
     """CO: opis ukladu ekranow i urzadzenia dotyku; zmiana = trzeba przypiac od nowa."""
     xr = subprocess.run(["xrandr", "--current"], capture_output=True, text=True).stdout
-    uklad = [l for l in xr.splitlines() if " connected" in l]
+    # DLACZEGO takze linia "Screen": X zmienia uklad w dwoch krokach (najpierw
+    #     wyjscia, potem rozmiar pulpitu), a xinput liczy przypiecie wzgledem
+    #     rozmiaru pulpitu. Bez niej po odlaczeniu HDMI zostawalo przypiecie
+    #     do starego, szerokiego pulpitu i kursor dotyku byl sciesniety.
+    uklad = [l for l in xr.splitlines() if " connected" in l or l.startswith("Screen ")]
     xi = subprocess.run(["xinput", "list", "--id-only", nazwa_dotyku() or ""],
                         capture_output=True, text=True).stdout.strip()
     return (tuple(uklad), xi)

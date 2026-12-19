@@ -81,7 +81,7 @@ def polecenie_root(*arg):
 
 class Okno(Gtk.Window):
     """CO: zwarte okno: siatka, jedna linia na kazda rzecz.
-    DLACZEGO lista rozwijana i podpowiedzi zamiast ramek i opisow: okno ma sie
+    DLACZEGO przyciski opcji i podpowiedzi zamiast ramek i opisow: okno ma sie
     miescic na ekranie 5" (800x480) bez przewijania."""
 
     def __init__(self):
@@ -98,11 +98,20 @@ class Okno(Gtk.Window):
 
         # ---- ekran: lista + Zastosuj, pod spodem stan
         siatka.attach(self.etykieta(tr("screen")), 0, 1, 1, 1)
-        self.lista = Gtk.ComboBoxText()
+        # DLACZEGO przyciski opcji, a nie lista rozwijana: lista GTK na ekranie
+        #     dotykowym otwiera sie i od razu zamyka przy stuknieciu, wyboru nie da
+        #     sie zrobic palcem. Przycisk opcji to jedno stukniecie.
+        self.opcje = {}
+        pudlo = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        grupa = None
         for klucz in ls.EKRANY:
-            self.lista.append(klucz, ls.opis_ekranu(klucz))
-        siatka.attach(self.lista, 1, 1, 1, 1)
+            przycisk = Gtk.RadioButton.new_with_label_from_widget(grupa, ls.opis_ekranu(klucz))
+            grupa = grupa or przycisk
+            self.opcje[klucz] = przycisk
+            pudlo.pack_start(przycisk, False, False, 0)
+        siatka.attach(pudlo, 1, 1, 1, 1)
         zastosuj = Gtk.Button(label=tr("apply"))
+        zastosuj.set_valign(Gtk.Align.START)
         zastosuj.connect("clicked", self.zastosuj_ekran)
         siatka.attach(zastosuj, 2, 1, 1, 1)
         self.stan_ekranu = Gtk.Label(xalign=0)
@@ -170,7 +179,8 @@ class Okno(Gtk.Window):
             self.komunikat(Gtk.MessageType.ERROR, str(e))
             return
         self.model.set_markup(f"<small>{GLib.markup_escape_text(s['model'])}</small>")
-        self.lista.set_active_id(s["ustawiony"])
+        if s["ustawiony"] in self.opcje:
+            self.opcje[s["ustawiony"]].set_active(True)
         if s["ustawiony"] != s["dziala"]:
             self.stan_ekranu.set_markup("<small><b>" + GLib.markup_escape_text(
                 tr("reboot_needed", ls.opis_ekranu(s["ustawiony"]))) + "</b></small>")
@@ -193,7 +203,7 @@ class Okno(Gtk.Window):
             self.hdmi_1080p.set_active(s["hdmi_1080p"])
 
     def zastosuj_ekran(self, _):
-        wybrany = self.lista.get_active_id()
+        wybrany = next(k for k, p in self.opcje.items() if p.get_active())
         ok, tekst = polecenie_root("set", wybrany)
         if tekst is None:
             return

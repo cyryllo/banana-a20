@@ -18,11 +18,11 @@ Narzędzie korzysta z nakładek, które są w oficjalnym Armbianie od listopada 
 
 ## Instalacja
 
-Na płytce pobierz pakiet ([dist/lemaker-screen_1.1.0_all.deb](dist/lemaker-screen_1.1.0_all.deb)) i zainstaluj go:
+Na płytce pobierz pakiet ([dist/lemaker-screen_1.1.1_all.deb](dist/lemaker-screen_1.1.1_all.deb)) i zainstaluj go:
 
 ```bash
-wget https://github.com/cyryllo/banana-a20/raw/master/lemaker-screen/dist/lemaker-screen_1.1.0_all.deb
-sudo apt install --install-recommends ./lemaker-screen_1.1.0_all.deb
+wget https://github.com/cyryllo/banana-a20/raw/master/lemaker-screen/dist/lemaker-screen_1.1.1_all.deb
+sudo apt install --install-recommends ./lemaker-screen_1.1.1_all.deb
 ```
 
 `--install-recommends` doinstaluje też to, czego potrzebuje okienko i przypinanie dotyku (`python3-gi`, `gir1.2-gtk-3.0`, `pkexec`, `xinput`, `xrandr`); Armbian domyślnie pomija pakiety zalecane. Na obrazie bez pulpitu działają same polecenia i `--install-recommends` można pominąć.
@@ -33,12 +33,12 @@ Menu → Ustawienia → **LeMaker screen** (albo polecenie `lemaker-screen-gui`,
 
 | Część | Co robi |
 |---|---|
-| Screen (ekran) | wybierz ekran z listy i kliknij **Apply**; system zapyta o hasło, a potem, czy uruchomić płytkę ponownie (nowy ekran działa po restarcie). Pod listą: który ekran działa teraz |
+| Screen (ekran) | stuknij wybrany ekran i kliknij **Apply** (jedno stuknięcie na opcję, także na ekranie dotykowym); system zapyta o hasło, a potem, czy uruchomić płytkę ponownie (nowy ekran działa po restarcie). Pod opcjami: który ekran działa teraz |
 | Brightness (jasność) | suwak działa od razu, bez hasła |
 | Touch (dotyk) | czy układ dotyku działa; **Reset**: układ kalibruje się od nowa |
 | HDMI | czy monitor jest podłączony; pole **1920x1080**: wymuszenie trybu HDMI potrzebnego przy LCD + HDMI |
 
-Objaśnienia przycisków pokazują się po najechaniu myszą. Okno ma ok. 470×250 pikseli, więc mieści się też na ekranie 5".
+Objaśnienia przycisków pokazują się po najechaniu myszą. Okno ma ok. 530×320 pikseli, więc mieści się też na ekranie 5".
 
 ## Polecenia w konsoli
 

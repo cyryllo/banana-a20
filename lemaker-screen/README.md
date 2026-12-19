@@ -18,11 +18,11 @@ The tool uses the overlays that are in official Armbian since November 2026 (`le
 
 ## Installation
 
-On the board, download the package ([dist/lemaker-screen_1.1.0_all.deb](dist/lemaker-screen_1.1.0_all.deb)) and install it:
+On the board, download the package ([dist/lemaker-screen_1.1.1_all.deb](dist/lemaker-screen_1.1.1_all.deb)) and install it:
 
 ```bash
-wget https://github.com/cyryllo/banana-a20/raw/master/lemaker-screen/dist/lemaker-screen_1.1.0_all.deb
-sudo apt install --install-recommends ./lemaker-screen_1.1.0_all.deb
+wget https://github.com/cyryllo/banana-a20/raw/master/lemaker-screen/dist/lemaker-screen_1.1.1_all.deb
+sudo apt install --install-recommends ./lemaker-screen_1.1.1_all.deb
 ```
 
 `--install-recommends` also installs what the window and the touch mapping need (`python3-gi`, `gir1.2-gtk-3.0`, `pkexec`, `xinput`, `xrandr`); Armbian skips recommended packages by default. Without a desktop only the commands are used, and you can leave out `--install-recommends`.
@@ -33,12 +33,12 @@ Menu → Settings → **LeMaker screen** (or the command `lemaker-screen-gui`):
 
 | Part | What it does |
 |---|---|
-| Screen | choose the screen from the list and click **Apply**; the system asks for the password, then whether to reboot (the new screen works after a reboot). Below the list: which screen works now |
+| Screen | tap the screen and click **Apply** (one tap per option, also on the touchscreen); the system asks for the password, then whether to reboot (the new screen works after a reboot). Below the options: which screen works now |
 | Brightness | the slider works right away, no password |
 | Touch | whether the touch controller works; **Reset**: the controller calibrates again |
 | HDMI | whether a monitor is connected; **1920x1080**: force the HDMI mode needed for LCD + HDMI |
 
-Tooltips explain the buttons. The window is about 470×250 pixels, so it fits on the 5" panel too.
+Tooltips explain the buttons. The window is about 530×320 pixels, so it fits on the 5" panel too.
 
 ## Commands
 
