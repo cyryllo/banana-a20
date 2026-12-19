@@ -49,13 +49,13 @@ Szczegóły techniczne (jak to działa, timingi, ręczna instalacja, zmiany w na
 
 ### Szybki start
 
-1. Pobierz obraz ze strony [Releases](https://github.com/cyryllo/banana-a20/releases) (najnowsze wydanie z ekranami: `v0.6`):
-   - **`..._xfce_desktop.img.xz`**: pulpit XFCE, włączony ekran 7",
-   - **`..._minimal.img.xz`**: bez pulpitu, LCD wyłączony (tylko HDMI), baza do własnej konfiguracji.
+1. Pobierz obraz:
+   - **z pulpitem:** `LeMaker-LCD_..._xfce_desktop_lcd7.img.xz` ze strony [Releases](https://github.com/cyryllo/banana-a20/releases) (najnowsze wydanie z ekranami: `v0.7`): oficjalny obraz Armbiana z XFCE (Ubuntu 26.04), zaktualizowany, z włączonym ekranem 7" i narzędziem [`lemaker-screen`](lemaker-screen/README.pl.md),
+   - **bez pulpitu:** oficjalny obraz Armbian minimal z [dl.armbian.com](https://dl.armbian.com/bananapipro/archive/); po pierwszym starcie dopisz `overlays=lemaker-lcd7` (albo `lcd5`) w `/boot/armbianEnv.txt` i wykonaj `sudo apt update && sudo apt full-upgrade`.
 2. Nagraj go na kartę SD programem [USBImager](https://gitlab.com/bztsrc/usbimager) albo balenaEtcher.
 3. Podłącz ekran, włóż kartę, włącz zasilanie. Obraz na LCD pojawia się, gdy wystartuje jądro (pierwsze komunikaty startowe są tylko na HDMI).
 
-Oficjalne obrazy i jądra Armbiana zbudowane z przyjętymi zmianami działają tak samo. Oficjalny pakiet jądra dostępny w listopadzie 2026 (`linux-image-current-sunxi` 26.8.3) jeszcze ich nie zawiera, zobacz [Problemy](#problemy), punkt o aktualizacji jądra.
+Aktualizacje jądra z Armbiana (`sudo apt update && sudo apt full-upgrade`) są bezpieczne: oficjalne pakiety jądra mają sterownik dotyku i nakładki ekranów.
 
 ### Wybór ekranu
 
@@ -82,6 +82,9 @@ Używaj tylko jednej wartości `lemaker-lcd...` naraz. Inne nakładki mogą zost
 - **7":** użyj `overlays=lemaker-lcd7-hdmi`. Ekran 5" (`lemaker-lcd5`) działa z HDMI bez zmian.
 - HDMI musi pracować w trybie **1920x1080 albo 1280x720**: dopisz `extraargs=video=HDMI-A-1:1920x1080@60` w `/boot/armbianEnv.txt`, a na pulpicie też wybierz dla HDMI jeden z tych dwóch trybów.
 - Bez tego LCD działa, ale miga, gdy podłączony jest monitor HDMI.
+- Oba ekrany mogą pokazywać to samo albo jeden rozszerzony pulpit (ustawienia ekranu na pulpicie albo `xrandr`).
+- Kabel HDMI odłączaj przy płytce, nie przy monitorze: płytka nie zauważa kabla wyjętego po stronie monitora i zostawia rozszerzony pulpit.
+- Dotyk musi zostać tylko na LCD. Z [`lemaker-screen`](lemaker-screen/README.pl.md) 1.1 (w obrazie `v0.7`) dzieje się to samo po zalogowaniu; bez niego uruchom `xinput map-to-output "generic ft5x06 (79)" LVDS-1` (5": `DPI-1`, sprawdź przez `xrandr`).
 
 ### Ustawienia ekranu
 
@@ -101,7 +104,6 @@ Ostatnia wartość wraca przy kolejnym starcie. Na pulpicie XFCE działa też su
 | Objaw | Co zrobić |
 |---|---|
 | LCD miga tylko przy podłączonym HDMI | zobacz [LCD i HDMI jednocześnie](#lcd-i-hdmi-jednocześnie) |
-| dotyk albo ekran przestał działać po `apt upgrade` | oficjalny pakiet jądra nie ma jeszcze obsługi LeMakera; zostaw jądro z obrazu: `sudo apt-mark hold linux-image-current-sunxi linux-dtb-current-sunxi` (cofnij przez `apt-mark unhold`, gdy wyjdzie nowsze oficjalne jądro) |
 | podświetlenie działa odwrotnie, kolorowy szum, odwrócony dotyk | drobne zmiany w nakładce, zobacz [Zmiany w nakładce](overlays/README.pl.md#zmiany-w-nakładce) |
 
 Zgłoszenia mile widziane jako issue na GitHubie albo w [wątku na forum Armbiana](https://forum.armbian.com/topic/7233-bananapi-pro-7-touchlcd-with-debian-buster-and-mainline-kernel-5xxxx/). Dołącz wynik:

@@ -49,13 +49,13 @@ Technical details (how it works, timings, manual installation, changing an overl
 
 ### Quick start
 
-1. Download an image from [Releases](https://github.com/cyryllo/banana-a20/releases) (latest LCD release `v0.6`):
-   - **`..._xfce_desktop.img.xz`**: XFCE desktop, 7" panel enabled,
-   - **`..._minimal.img.xz`**: no desktop, LCD disabled (HDMI only), a base for your own setup.
+1. Download an image:
+   - **with a desktop:** `LeMaker-LCD_..._xfce_desktop_lcd7.img.xz` from [Releases](https://github.com/cyryllo/banana-a20/releases) (latest LCD release `v0.7`): the official Armbian XFCE image (Ubuntu 26.04), updated, with the 7" panel enabled and the [`lemaker-screen`](lemaker-screen/README.md) tool,
+   - **without a desktop:** the official Armbian minimal image from [dl.armbian.com](https://dl.armbian.com/bananapipro/archive/); add `overlays=lemaker-lcd7` (or `lcd5`) to `/boot/armbianEnv.txt` after the first boot and run `sudo apt update && sudo apt full-upgrade`.
 2. Write it to an SD card with [USBImager](https://gitlab.com/bztsrc/usbimager) or balenaEtcher.
 3. Connect the panel, insert the card, power on. The LCD shows a picture once the kernel starts (the first boot messages are on HDMI only).
 
-Official Armbian images and kernels built from the merged changes work the same way. The official kernel package available in November 2026 (`linux-image-current-sunxi` 26.8.3) does not contain them yet, see [Problems](#problems) about kernel updates.
+Kernel updates from Armbian (`sudo apt update && sudo apt full-upgrade`) are safe: the official kernel packages contain the touch driver and the panel overlays.
 
 ### Choosing the panel
 
@@ -82,6 +82,9 @@ Use only one `lemaker-lcd...` value at a time. Other overlays can stay on the sa
 - **7":** use `overlays=lemaker-lcd7-hdmi`. The 5" (`lemaker-lcd5`) works with HDMI as it is.
 - HDMI must run at **1920x1080 or 1280x720**: add `extraargs=video=HDMI-A-1:1920x1080@60` to `/boot/armbianEnv.txt`, and on the desktop pick one of these two modes for HDMI too.
 - Without this, the LCD works but flickers when the HDMI monitor is connected.
+- The two screens can show the same picture or one extended desktop (Display settings on the desktop, or `xrandr`).
+- Unplug the HDMI cable at the board, not at the monitor: the board does not notice a cable pulled out at the monitor end and keeps the desktop extended.
+- The touch has to stay on the LCD only. With [`lemaker-screen`](lemaker-screen/README.md) 1.1 (in the `v0.7` image) this happens by itself after login; otherwise run `xinput map-to-output "generic ft5x06 (79)" LVDS-1` (5": `DPI-1`, check with `xrandr`).
 
 ### Screen settings
 
@@ -101,7 +104,6 @@ The last value is restored at the next boot. On the XFCE desktop the brightness 
 | Symptom | What to do |
 |---|---|
 | LCD flickers only with HDMI connected | see [LCD and HDMI at the same time](#lcd-and-hdmi-at-the-same-time) |
-| touch or the panel stopped after `apt upgrade` | the official kernel package does not have the LeMaker support yet; keep the kernel of the image: `sudo apt-mark hold linux-image-current-sunxi linux-dtb-current-sunxi` (undo with `apt-mark unhold` once a newer official kernel is out) |
 | backlight works in reverse, colour noise, touch mirrored | small overlay changes, see [Changing an overlay](overlays/README.md#changing-an-overlay) |
 
 Reports are welcome as GitHub issues or in the [Armbian forum thread](https://forum.armbian.com/topic/7233-bananapi-pro-7-touchlcd-with-debian-buster-and-mainline-kernel-5xxxx/). Please include:
