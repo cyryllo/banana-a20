@@ -4,7 +4,7 @@
 
 Gotowy **obraz kiosku** dla LeMaker Banana Pro (Banana Pi Pro, Allwinner A20) z ekranem LeMaker. Nagraj go na kartę SD, podłącz płytkę do sieci, a pokaże Twoje filmy, zdjęcia albo stronę WWW na pełnym ekranie. Wszystko ustawiasz w panelu WWW na płytce: `http://ekranis-solo.local`.
 
-Obraz to oficjalny **Armbian minimal (Debian 13 trixie)** dla Banana Pi Pro z zainstalowanym pakietem **Ekranis Solo**. Jądro, U-Boot i pakiety systemu są dokładnie takie jak w Armbianie, więc `apt upgrade` działa normalnie.
+Obraz to oficjalny **Armbian minimal (Debian 13 trixie)** dla Banana Pi Pro z zainstalowanym pakietem **Ekranis Solo**, zaktualizowany z repozytorium Armbiana (v1.1: Armbian 26.11.9, jądro 6.18.68). Jądro, U-Boot i pakiety systemu pochodzą z Armbiana, więc `apt upgrade` działa normalnie.
 
 > **Ekranis Solo** to wersja na jeden ekran systemu **Ekranis**, który zarządza wieloma ekranami z jednego serwera. Ekranis Solo ma otwarty kod (AGPL-3.0): [github.com/cyryllo/Ekranis-solo](https://github.com/cyryllo/Ekranis-solo). Kod pełnego Ekranisa przechodzi ostatnie testy i niedługo też trafi na GitHuba autora.
 
@@ -27,7 +27,7 @@ Obraz to oficjalny **Armbian minimal (Debian 13 trixie)** dla Banana Pi Pro z za
 
 ## Pierwsze uruchomienie
 
-1. Nagraj obraz na kartę SD (USBImager, balenaEtcher albo `xz -dc <obraz>.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync`).
+1. Pobierz najnowszy `Ekranis-Solo-A20_...img.xz` ze strony [Releases](https://github.com/cyryllo/banana-a20/releases?q=ekranis-solo-a20) i nagraj go na kartę SD (USBImager, balenaEtcher albo `xz -dc <obraz>.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync`).
 2. Podłącz ekran 7" i **kabel sieciowy**, włóż kartę, włącz zasilanie. Po około minucie na ekranie pojawi się „Ekranis Solo”, adres panelu i adres IP.
 3. Otwórz **http://ekranis-solo.local** (albo `http://<adres IP>`) w przeglądarce na komputerze lub telefonie w tej samej sieci.
 4. Zaloguj się domyślnymi danymi z tabeli niżej i ustaw nowe hasło.

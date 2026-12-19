@@ -4,7 +4,7 @@
 
 A ready **kiosk image** for the LeMaker Banana Pro (Banana Pi Pro, Allwinner A20) with a LeMaker LCD panel. Write it to an SD card, connect the board to the network and it shows your videos, pictures or a web page full screen. You set everything up in a web panel on the board: `http://ekranis-solo.local`.
 
-The image is the official **Armbian minimal (Debian 13 trixie)** for the Banana Pi Pro with **Ekranis Solo** installed as a package. Kernel, U-Boot and system packages are exactly Armbian's, so `apt upgrade` keeps working.
+The image is the official **Armbian minimal (Debian 13 trixie)** for the Banana Pi Pro with **Ekranis Solo** installed as a package, updated from Armbian's repository (v1.1: Armbian 26.11.9, kernel 6.18.68). Kernel, U-Boot and system packages are Armbian's own, so `apt upgrade` keeps working.
 
 > **Ekranis Solo** is the single-screen version of **Ekranis**, a system that manages many screens from one server. Ekranis Solo is open source (AGPL-3.0): [github.com/cyryllo/Ekranis-solo](https://github.com/cyryllo/Ekranis-solo). The code of the full Ekranis is going through its final tests and will soon be published on the author's GitHub too.
 
@@ -27,7 +27,7 @@ The image is the official **Armbian minimal (Debian 13 trixie)** for the Banana 
 
 ## First boot
 
-1. Write the image to an SD card (USBImager, balenaEtcher or `xz -dc <image>.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync`).
+1. Download the newest `Ekranis-Solo-A20_...img.xz` from [Releases](https://github.com/cyryllo/banana-a20/releases?q=ekranis-solo-a20) and write it to an SD card (USBImager, balenaEtcher or `xz -dc <image>.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync`).
 2. Connect the 7" panel and a **network cable**, insert the card, power on. After about a minute the screen shows "Ekranis Solo", the panel address and the IP address.
 3. Open **http://ekranis-solo.local** (or `http://<IP address>`) in a browser on a computer or phone in the same network.
 4. Log in with the default data below and set a new password.

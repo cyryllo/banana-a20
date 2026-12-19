@@ -11,12 +11,12 @@ LeMaker made the Banana Pro, its LCD panels and add-on boards around 2014-2015. 
 | [LeMaker LCD panels](#lemaker-lcd-panels) | the 5" and 7" touch panels on the mainline kernel, ready images | done, merged into official Armbian |
 | [Arkada20](arkada20/README.md) | retro game console: the board boots straight into RetroArch, like Lakka | v1.1, tested with the 7" panel |
 | [Bosman20](bosman20/README.md) | 3D printer host: Klipper, Moonraker, Mainsail and KlipperScreen on the touchscreen, installed with KIAUH | first image, being tested |
-| [Ekranis Solo for A20](ekranis-solo-a20/README.md) | kiosk for one screen: videos, pictures or a web page full screen, set up in a web panel on the board; on the official Armbian minimal (Debian 13), touch interfaces in HTML | v1.0 |
+| [Ekranis Solo for A20](ekranis-solo-a20/README.md) | kiosk for one screen: videos, pictures or a web page full screen, set up in a web panel on the board; on the official Armbian minimal (Debian 13), touch interfaces in HTML | v1.1, tested with the 7" panel |
 | [GPIO](gpio/README.md) | pinout, WiringBP (C, `gpio readall`) and LMK.GPIO (Python, RPi.GPIO API) fixed for the current kernel, lg (lgpio/rgpio) instead of pigpio, examples | done, tested on the board |
 | [netflash](netflash/README.md) | writes a new system image to the SD card of a running board over the network, no card swapping | works on the Banana Pro |
 | [Armbian Watch](armbian-watch/README.md) | tray icon for Armbian board maintainers: test images before a release, your PRs and issues, changes in your board's files, kernel version in apt | v1.3.2, `.deb` |
 
-Ready images are on the [Releases](https://github.com/cyryllo/banana-a20/releases) page: `v0.x-...` for the LCD images, `arkada20-...` for the game console, `bosman20-...` for the printer host.
+Ready images are on the [Releases](https://github.com/cyryllo/banana-a20/releases) page: `v0.x-...` for the LCD images, `arkada20-...` for the game console, `bosman20-...` for the printer host, `ekranis-solo-a20-...` for the kiosk.
 
 ## LeMaker LCD panels
 
