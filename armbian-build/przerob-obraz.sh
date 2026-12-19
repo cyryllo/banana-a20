@@ -139,7 +139,7 @@ wewnatrz() {
 		echo ">> armbianEnv.txt: $(grep -E '^(overlays|extraargs)=' "${ENV}" | tr '\n' ' ')"
 	fi
 
-	if [[ -n "${SKRYPT_CHROOT}" || "${AKTUALIZUJ}" == "yes" ]]; then
+	if [[ -n "${SKRYPT_CHROOT}" || "${AKTUALIZUJ}" == "yes" || "${DEBY}" == "yes" ]]; then
 		# CO: przygotowanie chroot: urzadzenia, proc, sys, pusty /run, DNS.
 		local d
 		for d in dev dev/pts proc sys run; do
@@ -199,11 +199,19 @@ wewnatrz() {
 				blad "jadro ${JADRO} ma jeszcze simpledrm (brak poprawki z armbian/build#11557)"
 		fi
 
-		if [[ -n "${SKRYPT_CHROOT}" ]]; then
-			# CO: pliki projektu w /tmp/overlay, tak samo jak przy budowaniu przez Armbian.
-			rm -rf "${ROOT}/tmp/overlay"
-			cp -r "${PRACA}/overlay" "${ROOT}/tmp/overlay"
+		# CO: pliki projektu w /tmp/overlay, tak samo jak przy budowaniu przez Armbian.
+		rm -rf "${ROOT}/tmp/overlay"
+		cp -r "${PRACA}/overlay" "${ROOT}/tmp/overlay"
 
+		if [[ "${DEBY}" == "yes" ]]; then
+			# CO: dodatkowe pakiety .deb z --deb (np. lemaker-screen).
+			# DLACZEGO --install-recommends: Armbian domyslnie pomija polecane
+			# pakiety, a okna naszych narzedzi ich potrzebuja (python3-gi, GTK, pkexec).
+			echo ">> Instaluje pakiety: $(cd "${PRACA}/overlay/deb" && ls *.deb | tr '\n' ' ')"
+			w_chroot /bin/sh -c 'apt-get install -y -q --install-recommends /tmp/overlay/deb/*.deb'
+		fi
+
+		if [[ -n "${SKRYPT_CHROOT}" ]]; then
 			echo ">> Uruchamiam ${SKRYPT_CHROOT} w chroot (emulacja ARM, potrwa)"
 			w_chroot /bin/bash "${SKRYPT_CHROOT}"
 		fi
@@ -228,6 +236,7 @@ wewnatrz() {
 		echo "armbian w obrazie bazowym: ${WERSJA_BAZY}, jadro ${JADRO_BAZY}"
 		echo "armbian po aktualizacji: ${WERSJA_ARMBIAN}, ${WYDANIE}, jadro ${JADRO}"
 		echo "ekran: ${EKRAN}"
+		[[ "${DEBY}" == "yes" ]] && echo "dodatkowe pakiety: $(cd "${PRACA}/overlay/deb" && ls *.deb | tr '\n' ' ')"
 	} > "${ROOT}/etc/armbian-baza-przerobki.txt"
 
 	# CO: dane dla czesci 1 (nazwa pliku wynikowego).
@@ -283,6 +292,8 @@ GRY=""
 MIEJSCE=5120
 XZ="no"
 AKTUALIZUJ="yes"
+DEBY="no"
+PAKIETY=()
 WYJSCIE="${HOME}/armbian-przerobki"
 
 pomoc() {
@@ -302,6 +313,8 @@ pomoc() {
 		  -w, --wyjscie DIR     katalog na pobrane i gotowe obrazy (domyslnie ${WYJSCIE})
 		  -x, --xz              spakuj wynik do .img.xz
 		      --bez-aktualizacji  nie aktualizuj systemu (zostaje jadro z obrazu bazowego)
+		      --deb PLIK        dodatkowy pakiet .deb do zainstalowania (mozna podac kilka razy),
+		                        np. ../lemaker-screen/dist/lemaker-screen_*_all.deb
 		  -h, --pomoc           ta pomoc
 	EOF
 }
@@ -318,6 +331,7 @@ while [[ $# -gt 0 ]]; do
 		-w | --wyjscie) WYJSCIE="${2:-}"; shift 2 ;;
 		-x | --xz) XZ="yes"; shift ;;
 		--bez-aktualizacji) AKTUALIZUJ="no"; shift ;;
+		--deb) PAKIETY+=("${2:-}"); DEBY="yes"; shift 2 ;;
 		-h | --pomoc) pomoc; exit 0 ;;
 		*) pomoc; blad "nieznana opcja: $1" ;;
 	esac
@@ -339,7 +353,7 @@ for p in xz sha256sum curl; do
 	command -v "${p}" > /dev/null || blad "brak programu ${p}"
 done
 # DLACZEGO binfmt: bez rejestracji qemu-arm programy ARM w chroot sie nie uruchomia.
-if [[ ${SYSTEMY} -eq 1 || "${AKTUALIZUJ}" == "yes" ]]; then
+if [[ ${SYSTEMY} -eq 1 || "${AKTUALIZUJ}" == "yes" || "${DEBY}" == "yes" ]]; then
 	[[ -e /proc/sys/fs/binfmt_misc/qemu-arm ]] ||
 		blad "brak emulacji ARM (sudo apt install qemu-user qemu-user-binfmt)"
 fi
@@ -379,6 +393,13 @@ trap sprzataj_prace EXIT
 
 # CO: pliki projektu do /tmp/overlay w obrazie (ten sam uklad co w zbuduj-obraz-pr.sh).
 mkdir -p "${PRACA}/overlay"
+if [[ "${DEBY}" == "yes" ]]; then
+	mkdir -p "${PRACA}/overlay/deb"
+	for d in "${PAKIETY[@]}"; do
+		[[ -f "${d}" && "${d}" == *.deb ]] || blad "--deb: nie ma pliku .deb ${d}"
+		cp "${d}" "${PRACA}/overlay/deb/"
+	done
+fi
 if [[ "${KONSOLA}" == "yes" ]]; then
 	PROJEKT="Arkada20"
 	compgen -G "${KONSOLA_DIR}/rdzenie/*_libretro.so" > /dev/null ||
@@ -434,6 +455,7 @@ cat > "${PRACA}/ustawienia" <<- EOF
 	SKRYPT_CHROOT=$(printf '%q' "${SKRYPT_CHROOT}")
 	MIEJSCE=$(printf '%q' "${MIEJSCE}")
 	AKTUALIZUJ=$(printf '%q' "${AKTUALIZUJ}")
+	DEBY=$(printf '%q' "${DEBY}")
 	BAZA_NAZWA=$(printf '%q' "${BAZA_NAZWA}")
 	BAZA_SHA=$(printf '%q' "${BAZA_SHA}")
 	WLASCICIEL=$(id -u):$(id -g)
@@ -463,9 +485,11 @@ source "${PRACA}/wynik"
 if [[ -n "${PROJEKT}" ]]; then
 	NAZWA="${PROJEKT}_$(date +%F)_bananapipro_${WYDANIE}_${JADRO}.img"
 else
-	NAZWA="${BAZA_NAZWA%.xz}"
-	NAZWA="${NAZWA%.img}"
-	[[ "${EKRAN}" != "brak" ]] && NAZWA="${NAZWA}_lemaker-lcd${EKRAN}"
+	# DLACZEGO nie nazwa bazy: po aktualizacji jadro i wersja Armbiana sa inne
+	# niz w nazwie obrazu bazowego. Rodzaj (minimal, xfce_desktop) bierzemy z niej.
+	RODZAJ=$(sed -E 's/.*_[0-9]+\.[0-9]+\.[0-9]+_(.*)\.img(\.xz)?$/\1/' <<< "${BAZA_NAZWA}")
+	NAZWA="LeMaker-LCD_$(date +%F)_bananapipro_${WYDANIE}_${JADRO}_${RODZAJ}"
+	[[ "${EKRAN}" != "brak" ]] && NAZWA="${NAZWA}_lcd${EKRAN}"
 	NAZWA="${NAZWA}.img"
 fi
 mv "${PRACA}/obraz.img" "${WYJSCIE}/${NAZWA}"

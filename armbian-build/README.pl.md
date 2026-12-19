@@ -64,7 +64,8 @@ B=https://dl.armbian.com/bananapipro/archive/Armbian_26.11.3_Bananapipro_trixie_
 ./przerob-obraz.sh --obraz "$B" --konsola --ekran 7 --xz     # Arkada20
 ./przerob-obraz.sh --obraz "$B" --klipper --ekran 7 --xz     # Bosman20
 ./przerob-obraz.sh --obraz "$B" --ekranis-solo ~/Projekty/ekranis-solo --ekran 7 --xz   # Ekranis Solo for A20
-./przerob-obraz.sh --obraz ~/Pobrane/Armbian_..._xfce_desktop.img.xz --ekran 7-hdmi   # tylko ekran
+X=https://dl.armbian.com/bananapipro/archive/Armbian_26.11.3_Bananapipro_resolute_current_6.18.65_xfce_desktop.img.xz
+./przerob-obraz.sh --obraz "$X" --ekran 7 --deb ../lemaker-screen/dist/lemaker-screen_1.1.0_all.deb --xz   # pulpit z ekranem
 ```
 
 Co robi:
@@ -77,7 +78,9 @@ Co robi:
 6. Zapisuje w systemie `/etc/armbian-baza-przerobki.txt` (nazwa i suma obrazu bazowego, wersja Armbiana i jądra przed aktualizacją i po niej).
 7. Zmniejsza z powrotem system plików i obraz. Przy pierwszym starcie Armbian rozszerza go na całą kartę, tak jak w każdym oficjalnym obrazie.
 
-Wynik trafia do `~/armbian-przerobki/` (`--wyjscie`): `Arkada20_<data>_bananapipro_trixie_<jądro>.img[.xz]`, do tego `.sha` i `.baza.txt` z obrazem bazowym. Arkada20 i Bosman20 potrzebują obrazu Debian trixie minimal, bo RetroArch, rdzenie i pakiety Pythona są zbudowane dla Debiana 13.
+`--deb PLIK` (można podać kilka razy) instaluje dodatkowe pakiety razem z zalecanymi, np. `lemaker-screen`.
+
+Wynik trafia do `~/armbian-przerobki/` (`--wyjscie`): `Arkada20_<data>_bananapipro_trixie_<jądro>.img[.xz]` (bez systemu: `LeMaker-LCD_<data>_bananapipro_<wydanie>_<jądro>_<rodzaj>_lcd<N>.img[.xz]`), do tego `.sha` i `.baza.txt` z obrazem bazowym. Arkada20 i Bosman20 potrzebują obrazu Debian trixie minimal, bo RetroArch, rdzenie i pakiety Pythona są zbudowane dla Debiana 13.
 
 Wymagania: `docker` (konto w grupie `docker`; montowanie obrazu odbywa się w kontenerze, tak jak w `compile.sh` Armbiana) albo uruchomienie skryptu jako root, oraz `qemu-user` z `qemu-user-binfmt` (aktualizacja i systemy uruchamiają programy ARM). Przed Arkadą20 uruchom `../arkada20/zbuduj-rdzenie.sh` i `../arkada20/zbuduj-retroarch.sh`, przed Bosmanem20 `../bosman20/zbuduj-pakiety-python.sh`.
 

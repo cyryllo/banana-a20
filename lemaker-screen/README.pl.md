@@ -18,14 +18,14 @@ Narzędzie korzysta z nakładek, które są w oficjalnym Armbianie od listopada 
 
 ## Instalacja
 
-Na płytce pobierz pakiet ([dist/lemaker-screen_1.0.1_all.deb](dist/lemaker-screen_1.0.1_all.deb)) i zainstaluj go:
+Na płytce pobierz pakiet ([dist/lemaker-screen_1.1.0_all.deb](dist/lemaker-screen_1.1.0_all.deb)) i zainstaluj go:
 
 ```bash
-wget https://github.com/cyryllo/banana-a20/raw/master/lemaker-screen/dist/lemaker-screen_1.0.1_all.deb
-sudo apt install --install-recommends ./lemaker-screen_1.0.1_all.deb
+wget https://github.com/cyryllo/banana-a20/raw/master/lemaker-screen/dist/lemaker-screen_1.1.0_all.deb
+sudo apt install --install-recommends ./lemaker-screen_1.1.0_all.deb
 ```
 
-`--install-recommends` doinstaluje też to, czego potrzebuje okienko (`python3-gi`, `gir1.2-gtk-3.0`, `pkexec`); Armbian domyślnie pomija pakiety zalecane. Na obrazie bez pulpitu działają same polecenia i `--install-recommends` można pominąć.
+`--install-recommends` doinstaluje też to, czego potrzebuje okienko i przypinanie dotyku (`python3-gi`, `gir1.2-gtk-3.0`, `pkexec`, `xinput`, `xrandr`); Armbian domyślnie pomija pakiety zalecane. Na obrazie bez pulpitu działają same polecenia i `--install-recommends` można pominąć.
 
 ## Okienko
 
@@ -50,6 +50,7 @@ lemaker-screen brightness 60          # jasność 60 %
 lemaker-screen brightness +10         # jaśniej o 10 punktów (-10 ciemniej)
 sudo lemaker-screen touch-reset       # reset dotyku
 sudo lemaker-screen hdmi-1080p on     # HDMI 1920x1080 (on albo off)
+lemaker-screen touch-map              # dotyk tylko na LCD (na pulpicie)
 lemaker-screen --help                 # pomoc
 ```
 
@@ -68,6 +69,10 @@ lemaker-screen --help                 # pomoc
 - Przed każdą zmianą robi kopię: `/boot/armbianEnv.txt.lemaker-screen.bak`.
 - Jasność zmienia przez logind (bez hasła, w aktywnej sesji na ekranie płytki) albo bezpośrednio jako root. Przez SSH użyj `sudo lemaker-screen brightness N`. Wartość wraca po restarcie.
 - Reset dotyku odpina i podpina sterownik `edt_ft5x06`, a układ dostaje wtedy impuls RESET.
+
+## Dotyk z monitorem HDMI
+
+Przy LCD i monitorze HDMI naraz X rozciąga dotyk na cały pulpit, więc stuknięcie w LCD trafia w złe miejsce. Po zalogowaniu na pulpit samo uruchamia się `lemaker-screen touch-map --watch` (`/etc/xdg/autostart/lemaker-screen-touch.desktop`) i przypina dotyk tylko do LCD. Przypina go ponownie po podłączeniu lub odłączeniu HDMI, zmianie układu ekranów albo resecie układu dotyku. Przy samym LCD nic się nie zmienia. Żeby to wyłączyć, dopisz `Hidden=true` w tym pliku.
 
 ## Budowanie pakietu
 

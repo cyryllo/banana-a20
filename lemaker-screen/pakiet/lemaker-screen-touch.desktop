@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LeMaker touch on the LCD
+Name[pl]=Dotyk LeMaker na LCD
+Comment=Keeps the LeMaker touchscreen mapped to the LCD when an HDMI monitor is used too
+Comment[pl]=Trzyma dotyk LeMaker na ekranie LCD, gdy działa też monitor HDMI
+Exec=lemaker-screen touch-map --watch
+NoDisplay=true
+Terminal=false
+X-GNOME-Autostart-enabled=true

@@ -64,7 +64,8 @@ B=https://dl.armbian.com/bananapipro/archive/Armbian_26.11.3_Bananapipro_trixie_
 ./przerob-obraz.sh --obraz "$B" --konsola --ekran 7 --xz     # Arkada20
 ./przerob-obraz.sh --obraz "$B" --klipper --ekran 7 --xz     # Bosman20
 ./przerob-obraz.sh --obraz "$B" --ekranis-solo ~/Projekty/ekranis-solo --ekran 7 --xz   # Ekranis Solo for A20
-./przerob-obraz.sh --obraz ~/Downloads/Armbian_..._xfce_desktop.img.xz --ekran 7-hdmi   # only the panel
+X=https://dl.armbian.com/bananapipro/archive/Armbian_26.11.3_Bananapipro_resolute_current_6.18.65_xfce_desktop.img.xz
+./przerob-obraz.sh --obraz "$X" --ekran 7 --deb ../lemaker-screen/dist/lemaker-screen_1.1.0_all.deb --xz   # desktop with the panel
 ```
 
 What it does:
@@ -77,7 +78,9 @@ What it does:
 6. Writes `/etc/armbian-baza-przerobki.txt` into the system (base image name and checksum, Armbian and kernel version before and after the update).
 7. Shrinks the file system and the image again. On the first boot Armbian grows it to the whole card, as with every official image.
 
-The result goes to `~/armbian-przerobki/` (`--wyjscie`): `Arkada20_<date>_bananapipro_trixie_<kernel>.img[.xz]`, plus `.sha` and `.baza.txt` with the base image. Arkada20 and Bosman20 need a Debian trixie minimal image, because RetroArch, the cores and the Python packages are built for Debian 13.
+`--deb FILE` (can be given more than once) installs extra packages with their recommended packages, e.g. `lemaker-screen`.
+
+The result goes to `~/armbian-przerobki/` (`--wyjscie`): `Arkada20_<date>_bananapipro_trixie_<kernel>.img[.xz]` (without a system: `LeMaker-LCD_<date>_bananapipro_<release>_<kernel>_<kind>_lcd<N>.img[.xz]`), plus `.sha` and `.baza.txt` with the base image. Arkada20 and Bosman20 need a Debian trixie minimal image, because RetroArch, the cores and the Python packages are built for Debian 13.
 
 Requirements: `docker` (your account in the `docker` group; mounting the image happens in a container, as in Armbian's `compile.sh`) or running the script as root, and `qemu-user` with `qemu-user-binfmt` (the update and the systems run ARM programs). Before Arkada20 run `../arkada20/zbuduj-rdzenie.sh` and `../arkada20/zbuduj-retroarch.sh`, before Bosman20 `../bosman20/zbuduj-pakiety-python.sh`.
 

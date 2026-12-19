@@ -18,14 +18,14 @@ The tool uses the overlays that are in official Armbian since November 2026 (`le
 
 ## Installation
 
-On the board, download the package ([dist/lemaker-screen_1.0.1_all.deb](dist/lemaker-screen_1.0.1_all.deb)) and install it:
+On the board, download the package ([dist/lemaker-screen_1.1.0_all.deb](dist/lemaker-screen_1.1.0_all.deb)) and install it:
 
 ```bash
-wget https://github.com/cyryllo/banana-a20/raw/master/lemaker-screen/dist/lemaker-screen_1.0.1_all.deb
-sudo apt install --install-recommends ./lemaker-screen_1.0.1_all.deb
+wget https://github.com/cyryllo/banana-a20/raw/master/lemaker-screen/dist/lemaker-screen_1.1.0_all.deb
+sudo apt install --install-recommends ./lemaker-screen_1.1.0_all.deb
 ```
 
-`--install-recommends` also installs what the window needs (`python3-gi`, `gir1.2-gtk-3.0`, `pkexec`); Armbian skips recommended packages by default. Without a desktop only the commands are used, and you can leave out `--install-recommends`.
+`--install-recommends` also installs what the window and the touch mapping need (`python3-gi`, `gir1.2-gtk-3.0`, `pkexec`, `xinput`, `xrandr`); Armbian skips recommended packages by default. Without a desktop only the commands are used, and you can leave out `--install-recommends`.
 
 ## Window
 
@@ -50,6 +50,7 @@ lemaker-screen brightness 60          # brightness 60 %
 lemaker-screen brightness +10         # 10 points brighter (-10 darker)
 sudo lemaker-screen touch-reset       # reset touch
 sudo lemaker-screen hdmi-1080p on     # HDMI 1920x1080 (on or off)
+lemaker-screen touch-map              # touch only on the LCD (on the desktop)
 lemaker-screen --help                 # help
 ```
 
@@ -68,6 +69,10 @@ lemaker-screen --help                 # help
 - Before every change it makes a backup: `/boot/armbianEnv.txt.lemaker-screen.bak`.
 - Brightness is changed through logind (no password, in the active session on the board's screen) or directly as root. Over SSH use `sudo lemaker-screen brightness N`. The value comes back after a reboot.
 - Touch reset unbinds and binds the `edt_ft5x06` driver, which sends a RESET pulse to the controller.
+
+## Touch with an HDMI monitor
+
+With the LCD and an HDMI monitor at the same time, X stretches the touch over the whole desktop, so a tap on the LCD lands in the wrong place. After you log in to the desktop, `lemaker-screen touch-map --watch` starts by itself (`/etc/xdg/autostart/lemaker-screen-touch.desktop`) and maps the touch to the LCD only. It maps it again when you connect or disconnect HDMI, change the screen layout, or reset the touch controller. With the LCD alone nothing changes. To turn it off, add `Hidden=true` to that file.
 
 ## Building the package
 

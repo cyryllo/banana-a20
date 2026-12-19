@@ -21,7 +21,7 @@ import shutil
 import subprocess
 import sys
 
-WERSJA = "1.0.1"
+WERSJA = "1.1.0"
 NAZWA = "lemaker-screen"
 
 # CO: katalog glowny systemu; zmienny tylko do testow (LEMAKER_SCREEN_ROOT).
@@ -80,6 +80,12 @@ TEKSTY = {
     "brightness_sudo": ("Without a password brightness changes only in the session on the board's screen. Here (e.g. over SSH) use: sudo lemaker-screen brightness {}",
                         "Bez hasła jasność zmienia się tylko w sesji na ekranie płytki. Tutaj (np. przez SSH) użyj: sudo lemaker-screen brightness {}"),
     "no_env": ("No {} found, is this Armbian?", "Brak {}, czy to Armbian?"),
+    "map_ok": ("Touch \"{}\" mapped to the LCD output {}.", "Dotyk \"{}\" przypięty do wyjścia LCD {}."),
+    "map_no_x": ("No X session (DISPLAY is not set). Run it on the board's desktop.",
+                 "Brak sesji X (nie ustawiono DISPLAY). Uruchom na pulpicie płytki."),
+    "map_no_xinput": ("The xinput program is missing: sudo apt install xinput",
+                      "Brak programu xinput: sudo apt install xinput"),
+    "map_no_lcd": ("No LCD output found in xrandr.", "Nie znaleziono wyjścia LCD w xrandr."),
 }
 
 
@@ -323,6 +329,83 @@ def reset_dotyku():
     return n
 
 
+# ---------------------------------------------------------------- dotyk w X
+
+# DLACZEGO: przy LCD i HDMI naraz X rozciaga dotyk na caly pulpit (oba ekrany),
+# wiec stukniecie w LCD trafia w zle miejsce. xinput map-to-output przypina dotyk
+# do jednego wyjscia. Przypiecie znika po zmianie ukladu ekranow (podlaczenie HDMI,
+# xrandr) i po ponownym pojawieniu sie urzadzenia (touch-reset), stad tryb --watch.
+ZEWNETRZNE = ("HDMI", "VGA", "DVI", "DP-", "TV")
+
+
+def nazwa_dotyku():
+    """CO: nazwa urzadzenia wejscia ukladu dotyku LeMaker (np. 'generic ft5x06 (79)')."""
+    for p in glob.glob(os.path.join(ROOT, "sys/bus/i2c/drivers/edt_ft5x06/*-0038/input/input*/name")):
+        return open(p).read().strip()
+    return None
+
+
+def wyjscie_lcd():
+    """CO: nazwa wyjscia X z panelem LCD (LVDS-1, DPI-1 itd.) albo None.
+    DLACZEGO po nazwie: panel to jedyne podlaczone wyjscie, ktore nie jest
+    zlaczem zewnetrznym (HDMI, VGA)."""
+    wynik = subprocess.run(["xrandr", "--current"], capture_output=True, text=True)
+    for linia in wynik.stdout.splitlines():
+        czesci = linia.split()
+        if len(czesci) > 1 and czesci[1] == "connected" and not czesci[0].startswith(ZEWNETRZNE):
+            return czesci[0]
+    return None
+
+
+def stan_ekranow():
+    """CO: opis ukladu ekranow i urzadzenia dotyku; zmiana = trzeba przypiac od nowa."""
+    xr = subprocess.run(["xrandr", "--current"], capture_output=True, text=True).stdout
+    uklad = [l for l in xr.splitlines() if " connected" in l]
+    xi = subprocess.run(["xinput", "list", "--id-only", nazwa_dotyku() or ""],
+                        capture_output=True, text=True).stdout.strip()
+    return (tuple(uklad), xi)
+
+
+def przypnij_dotyk():
+    if not os.environ.get("DISPLAY"):
+        raise Blad(t("map_no_x"))
+    if not shutil.which("xinput") or not shutil.which("xrandr"):
+        raise Blad(t("map_no_xinput"))
+    nazwa = nazwa_dotyku()
+    if not nazwa:
+        raise Blad(t("touch_none"))
+    lcd = wyjscie_lcd()
+    if not lcd:
+        raise Blad(t("map_no_lcd"))
+    subprocess.run(["xinput", "map-to-output", nazwa, lcd], check=True, capture_output=True)
+    return nazwa, lcd
+
+
+def pilnuj_dotyku(odstep=3):
+    """CO: przypina dotyk po zalogowaniu i za kazdym razem, gdy zmieni sie uklad
+    ekranow albo urzadzenie dotyku; konczy sie razem z sesja X.
+    DLACZEGO odpytywanie co kilka sekund: xrandr --current i xinput tylko czytaja
+    stan serwera X (bez sprawdzania zlacz), to lzejsze niz osobny proces GTK."""
+    import time
+    if os.environ.get("XDG_SESSION_TYPE") == "wayland" or not nazwa_dotyku():
+        return
+    ostatni = None
+    while True:
+        try:
+            teraz = stan_ekranow()
+        except OSError:
+            return
+        if teraz != ostatni:
+            try:
+                przypnij_dotyk()
+                ostatni = teraz
+            except (Blad, subprocess.CalledProcessError):
+                pass
+        if subprocess.run(["xrandr", "--current"], capture_output=True).returncode != 0:
+            return
+        time.sleep(odstep)
+
+
 # ---------------------------------------------------------------- konsola
 
 def opis_ekranu(klucz):
@@ -356,6 +439,9 @@ POMOC = {
   lemaker-screen brightness [N|+N|-N]  brightness in percent, e.g. 60, +10, -10
   lemaker-screen touch-reset           reset the touch controller (sudo), when touch misbehaves
   lemaker-screen hdmi-1080p on|off     force HDMI 1920x1080 (needed for LCD + HDMI) (sudo)
+  lemaker-screen touch-map [--watch]   map the touch to the LCD only, when HDMI is used too
+                                       (on the desktop; --watch keeps it mapped, started
+                                       automatically after login)
   lemaker-screen-gui                   the same in a window
 
 Options: --reboot (with set: reboot right away), --force (other board), --lang=en|pl, --version""",
@@ -370,6 +456,9 @@ Options: --reboot (with set: reboot right away), --force (other board), --lang=e
   lemaker-screen brightness [N|+N|-N]  jasność w procentach, np. 60, +10, -10
   lemaker-screen touch-reset           reset układu dotyku (sudo), gdy dotyk wariuje
   lemaker-screen hdmi-1080p on|off     wymuszenie HDMI 1920x1080 (potrzebne przy LCD + HDMI) (sudo)
+  lemaker-screen touch-map [--watch]   przypięcie dotyku tylko do LCD, gdy działa też HDMI
+                                       (na pulpicie; --watch pilnuje przypięcia, uruchamia
+                                       się samo po zalogowaniu)
   lemaker-screen-gui                   to samo w okienku
 
 Opcje: --reboot (z set: od razu restart), --force (inna płytka), --lang=pl|en, --version""",
@@ -418,6 +507,11 @@ def main(argv):
                 print(t("brightness_set", ustaw_jasnosc(nowa)))
         elif arg[0] == "touch-reset":
             print(t("touch_reset_ok", reset_dotyku()))
+        elif arg[0] == "touch-map":
+            if "--watch" in opcje:
+                pilnuj_dotyku()
+            else:
+                print(t("map_ok", *przypnij_dotyk()))
         elif arg[0] == "hdmi-1080p" and len(arg) == 2 and arg[1] in ("on", "off"):
             kopia = ustaw_hdmi_1080p_w_pliku(arg[1] == "on")
             print(t("unchanged") if kopia is None else t("saved", ENV, kopia) + "\n" + t("reboot_now"))
