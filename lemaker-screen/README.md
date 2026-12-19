@@ -18,11 +18,11 @@ The tool uses the overlays that are in official Armbian since November 2026 (`le
 
 ## Installation
 
-On the board, download the package ([dist/lemaker-screen_1.1.1_all.deb](dist/lemaker-screen_1.1.1_all.deb)) and install it:
+On the board, download the package ([dist/lemaker-screen_1.1.2_all.deb](dist/lemaker-screen_1.1.2_all.deb)) and install it:
 
 ```bash
-wget https://github.com/cyryllo/banana-a20/raw/master/lemaker-screen/dist/lemaker-screen_1.1.1_all.deb
-sudo apt install --install-recommends ./lemaker-screen_1.1.1_all.deb
+wget https://github.com/cyryllo/banana-a20/raw/master/lemaker-screen/dist/lemaker-screen_1.1.2_all.deb
+sudo apt install --install-recommends ./lemaker-screen_1.1.2_all.deb
 ```
 
 `--install-recommends` also installs what the window and the touch mapping need (`python3-gi`, `gir1.2-gtk-3.0`, `pkexec`, `xinput`, `xrandr`); Armbian skips recommended packages by default. Without a desktop only the commands are used, and you can leave out `--install-recommends`.
@@ -38,7 +38,7 @@ Menu → Settings → **LeMaker screen** (or the command `lemaker-screen-gui`):
 | Touch | whether the touch controller works; **Reset**: the controller calibrates again |
 | HDMI | whether a monitor is connected; **1920x1080**: force the HDMI mode needed for LCD + HDMI |
 
-Tooltips explain the buttons. The window is about 530×320 pixels, so it fits on the 5" panel too.
+Tooltips explain the buttons. The window is about 580×320 pixels, so it fits on the 5" panel too.
 
 ## Commands
 
@@ -58,14 +58,14 @@ lemaker-screen --help                 # help
 |---|---|---|
 | no LCD | `set off` | HDMI only |
 | 5" RGB 800x480 | `set 5` | also works with HDMI, turns on HDMI 1080p mode |
-| 7" LVDS 1024x600 | `set 7` | without an HDMI monitor, 64 Hz |
-| 7" LVDS with HDMI | `set 7-hdmi` | with an HDMI monitor, 50 Hz, turns on HDMI 1080p mode |
+| 7" LVDS 1024x600 | `set 7` | 64 Hz; with Armbian kernel 6.18.68 or newer also with an HDMI monitor |
+| 7" LVDS for HDMI | `set 7-hdmi` | when the LCD flickers with `set 7` and HDMI, 50 Hz, turns on HDMI 1080p mode |
 
 ## What exactly it changes
 
 - In `/boot/armbianEnv.txt` it sets the `lemaker-lcd...` overlay in the `overlays=` line. Other overlays, e.g. `pwm` or `spi-spidev`, stay.
 - It removes old `user_overlays=bananapro-lemaker-lcd...` from images made before November 2026, because two screen overlays at once break the boot.
-- With 5" and 7"-HDMI it adds `video=HDMI-A-1:1920x1080@60` to `extraargs=`, because the LCD and HDMI share one clock and without it the LCD flickers.
+- With 5" and 7"-HDMI it adds `video=HDMI-A-1:1920x1080@60` to `extraargs=`, because the clocks of these panels are chosen to match HDMI 1080p/720p.
 - Before every change it makes a backup: `/boot/armbianEnv.txt.lemaker-screen.bak`.
 - Brightness is changed through logind (no password, in the active session on the board's screen) or directly as root. Over SSH use `sudo lemaker-screen brightness N`. The value comes back after a reboot.
 - Touch reset unbinds and binds the `edt_ft5x06` driver, which sends a RESET pulse to the controller.

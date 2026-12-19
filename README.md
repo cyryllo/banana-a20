@@ -68,8 +68,8 @@ overlays=lemaker-lcd7
 | Value | Panel |
 |---|---|
 | `lemaker-lcd5` | 5" RGB, also together with HDMI |
-| `lemaker-lcd7` | 7" LVDS without HDMI (64 Hz) |
-| `lemaker-lcd7-hdmi` | 7" LVDS for use with HDMI (about 50 Hz) |
+| `lemaker-lcd7` | 7" LVDS (64 Hz), with Armbian kernel 6.18.68 or newer also together with HDMI |
+| `lemaker-lcd7-hdmi` | 7" LVDS for use with HDMI when the LCD flickers with `lemaker-lcd7` (about 50 Hz) |
 
 Use only one `lemaker-lcd...` value at a time. Other overlays can stay on the same line, separated by spaces. To turn the LCD off, remove the `lemaker-lcd...` value. `sudo armbian-config` can switch overlays too.
 
@@ -79,9 +79,8 @@ Use only one `lemaker-lcd...` value at a time. Other overlays can stay on the sa
 
 ### LCD and HDMI at the same time
 
-- **7":** use `overlays=lemaker-lcd7-hdmi`. The 5" (`lemaker-lcd5`) works with HDMI as it is.
-- HDMI must run at **1920x1080 or 1280x720**: add `extraargs=video=HDMI-A-1:1920x1080@60` to `/boot/armbianEnv.txt`, and on the desktop pick one of these two modes for HDMI too.
-- Without this, the LCD works but flickers when the HDMI monitor is connected.
+- **7":** with the Armbian kernel 6.18.68 or newer the normal `lemaker-lcd7` works together with HDMI: HDMI now has its own clock. If the LCD still flickers with HDMI connected (older kernel, or a monitor that changes the LCD clock at boot), switch to `lemaker-lcd7-hdmi`.
+- **With `lemaker-lcd7-hdmi` and with the 5"** (`lemaker-lcd5`) keep HDMI at **1920x1080 or 1280x720**: add `extraargs=video=HDMI-A-1:1920x1080@60` to `/boot/armbianEnv.txt`, and on the desktop pick one of these two modes for HDMI too. These panel clocks were chosen to match HDMI.
 - The two screens can show the same picture or one extended desktop (Display settings on the desktop, or `xrandr`).
 - Unplug the HDMI cable at the board, not at the monitor: the board does not notice a cable pulled out at the monitor end and keeps the desktop extended.
 - The touch has to stay on the LCD only. With [`lemaker-screen`](lemaker-screen/README.md) 1.1 (in the `v0.7` image) this happens by itself after login; otherwise run `xinput map-to-output "generic ft5x06 (79)" LVDS-1` (5": `DPI-1`, check with `xrandr`).

@@ -21,7 +21,7 @@ import shutil
 import subprocess
 import sys
 
-WERSJA = "1.1.1"
+WERSJA = "1.1.2"
 NAZWA = "lemaker-screen"
 
 # CO: katalog glowny systemu; zmienny tylko do testow (LEMAKER_SCREEN_ROOT).
@@ -30,15 +30,17 @@ ENV = os.path.join(ROOT, "boot/armbianEnv.txt")
 HDMI_1080P = "video=HDMI-A-1:1920x1080@60"
 
 # CO: ekrany: klucz polecenia -> (nakladka, opis). Kolejnosc = kolejnosc w okienku.
-# DLACZEGO 5" i 7"-hdmi z trybem 1080p: LCD i HDMI dziela zegar PLL3, wiec HDMI
-# musi pracowac w 1080p albo 720p, inaczej LCD miga (zegary ekranow dobrane pod 297 MHz).
+# DLACZEGO 5" i 7"-hdmi z trybem 1080p: zegary tych ekranow sa dobrane pod 297 MHz,
+# czyli pod HDMI 1080p/720p (dawniej LCD i HDMI dzielily PLL3). Od jadra 6.18.68 HDMI
+# ma wlasny zegar (pll-video1, armbian/build#11467), wiec zwykle "7" dziala tez z HDMI;
+# "7-hdmi" zostaje na wypadek migania (przy starcie z HDMI zegar LCD bywa przestawiany).
 EKRANY = {
     "off": (None, {"en": "No LCD (HDMI only)", "pl": "Bez LCD (tylko HDMI)"}),
     "5": ("lemaker-lcd5", {"en": '5" RGB 800x480', "pl": '5" RGB 800x480'}),
-    "7": ("lemaker-lcd7", {"en": '7" LVDS 1024x600, without HDMI (64 Hz)',
-                           "pl": '7" LVDS 1024x600, bez HDMI (64 Hz)'}),
-    "7-hdmi": ("lemaker-lcd7-hdmi", {"en": '7" LVDS 1024x600 together with HDMI (50 Hz)',
-                                     "pl": '7" LVDS 1024x600 razem z HDMI (50 Hz)'}),
+    "7": ("lemaker-lcd7", {"en": '7" LVDS 1024x600 (64 Hz), also with HDMI',
+                           "pl": '7" LVDS 1024x600 (64 Hz), także z HDMI'}),
+    "7-hdmi": ("lemaker-lcd7-hdmi", {"en": '7" LVDS 1024x600 for HDMI, if the LCD flickers (50 Hz)',
+                                     "pl": '7" LVDS 1024x600 pod HDMI, gdy LCD miga (50 Hz)'}),
 }
 Z_HDMI_1080P = {"5", "7-hdmi"}
 
@@ -437,8 +439,8 @@ POMOC = {
   lemaker-screen                       show the current settings
   lemaker-screen set 5|7|7-hdmi|off    choose the screen (sudo, applies after reboot)
                                        5       5" RGB, works with HDMI too
-                                       7       7" LVDS without HDMI
-                                       7-hdmi  7" LVDS together with an HDMI monitor
+                                       7       7" LVDS, also with HDMI (kernel 6.18.68+)
+                                       7-hdmi  7" LVDS for HDMI, if the LCD flickers with 7
                                        off     no LCD, HDMI only
   lemaker-screen brightness [N|+N|-N]  brightness in percent, e.g. 60, +10, -10
   lemaker-screen touch-reset           reset the touch controller (sudo), when touch misbehaves
@@ -454,8 +456,8 @@ Options: --reboot (with set: reboot right away), --force (other board), --lang=e
   lemaker-screen                       pokaż obecne ustawienia
   lemaker-screen set 5|7|7-hdmi|off    wybór ekranu (sudo, działa po restarcie)
                                        5       5" RGB, działa też z HDMI
-                                       7       7" LVDS bez HDMI
-                                       7-hdmi  7" LVDS razem z monitorem HDMI
+                                       7       7" LVDS, także z HDMI (jądro 6.18.68+)
+                                       7-hdmi  7" LVDS pod HDMI, gdy z 7 LCD miga
                                        off     bez LCD, tylko HDMI
   lemaker-screen brightness [N|+N|-N]  jasność w procentach, np. 60, +10, -10
   lemaker-screen touch-reset           reset układu dotyku (sudo), gdy dotyk wariuje

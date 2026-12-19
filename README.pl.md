@@ -68,8 +68,8 @@ overlays=lemaker-lcd7
 | Wartość | Ekran |
 |---|---|
 | `lemaker-lcd5` | 5" RGB, także razem z HDMI |
-| `lemaker-lcd7` | 7" LVDS bez HDMI (64 Hz) |
-| `lemaker-lcd7-hdmi` | 7" LVDS do pracy z HDMI (ok. 50 Hz) |
+| `lemaker-lcd7` | 7" LVDS (64 Hz), z jądrem Armbiana 6.18.68 lub nowszym także razem z HDMI |
+| `lemaker-lcd7-hdmi` | 7" LVDS do pracy z HDMI, gdy z `lemaker-lcd7` LCD miga (ok. 50 Hz) |
 
 Używaj tylko jednej wartości `lemaker-lcd...` naraz. Inne nakładki mogą zostać w tej samej linii, oddzielone spacjami. Żeby wyłączyć LCD, usuń wartość `lemaker-lcd...`. Nakładki można też przełączać w `sudo armbian-config`.
 
@@ -79,9 +79,8 @@ Używaj tylko jednej wartości `lemaker-lcd...` naraz. Inne nakładki mogą zost
 
 ### LCD i HDMI jednocześnie
 
-- **7":** użyj `overlays=lemaker-lcd7-hdmi`. Ekran 5" (`lemaker-lcd5`) działa z HDMI bez zmian.
-- HDMI musi pracować w trybie **1920x1080 albo 1280x720**: dopisz `extraargs=video=HDMI-A-1:1920x1080@60` w `/boot/armbianEnv.txt`, a na pulpicie też wybierz dla HDMI jeden z tych dwóch trybów.
-- Bez tego LCD działa, ale miga, gdy podłączony jest monitor HDMI.
+- **7":** z jądrem Armbiana 6.18.68 lub nowszym zwykłe `lemaker-lcd7` działa razem z HDMI: HDMI ma teraz własny zegar. Jeśli LCD mimo to miga przy podłączonym HDMI (starsze jądro albo monitor, który przy starcie zmienia zegar LCD), przełącz na `lemaker-lcd7-hdmi`.
+- **Z `lemaker-lcd7-hdmi` i z ekranem 5"** (`lemaker-lcd5`) trzymaj HDMI w trybie **1920x1080 albo 1280x720**: dopisz `extraargs=video=HDMI-A-1:1920x1080@60` w `/boot/armbianEnv.txt`, a na pulpicie też wybierz dla HDMI jeden z tych dwóch trybów. Zegary tych ekranów są dobrane pod HDMI.
 - Oba ekrany mogą pokazywać to samo albo jeden rozszerzony pulpit (ustawienia ekranu na pulpicie albo `xrandr`).
 - Kabel HDMI odłączaj przy płytce, nie przy monitorze: płytka nie zauważa kabla wyjętego po stronie monitora i zostawia rozszerzony pulpit.
 - Dotyk musi zostać tylko na LCD. Z [`lemaker-screen`](lemaker-screen/README.pl.md) 1.1 (w obrazie `v0.7`) dzieje się to samo po zalogowaniu; bez niego uruchom `xinput map-to-output "generic ft5x06 (79)" LVDS-1` (5": `DPI-1`, sprawdź przez `xrandr`).
