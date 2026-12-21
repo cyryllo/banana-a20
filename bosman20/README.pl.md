@@ -59,7 +59,7 @@ Mainsail i Moonraker nie mają hasła. Każdy w Twojej sieci lokalnej może ster
 ## Znane problemy
 
 - **Budzenie dotykiem w innych obrazach Armbiana.** Układ dotyku ma wspólne zasilanie z panelem. Poprawka nakładki, która trzyma je włączone przy wygaszonym ekranie (`vcc-supply` w węźle dotyku), jest w Bosman20 i została przyjęta do Armbiana jako [armbian/build#11337](https://github.com/armbian/build/pull/11337); obrazy Armbiana zbudowane wcześniej nie budzą ekranu dotykiem.
-- **Aktualizacje jądra:** dopóki nie wyjdzie oficjalne jądro Armbiana ze zmianami dla LeMakera, `apt upgrade` może zainstalować jądro bez obsługi ekranu. Zostaw jądro z obrazu: `sudo apt-mark hold linux-image-current-sunxi linux-dtb-current-sunxi`.
+- **Aktualizacje jądra** (`sudo apt update && sudo apt full-upgrade`) są bezpieczne: oficjalne pakiety jądra Armbiana mają obsługę ekranów LeMaker.
 
 ## Budowanie obrazu
 
