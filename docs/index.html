@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>banana-a20: projects for the LeMaker Banana Pro (Allwinner A20)</title>
+<meta name="description" content="Ready images and tools for the LeMaker Banana Pro / Banana Pi Pro (Allwinner A20) on current Armbian: LeMaker LCD panels, the Arkada20 game console, the Bosman20 3D printer host, a kiosk, GPIO.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" hreflang="pl" href="pl/">
+</head>
+<body>
+
+<header class="gora">
+  <div class="w">
+    <a class="nazwa" href="#">banana-a20</a>
+    <nav>
+      <a href="#lcd">LCD</a>
+      <a href="#arkada20">Arkada20</a>
+      <a href="#bosman20">Bosman20</a>
+      <a href="#ekranis">Kiosk</a>
+      <a href="#gpio">GPIO</a>
+      <a href="#narzedzia">Tools</a>
+    </nav>
+    <div class="jezyk"><strong>EN</strong> <a href="pl/">PL</a></div>
+  </div>
+</header>
+
+<div class="w">
+
+<div class="czolo">
+  <h1>New life for the <span>Banana Pro</span></h1>
+  <p>Ready-to-use systems and tools for the LeMaker Banana Pro (Banana Pi Pro, Allwinner A20) on current Armbian with a mainline kernel: the original LeMaker LCD touch panels, a retro game console, a 3D printer host, a kiosk and GPIO libraries. Write an image to an SD card and it works.</p>
+  <div class="przyciski">
+    <a class="przycisk glowny" href="https://github.com/cyryllo/banana-a20/releases">Download images</a>
+    <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20">Source on GitHub</a>
+  </div>
+</div>
+
+<div class="kafelki">
+  <a class="kafelek" href="#lcd"><span class="znaczek">v0.7</span><h3>LeMaker LCD panels</h3><p>The 5" and 7" touch panels on the mainline kernel, now part of official Armbian.</p></a>
+  <a class="kafelek" href="#arkada20"><span class="znaczek">v1.3</span><h3>Arkada20</h3><p>Retro game console: boots straight into RetroArch, like Lakka.</p></a>
+  <a class="kafelek" href="#bosman20"><span class="znaczek">v1.2</span><h3>Bosman20</h3><p>3D printer host: Klipper, Moonraker, Mainsail and KlipperScreen.</p></a>
+  <a class="kafelek" href="#ekranis"><span class="znaczek">v1.1</span><h3>Ekranis Solo for A20</h3><p>Kiosk for one screen: videos, pictures or a web page, set up in a web panel.</p></a>
+  <a class="kafelek" href="#gpio"><span class="znaczek">packages</span><h3>GPIO</h3><p>Pinout, WiringBP, LMK.GPIO and lg fixed for the current kernel.</p></a>
+  <a class="kafelek" href="#narzedzia"><span class="znaczek">tools</span><h3>Tools</h3><p>netflash, lemaker-screen and Armbian Watch.</p></a>
+</div>
+
+<!-- ============================================================ LCD -->
+<section class="projekt" id="lcd">
+  <h2>LeMaker LCD panels</h2>
+  <p class="pod">The 5" and 7" LeMaker touch panels on a mainline kernel, in official Armbian since November 2026.</p>
+  <div class="uklad">
+    <div>
+      <p>The old LeMaker images only worked with the 3.4 kernel from 2014. The panel settings were moved to device tree overlays, the touch driver was fixed, and all of it was merged into Armbian. On any current Armbian for the Banana Pi Pro it is one line in <code>/boot/armbianEnv.txt</code>:</p>
+      <ul class="cechy">
+        <li><code>overlays=lemaker-lcd7</code>: 7" LVDS 1024x600, also together with an HDMI monitor</li>
+        <li><code>overlays=lemaker-lcd5</code>: 5" RGB 800x480</li>
+        <li>touch works out of the box and wakes the blanked screen</li>
+        <li>LCD and HDMI at the same time, as a mirror or one extended desktop</li>
+      </ul>
+      <p>The <strong>v0.7 image</strong> is the official Armbian XFCE desktop, updated to kernel 6.18.68, with the 7" panel enabled and the <strong>lemaker-screen</strong> tool: choose the panel, set the brightness, and keep the touch on the LCD when HDMI is connected too.</p>
+      <div class="linki">
+        <a class="przycisk glowny" href="https://github.com/cyryllo/banana-a20/releases/tag/v0.7-resolute-6.18.68">Download v0.7</a>
+        <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20#lemaker-lcd-panels">How to use</a>
+      </div>
+    </div>
+    <div class="galeria">
+      <div class="zdjecie-wkrotce">Photo: Banana Pro with the 7" LeMaker panel (coming soon)</div>
+      <figure><a href="assets/img/lemaker-screen-en.png"><img src="assets/img/lemaker-screen-en.png" alt="lemaker-screen window: panel choice, brightness, touch and HDMI" loading="lazy"></a><figcaption>lemaker-screen: panel, brightness, touch and HDMI in one window</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Arkada20 -->
+<section class="projekt" id="arkada20">
+  <img class="logo" src="assets/img/arkada20-logo.png" alt="Arkada20">
+  <p class="pod">A retro game console for a handheld with the 5" panel or an arcade cabinet with the 7" panel.</p>
+  <div class="uklad">
+    <div>
+      <p>The board boots straight into RetroArch, with no desktop and no login, and you play with a USB gamepad or arcade joysticks. Copy your games into the network share and every system gets its own icon with a game list.</p>
+      <ul class="cechy">
+        <li>RetroArch built for the A20: OpenGL ES on the Mali-400, no X11</li>
+        <li>NES, SNES, Game Boy (Color, Advance), Mega Drive, Master System, Game Gear, PlayStation, arcade (MAME 2003-Plus, FBNeo)</li>
+        <li>Wi-Fi setup in the menu, network shares for games, saves and screenshots</li>
+        <li>Restart and Shutdown in the menu, more than 400 gamepad profiles</li>
+        <li>no games included: use only games you are allowed to use</li>
+      </ul>
+      <div class="linki">
+        <a class="przycisk glowny" href="https://github.com/cyryllo/banana-a20/releases/tag/arkada20-v1.3-trixie-6.18.68">Download v1.3</a>
+        <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/arkada20/README.md">Read more</a>
+      </div>
+    </div>
+    <div class="galeria">
+      <figure><a href="assets/img/arkada20-menu.png"><img src="assets/img/arkada20-menu.png" alt="Arkada20 main menu (RetroArch XMB)" loading="lazy"></a><figcaption>Main menu on the 7" panel, with Restart and Shutdown</figcaption></figure>
+      <div class="galeria dwa">
+        <figure><a href="assets/img/arkada20-nes.png"><img src="assets/img/arkada20-nes.png" alt="NES game list" loading="lazy"></a><figcaption>Each system gets its own icon and game list</figcaption></figure>
+        <figure><a href="assets/img/arkada20-nova.png"><img src="assets/img/arkada20-nova.png" alt="Nova the Squirrel on the NES core" loading="lazy"></a><figcaption><a href="https://github.com/NovaSquirrel/NovaTheSquirrel">Nova the Squirrel</a> by NovaSquirrel (free NES homebrew, code GPL-3.0, graphics CC BY-NC 4.0)</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Bosman20 -->
+<section class="projekt" id="bosman20">
+  <img class="logo" src="assets/img/bosman20-logo.png" alt="Bosman20">
+  <p class="pod">A ready 3D printer host with a touchscreen.</p>
+  <div class="uklad">
+    <div>
+      <p>Klipper, Moonraker, Mainsail in the browser and KlipperScreen on the LeMaker panel, installed with KIAUH, so it can be updated and managed later just like an install by hand. Write the image, connect the printer board over USB, set up Wi-Fi with your finger and print.</p>
+      <ul class="cechy">
+        <li>KlipperScreen on the 7" panel from the first boot, touch wakes the screen</li>
+        <li>Mainsail at <code>http://bosman20.local</code></li>
+        <li>compilers for the Klipper firmware of the printer board included</li>
+        <li>Python packages built in advance for the A20, nothing is compiled on the board</li>
+      </ul>
+      <div class="linki">
+        <a class="przycisk glowny" href="https://github.com/cyryllo/banana-a20/releases/tag/bosman20-v1.2-trixie-6.18.68">Download v1.2</a>
+        <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/bosman20/README.md">Read more</a>
+      </div>
+    </div>
+    <div class="galeria">
+      <figure id="bosman20-klipperscreen"><a href="assets/img/bosman20-klipperscreen.png"><img src="assets/img/bosman20-klipperscreen.png" alt="KlipperScreen on the 7 inch panel" loading="lazy"></a><figcaption>KlipperScreen on the 7" panel (demo setup without a printer: the temperature of the board)</figcaption></figure>
+      <figure><a href="assets/img/bosman20-mainsail.png"><img src="assets/img/bosman20-mainsail.png" alt="Mainsail in the browser" loading="lazy"></a><figcaption>Mainsail in the browser, at http://bosman20.local</figcaption></figure>
+      <div class="zdjecie-wkrotce">Photo: Bosman20 at a 3D printer (coming soon)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Ekranis -->
+<section class="projekt" id="ekranis">
+  <h2>Ekranis Solo for A20</h2>
+  <p class="pod">A kiosk for one screen: a playlist of videos and pictures, or a web page, full screen from the moment it boots.</p>
+  <div class="uklad">
+    <div>
+      <p>You set everything up in a web panel on the board itself. On the touchscreen web pages react to taps, so you can build your own touch interface in HTML and upload it as a ZIP. Ekranis Solo is the single-screen version of Ekranis, a system that manages many screens from one server.</p>
+      <ul class="cechy">
+        <li>videos and pictures with mpv, web pages with cog (WPE WebKit) on OpenGL ES</li>
+        <li>your own web page as a ZIP, served by the board, works without the internet</li>
+        <li>example touch interface included</li>
+        <li>open source: <a href="https://github.com/cyryllo/Ekranis-solo">github.com/cyryllo/Ekranis-solo</a> (AGPL-3.0)</li>
+      </ul>
+      <div class="linki">
+        <a class="przycisk glowny" href="https://github.com/cyryllo/banana-a20/releases/tag/ekranis-solo-a20-v1.1-trixie-6.18.68">Download v1.1</a>
+        <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/ekranis-solo-a20/README.md">Read more</a>
+      </div>
+    </div>
+    <div class="galeria">
+      <figure><a href="assets/img/ekranis-panel-en.png"><img src="assets/img/ekranis-panel-en.png" alt="Ekranis Solo web panel" loading="lazy"></a><figcaption>The web panel: playlist, web page, settings</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ GPIO -->
+<section class="projekt" id="gpio">
+  <h2>GPIO</h2>
+  <p class="pod">The 40-pin connector of the Banana Pro, from C and Python, on the current kernel.</p>
+  <div class="uklad">
+    <div>
+      <p>The LeMaker libraries were written for the old kernel and stopped working. They are fixed and packaged as <code>.deb</code>, together with the modern lg library as a replacement for pigpio.</p>
+      <ul class="cechy">
+        <li><strong>WiringBP</strong> (C, the <code>gpio readall</code> command), <strong>LMK.GPIO</strong> (Python, RPi.GPIO style)</li>
+        <li><strong>lg</strong> (lgpio and rgpio): PWM, servos, events, also over the network</li>
+        <li>pinout drawing and table, examples, notes on the LeMaker expansion boards</li>
+      </ul>
+      <div class="linki">
+        <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/gpio/README.md">Read more</a>
+      </div>
+    </div>
+    <div class="galeria">
+      <figure><a href="assets/img/pinout-en.png"><img src="assets/img/pinout-en.png" alt="Banana Pro pinout" loading="lazy"></a><figcaption>Banana Pro 40-pin connector</figcaption></figure>
+      <figure><a href="assets/img/gpio-moduly.jpg"><img src="assets/img/gpio-moduly.jpg" alt="LeMaker expansion boards" loading="lazy"></a><figcaption>LeMaker expansion boards: LN Digital, LN HUB-32IO, LN IO</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Narzedzia -->
+<section class="projekt" id="narzedzia">
+  <h2>Tools</h2>
+  <p class="pod">Small programs that came out of the work on these images.</p>
+  <div class="uklad">
+    <div>
+      <h3>netflash</h3>
+      <p>Writes a new system image to the SD card of a running board over the network, then restarts it into the new system. No card swapping, checksums before the restart, and images larger than 4 GB.</p>
+      <div class="linki"><a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/netflash/README.md">netflash</a></div>
+      <h3>lemaker-screen</h3>
+      <p>Panel choice, brightness, touch reset and HDMI mode, in a window or with commands. Keeps the touch on the LCD when an HDMI monitor is used too.</p>
+      <div class="linki"><a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/lemaker-screen/README.md">lemaker-screen</a></div>
+      <h3>Armbian Watch</h3>
+      <p>A tray icon for Armbian board maintainers: test images before a release, pull requests, issues, changes in the board files and the kernel version in apt.</p>
+      <div class="linki"><a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/armbian-watch/README.md">Armbian Watch</a></div>
+    </div>
+    <div class="galeria">
+      <figure><a href="assets/img/netflash-en.png"><img src="assets/img/netflash-en.png" alt="netflash steps" loading="lazy"></a><figcaption>netflash: what happens on the computer and on the board</figcaption></figure>
+      <figure><a href="assets/img/armbian-watch-en.png"><img src="assets/img/armbian-watch-en.png" alt="Armbian Watch window" loading="lazy"></a><figcaption>Armbian Watch</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Armbian -->
+<section class="projekt" id="armbian">
+  <h2>Part of Armbian</h2>
+  <p>The panel support (touch driver, touch fix, overlays) and the display fixes for the A20 (HDMI with the desktop, two independent screens) are merged into <a href="https://github.com/armbian/build">Armbian</a>. The author maintains the Banana Pi Pro and Banana Pi M1+ in Armbian, so these boards have standard support and are tested before every Armbian release.</p>
+</section>
+
+</div>
+
+<footer>
+  <p>banana-a20 by <a href="https://github.com/cyryllo">cyryllo</a> · <a href="https://github.com/cyryllo/banana-a20">source and issues on GitHub</a> · LeMaker, Banana Pi and Armbian are names of their respective owners.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>banana-a20: projekty dla LeMaker Banana Pro (Allwinner A20)</title>
+<meta name="description" content="Gotowe obrazy i narzędzia dla LeMaker Banana Pro / Banana Pi Pro (Allwinner A20) na współczesnym Armbianie: ekrany LCD LeMaker, konsola do gier Arkada20, host drukarki 3D Bosman20, kiosk, GPIO.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" hreflang="en" href="../">
+</head>
+<body>
+
+<header class="gora">
+  <div class="w">
+    <a class="nazwa" href="#">banana-a20</a>
+    <nav>
+      <a href="#lcd">LCD</a>
+      <a href="#arkada20">Arkada20</a>
+      <a href="#bosman20">Bosman20</a>
+      <a href="#ekranis">Kiosk</a>
+      <a href="#gpio">GPIO</a>
+      <a href="#narzedzia">Narzędzia</a>
+    </nav>
+    <div class="jezyk"><a href="../">EN</a> <strong>PL</strong></div>
+  </div>
+</header>
+
+<div class="w">
+
+<div class="czolo">
+  <h1>Nowe życie <span>Banana Pro</span></h1>
+  <p>Gotowe systemy i narzędzia dla LeMaker Banana Pro (Banana Pi Pro, Allwinner A20) na współczesnym Armbianie z jądrem głównej linii: oryginalne ekrany dotykowe LeMaker, konsola do gier retro, host drukarki 3D, kiosk i biblioteki GPIO. Nagrywasz obraz na kartę SD i działa.</p>
+  <div class="przyciski">
+    <a class="przycisk glowny" href="https://github.com/cyryllo/banana-a20/releases">Pobierz obrazy</a>
+    <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/README.pl.md">Źródła na GitHubie</a>
+  </div>
+</div>
+
+<div class="kafelki">
+  <a class="kafelek" href="#lcd"><span class="znaczek">v0.7</span><h3>Ekrany LCD LeMaker</h3><p>Ekrany dotykowe 5" i 7" na jądrze głównej linii, teraz w oficjalnym Armbianie.</p></a>
+  <a class="kafelek" href="#arkada20"><span class="znaczek">v1.3</span><h3>Arkada20</h3><p>Konsola do gier retro: płytka od razu uruchamia RetroArch, jak Lakka.</p></a>
+  <a class="kafelek" href="#bosman20"><span class="znaczek">v1.2</span><h3>Bosman20</h3><p>Host drukarki 3D: Klipper, Moonraker, Mainsail i KlipperScreen.</p></a>
+  <a class="kafelek" href="#ekranis"><span class="znaczek">v1.1</span><h3>Ekranis Solo for A20</h3><p>Kiosk na jeden ekran: filmy, zdjęcia albo strona WWW, ustawiane w panelu WWW.</p></a>
+  <a class="kafelek" href="#gpio"><span class="znaczek">pakiety</span><h3>GPIO</h3><p>Schemat pinów, WiringBP, LMK.GPIO i lg poprawione pod współczesne jądro.</p></a>
+  <a class="kafelek" href="#narzedzia"><span class="znaczek">narzędzia</span><h3>Narzędzia</h3><p>netflash, lemaker-screen i Armbian Watch.</p></a>
+</div>
+
+<!-- ============================================================ LCD -->
+<section class="projekt" id="lcd">
+  <h2>Ekrany LCD LeMaker</h2>
+  <p class="pod">Ekrany dotykowe LeMaker 5" i 7" na jądrze głównej linii, w oficjalnym Armbianie od listopada 2026.</p>
+  <div class="uklad">
+    <div>
+      <p>Stare obrazy LeMakera działały tylko z jądrem 3.4 z 2014 roku. Ustawienia ekranów przenieśliśmy do nakładek drzewa urządzeń, poprawiliśmy sterownik dotyku i wszystko trafiło do Armbiana. Na każdym aktualnym Armbianie dla Banana Pi Pro wystarczy jedna linia w <code>/boot/armbianEnv.txt</code>:</p>
+      <ul class="cechy">
+        <li><code>overlays=lemaker-lcd7</code>: 7" LVDS 1024x600, także razem z monitorem HDMI</li>
+        <li><code>overlays=lemaker-lcd5</code>: 5" RGB 800x480</li>
+        <li>dotyk działa od razu i budzi wygaszony ekran</li>
+        <li>LCD i HDMI jednocześnie, jako lustro albo jeden rozszerzony pulpit</li>
+      </ul>
+      <p><strong>Obraz v0.7</strong> to oficjalny Armbian z pulpitem XFCE, zaktualizowany do jądra 6.18.68, z włączonym ekranem 7" i narzędziem <strong>lemaker-screen</strong>: wybór ekranu, jasność i dotyk trzymany na LCD, gdy podłączony jest też HDMI.</p>
+      <div class="linki">
+        <a class="przycisk glowny" href="https://github.com/cyryllo/banana-a20/releases/tag/v0.7-resolute-6.18.68">Pobierz v0.7</a>
+        <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/README.pl.md#ekrany-lcd-lemaker">Jak używać</a>
+      </div>
+    </div>
+    <div class="galeria">
+      <div class="zdjecie-wkrotce">Zdjęcie: Banana Pro z ekranem LeMaker 7" (wkrótce)</div>
+      <figure><a href="../assets/img/lemaker-screen-pl.png"><img src="../assets/img/lemaker-screen-pl.png" alt="Okno lemaker-screen: wybór ekranu, jasność, dotyk i HDMI" loading="lazy"></a><figcaption>lemaker-screen: ekran, jasność, dotyk i HDMI w jednym oknie</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Arkada20 -->
+<section class="projekt" id="arkada20">
+  <img class="logo" src="../assets/img/arkada20-logo.png" alt="Arkada20">
+  <p class="pod">Konsola do gier retro: konsolka z ekranem 5" albo automat z ekranem 7".</p>
+  <div class="uklad">
+    <div>
+      <p>Płytka od razu uruchamia RetroArch, bez pulpitu i bez logowania, a grasz padem USB albo joystickami arcade. Gry wrzucasz przez udział sieciowy, a każdy system dostaje własną ikonę z listą gier.</p>
+      <ul class="cechy">
+        <li>RetroArch zbudowany pod A20: OpenGL ES na Mali-400, bez X11</li>
+        <li>NES, SNES, Game Boy (Color, Advance), Mega Drive, Master System, Game Gear, PlayStation, automaty (MAME 2003-Plus, FBNeo)</li>
+        <li>Wi-Fi ustawiane w menu, udziały sieciowe na gry, zapisy i zrzuty ekranu</li>
+        <li>Restart i Zamknij system w menu, ponad 400 profili padów</li>
+        <li>bez gier: używaj tylko gier, do których masz prawo</li>
+      </ul>
+      <div class="linki">
+        <a class="przycisk glowny" href="https://github.com/cyryllo/banana-a20/releases/tag/arkada20-v1.3-trixie-6.18.68">Pobierz v1.3</a>
+        <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/arkada20/README.pl.md">Więcej</a>
+      </div>
+    </div>
+    <div class="galeria">
+      <figure><a href="../assets/img/arkada20-menu.png"><img src="../assets/img/arkada20-menu.png" alt="Menu główne Arkada20 (RetroArch XMB)" loading="lazy"></a><figcaption>Menu główne na ekranie 7", z pozycjami Restart i Shutdown</figcaption></figure>
+      <div class="galeria dwa">
+        <figure><a href="../assets/img/arkada20-nes.png"><img src="../assets/img/arkada20-nes.png" alt="Lista gier NES" loading="lazy"></a><figcaption>Każdy system ma swoją ikonę i listę gier</figcaption></figure>
+        <figure><a href="../assets/img/arkada20-nova.png"><img src="../assets/img/arkada20-nova.png" alt="Nova the Squirrel na rdzeniu NES" loading="lazy"></a><figcaption><a href="https://github.com/NovaSquirrel/NovaTheSquirrel">Nova the Squirrel</a> autorstwa NovaSquirrel (darmowa gra homebrew na NES, kod GPL-3.0, grafika CC BY-NC 4.0)</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Bosman20 -->
+<section class="projekt" id="bosman20">
+  <img class="logo" src="../assets/img/bosman20-logo.png" alt="Bosman20">
+  <p class="pod">Gotowy host drukarki 3D z ekranem dotykowym.</p>
+  <div class="uklad">
+    <div>
+      <p>Klipper, Moonraker, Mainsail w przeglądarce i KlipperScreen na ekranie LeMaker, zainstalowane przez KIAUH, więc później można je aktualizować i zarządzać nimi tak, jak po instalacji ręcznej. Nagrywasz obraz, podłączasz płytkę drukarki przez USB, ustawiasz Wi-Fi palcem i drukujesz.</p>
+      <ul class="cechy">
+        <li>KlipperScreen na ekranie 7" od pierwszego startu, dotyk budzi ekran</li>
+        <li>Mainsail pod adresem <code>http://bosman20.local</code></li>
+        <li>kompilatory do firmware'u Klippera dla płytki drukarki w zestawie</li>
+        <li>pakiety Pythona zbudowane wcześniej pod A20, na płytce nic się nie kompiluje</li>
+      </ul>
+      <div class="linki">
+        <a class="przycisk glowny" href="https://github.com/cyryllo/banana-a20/releases/tag/bosman20-v1.2-trixie-6.18.68">Pobierz v1.2</a>
+        <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/bosman20/README.pl.md">Więcej</a>
+      </div>
+    </div>
+    <div class="galeria">
+      <figure id="bosman20-klipperscreen"><a href="../assets/img/bosman20-klipperscreen.png"><img src="../assets/img/bosman20-klipperscreen.png" alt="KlipperScreen na ekranie 7 cali" loading="lazy"></a><figcaption>KlipperScreen na ekranie 7" (pokaz bez drukarki: temperatura płytki)</figcaption></figure>
+      <figure><a href="../assets/img/bosman20-mainsail.png"><img src="../assets/img/bosman20-mainsail.png" alt="Mainsail w przeglądarce" loading="lazy"></a><figcaption>Mainsail w przeglądarce, pod adresem http://bosman20.local</figcaption></figure>
+      <div class="zdjecie-wkrotce">Zdjęcie: Bosman20 przy drukarce 3D (wkrótce)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Ekranis -->
+<section class="projekt" id="ekranis">
+  <h2>Ekranis Solo for A20</h2>
+  <p class="pod">Kiosk na jeden ekran: playlista filmów i zdjęć albo strona WWW, na pełnym ekranie od startu.</p>
+  <div class="uklad">
+    <div>
+      <p>Wszystko ustawiasz w panelu WWW na samej płytce. Na ekranie dotykowym strony reagują na stuknięcia, więc możesz zrobić własny interfejs dotykowy w HTML i wgrać go jako ZIP. Ekranis Solo to wersja na jeden ekran systemu Ekranis, który obsługuje wiele ekranów z jednego serwera.</p>
+      <ul class="cechy">
+        <li>filmy i zdjęcia przez mpv, strony WWW przez cog (WPE WebKit) na OpenGL ES</li>
+        <li>własna strona jako ZIP, serwowana przez płytkę, działa bez internetu</li>
+        <li>przykładowy interfejs dotykowy w zestawie</li>
+        <li>otwarty kod: <a href="https://github.com/cyryllo/Ekranis-solo">github.com/cyryllo/Ekranis-solo</a> (AGPL-3.0)</li>
+      </ul>
+      <div class="linki">
+        <a class="przycisk glowny" href="https://github.com/cyryllo/banana-a20/releases/tag/ekranis-solo-a20-v1.1-trixie-6.18.68">Pobierz v1.1</a>
+        <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/ekranis-solo-a20/README.pl.md">Więcej</a>
+      </div>
+    </div>
+    <div class="galeria">
+      <figure><a href="../assets/img/ekranis-panel-pl.png"><img src="../assets/img/ekranis-panel-pl.png" alt="Panel WWW Ekranis Solo" loading="lazy"></a><figcaption>Panel WWW: playlista, strona WWW, ustawienia</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ GPIO -->
+<section class="projekt" id="gpio">
+  <h2>GPIO</h2>
+  <p class="pod">40-pinowe złącze Banana Pro z poziomu C i Pythona, na współczesnym jądrze.</p>
+  <div class="uklad">
+    <div>
+      <p>Biblioteki LeMakera powstały pod stare jądro i przestały działać. Poprawiliśmy je i spakowaliśmy jako <code>.deb</code>, razem z nowoczesną biblioteką lg jako zamiennikiem pigpio.</p>
+      <ul class="cechy">
+        <li><strong>WiringBP</strong> (C, polecenie <code>gpio readall</code>), <strong>LMK.GPIO</strong> (Python, w stylu RPi.GPIO)</li>
+        <li><strong>lg</strong> (lgpio i rgpio): PWM, serwa, zdarzenia, także przez sieć</li>
+        <li>grafika i tabela pinów, przykłady, opis płytek rozszerzeń LeMakera</li>
+      </ul>
+      <div class="linki">
+        <a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/gpio/README.pl.md">Więcej</a>
+      </div>
+    </div>
+    <div class="galeria">
+      <figure><a href="../assets/img/pinout-pl.png"><img src="../assets/img/pinout-pl.png" alt="Piny Banana Pro" loading="lazy"></a><figcaption>40-pinowe złącze Banana Pro</figcaption></figure>
+      <figure><a href="../assets/img/gpio-moduly.jpg"><img src="../assets/img/gpio-moduly.jpg" alt="Płytki rozszerzeń LeMakera" loading="lazy"></a><figcaption>Płytki rozszerzeń LeMakera: LN Digital, LN HUB-32IO, LN IO</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Narzedzia -->
+<section class="projekt" id="narzedzia">
+  <h2>Narzędzia</h2>
+  <p class="pod">Małe programy, które powstały przy pracy nad tymi obrazami.</p>
+  <div class="uklad">
+    <div>
+      <h3>netflash</h3>
+      <p>Wgrywa nowy obraz systemu na kartę SD działającej płytki przez sieć, a potem restartuje ją do nowego systemu. Bez przekładania karty, z kontrolą sum przed restartem, także obrazy większe niż 4 GB.</p>
+      <div class="linki"><a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/netflash/README.pl.md">netflash</a></div>
+      <h3>lemaker-screen</h3>
+      <p>Wybór ekranu, jasność, reset dotyku i tryb HDMI, w okienku albo poleceniami. Trzyma dotyk na LCD, gdy podłączony jest też monitor HDMI.</p>
+      <div class="linki"><a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/lemaker-screen/README.pl.md">lemaker-screen</a></div>
+      <h3>Armbian Watch</h3>
+      <p>Ikona w zasobniku dla opiekunów płytek w Armbianie: obrazy do testu przed wydaniem, PR-y, zgłoszenia, zmiany w plikach płytki i wersja jądra w apt.</p>
+      <div class="linki"><a class="przycisk drugi" href="https://github.com/cyryllo/banana-a20/blob/master/armbian-watch/README.pl.md">Armbian Watch</a></div>
+    </div>
+    <div class="galeria">
+      <figure><a href="../assets/img/netflash-pl.png"><img src="../assets/img/netflash-pl.png" alt="Kroki netflash" loading="lazy"></a><figcaption>netflash: co dzieje się na komputerze, a co na płytce</figcaption></figure>
+      <figure><a href="../assets/img/armbian-watch-pl.png"><img src="../assets/img/armbian-watch-pl.png" alt="Okno Armbian Watch" loading="lazy"></a><figcaption>Armbian Watch</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Armbian -->
+<section class="projekt" id="armbian">
+  <h2>Część Armbiana</h2>
+  <p>Obsługa ekranów (sterownik dotyku, poprawka dotyku, nakładki) i poprawki obrazu dla A20 (HDMI z pulpitem, dwa niezależne ekrany) są w <a href="https://github.com/armbian/build">Armbianie</a>. Autor jest opiekunem płytek Banana Pi Pro i Banana Pi M1+ w Armbianie, więc mają one wsparcie standardowe i są testowane przed każdym wydaniem Armbiana.</p>
+</section>
+
+</div>
+
+<footer>
+  <p>banana-a20, autor: <a href="https://github.com/cyryllo">cyryllo</a> · <a href="https://github.com/cyryllo/banana-a20">kod i zgłoszenia na GitHubie</a> · LeMaker, Banana Pi i Armbian to nazwy ich właścicieli.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,200 @@
+/* Strona projektow banana-a20.
+   CO: jeden arkusz dla wersji EN i PL, jasny i ciemny motyw wg ustawien systemu.
+   DLACZEGO bez zewnetrznych czcionek i bibliotek: strona ma dzialac na GitHub Pages
+   bez budowania i nie wysylac danych odwiedzajacych do innych serwerow. */
+
+:root {
+  --tlo: #f6f7f9;
+  --karta: #ffffff;
+  --tekst: #1d2330;
+  --slaby: #5b6475;
+  --akcent: #c8102e;
+  --akcent2: #f2b705;
+  --ramka: #e1e4ea;
+  --cien: 0 1px 3px rgba(20, 30, 50, .08), 0 6px 18px rgba(20, 30, 50, .06);
+  --kod: #eef0f4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tlo: #12151c;
+    --karta: #1b2029;
+    --tekst: #e6e9ef;
+    --slaby: #9aa3b5;
+    --akcent: #ff4d63;
+    --akcent2: #f2b705;
+    --ramka: #2c3340;
+    --cien: 0 1px 3px rgba(0, 0, 0, .4);
+    --kod: #252b36;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  background: var(--tlo);
+  color: var(--tekst);
+  line-height: 1.6;
+}
+
+a { color: var(--akcent); }
+
+code {
+  background: var(--kod);
+  padding: .1em .35em;
+  border-radius: 4px;
+  font-size: .92em;
+}
+
+/* ---- naglowek ---- */
+.gora {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--karta) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--ramka);
+}
+
+.gora .w {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .6rem 1.2rem;
+}
+
+.gora .nazwa {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--tekst);
+  margin-right: auto;
+}
+
+.gora nav { display: flex; gap: .9rem; flex-wrap: wrap; font-size: .92rem; }
+.gora nav a { color: var(--slaby); text-decoration: none; }
+.gora nav a:hover { color: var(--akcent); }
+
+.jezyk a, .jezyk strong {
+  font-size: .85rem;
+  padding: .15rem .5rem;
+  border: 1px solid var(--ramka);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.jezyk strong { background: var(--akcent); border-color: var(--akcent); color: #fff; }
+
+.w { max-width: 1100px; margin: 0 auto; }
+
+/* ---- czolowka ---- */
+.czolo {
+  padding: 3.5rem 1.2rem 2rem;
+  text-align: center;
+}
+.czolo h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 .5rem; line-height: 1.15; }
+.czolo h1 span { color: var(--akcent); }
+.czolo p { font-size: 1.15rem; color: var(--slaby); max-width: 760px; margin: 0 auto 1.5rem; }
+
+.przyciski { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
+.przycisk {
+  display: inline-block;
+  padding: .6rem 1.1rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  border: 1px solid var(--akcent);
+}
+.przycisk.glowny { background: var(--akcent); color: #fff; }
+.przycisk.drugi { color: var(--akcent); }
+
+/* ---- kafelki projektow ---- */
+.kafelki {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  padding: 1rem 1.2rem 2rem;
+}
+.kafelek {
+  background: var(--karta);
+  border: 1px solid var(--ramka);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  text-decoration: none;
+  color: var(--tekst);
+  box-shadow: var(--cien);
+  transition: transform .12s ease;
+}
+.kafelek:hover { transform: translateY(-2px); border-color: var(--akcent); }
+.kafelek h3 { margin: .2rem 0 .3rem; font-size: 1.1rem; }
+.kafelek p { margin: 0; color: var(--slaby); font-size: .93rem; }
+.znaczek {
+  display: inline-block;
+  font-size: .75rem;
+  font-weight: 600;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--akcent2) 25%, transparent);
+}
+
+/* ---- sekcje projektow ---- */
+section.projekt {
+  background: var(--karta);
+  border: 1px solid var(--ramka);
+  border-radius: 14px;
+  box-shadow: var(--cien);
+  margin: 0 1.2rem 2rem;
+  padding: 1.8rem 1.8rem 1.4rem;
+  scroll-margin-top: 4.5rem;
+}
+section.projekt h2 { margin: 0 0 .3rem; font-size: 1.7rem; }
+section.projekt .pod { color: var(--slaby); margin: 0 0 1rem; }
+section.projekt .logo { max-width: 360px; width: 100%; height: auto; display: block; margin: .2rem 0 1rem; }
+
+.uklad { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; align-items: start; }
+@media (max-width: 800px) { .uklad { grid-template-columns: 1fr; } }
+
+ul.cechy { padding-left: 1.2rem; margin: .3rem 0 1rem; }
+ul.cechy li { margin: .25rem 0; }
+
+.linki { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .8rem; }
+
+/* ---- galeria ---- */
+.galeria { display: grid; gap: .8rem; }
+.galeria.dwa { grid-template-columns: 1fr 1fr; }
+@media (max-width: 600px) { .galeria.dwa { grid-template-columns: 1fr; } }
+figure { margin: 0; }
+figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  border: 1px solid var(--ramka);
+  background: #000;
+}
+figure a { display: block; }
+figcaption { font-size: .82rem; color: var(--slaby); margin-top: .3rem; }
+
+/* CO: miejsce na zdjecie sprzetu, ktore dostarczy autor.
+   Podmiana: zamienic <div class="zdjecie-wkrotce"> na <figure> z <img>. */
+.zdjecie-wkrotce {
+  aspect-ratio: 16 / 10;
+  border: 2px dashed var(--ramka);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--slaby);
+  font-size: .9rem;
+  padding: 1rem;
+}
+
+/* ---- stopka ---- */
+footer {
+  text-align: center;
+  color: var(--slaby);
+  font-size: .88rem;
+  padding: 1rem 1.2rem 3rem;
+}

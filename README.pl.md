@@ -4,6 +4,8 @@
 
 Projekty, które przywracają do życia **LeMaker Banana Pro** (i zwykłe Banana Pi, oba z procesorem Allwinner A20) na współczesnym systemie: Armbian z Debianem 13 i jądrem mainline.
 
+**Strona ze zrzutami wszystkich projektów: https://cyryllo.github.io/banana-a20/pl/**
+
 LeMaker produkował Banana Pro, ekrany LCD i płytki rozszerzeń w latach 2014-2015. Firmy już nie ma, a jej oprogramowanie (pliki `script.bin`, sterownik dotyku, biblioteki GPIO) działało tylko ze starym jądrem sunxi 3.4. To repozytorium zbiera wszystko, czego potrzeba, żeby dziś używać tych płytek i ekranów.
 
 | Projekt | Co to jest | Stan |
