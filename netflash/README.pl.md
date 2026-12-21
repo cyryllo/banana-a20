@@ -59,6 +59,7 @@ Cała sztuczka jest w kroku 1. Zapis obrazu **nadpisuje system, z którego płyt
 - Nic się na płytce nie zmienia, dopóki nie wpiszesz `YES`.
 - Dwie sumy kontrolne: tego, co przyszło przez sieć, i tego, co płytka odczyta z karty (po opróżnieniu pamięci podręcznej, więc naprawdę z karty). Obie muszą się równać sumie, którą komputer policzył przy wysyłaniu.
 - Płytka restartuje się dopiero po potwierdzeniu z komputera. Jeśli coś się nie zgadza (także uszkodzone archiwum `.xz` wykryte przy rozpakowywaniu), płytka się nie restartuje, a stary system zostaje zamrożony: wyłącz płytkę, wyjmij kartę i nagraj obraz na komputerze. Obrazy większe niż 4 GB są liczone i sprawdzane poprawnie.
+- Po zapisie stare partycje są ustawiane tylko do odczytu, a karta zostaje odłączona od starego systemu, więc jego obsługa systemu plików nie zapisze nic na nowy obraz przed restartem.
 - Restart nie czeka na nic, co mogłoby się zawiesić, a na zapas jest włączony sprzętowy watchdog. Komputer sprawdza, czy płytka naprawdę zniknęła z sieci, i ostrzega, jeśli nie.
 
 ## Ograniczenia i ryzyko

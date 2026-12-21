@@ -59,6 +59,7 @@ The trick is in step 1. Writing the image **overwrites the system the board is r
 - Nothing changes on the board before you type `YES`.
 - Two checksums: of what arrived over the network and of what is read back from the card (with the page cache dropped, so it really comes from the card). Both must equal the checksum the computer computed while sending.
 - The board restarts only after the computer confirms. If anything is wrong (also a broken `.xz` archive found while unpacking), the board does not restart and the old system stays frozen: switch the board off, take the card out and write the image on a computer. Images larger than 4 GB are counted and checked correctly.
+- After writing, the old partitions are set read-only and the card is detached from the old system, so its file system driver cannot write anything over the new image before the restart.
 - The restart does not wait for anything that could hang, and the hardware watchdog is armed as a fallback. The computer checks that the board really went down and warns you if it did not.
 
 ## Limits and risks

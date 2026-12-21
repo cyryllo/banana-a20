@@ -304,6 +304,17 @@ done
 echo u > /proc/sysrq-trigger
 \$BB sleep 2
 
+# CO: partycje starego systemu tylko do odczytu na poziomie urzadzenia.
+# DLACZEGO: obsluga ext4 w jadrze (watek jadra, nie da sie go zamrozic) widzi pod
+#     soba nagle inny system plikow i zapisuje na karte informacje o bledzie
+#     (superblok, metadane), takze przy montowaniu tylko do odczytu. Tak dwa
+#     razy zepsul sie poprawnie zapisany i sprawdzony obraz (2026-12-19, bloki
+#     4 KiB nr 1024 i 132096). ext4 nie zapisuje bledu, gdy jego urzadzenie jest
+#     tylko do odczytu. dd pisze na cala karte (\$DEV), ktorej to nie blokuje.
+for P in "\$DEV"p*; do
+	[ -b "\$P" ] && \$BB blockdev --setro "\$P"
+done
+
 # CO: zapis na karte, a rownoczesnie suma kontrolna i liczba bajtow tego,
 #     co przyszlo z sieci (tee rozdziela strumien na trzy).
 # DLACZEGO osobne liczenie bajtow: busybox dd nie wypisuje ich liczby.
@@ -342,6 +353,15 @@ if [ "\$KOD" = 0 ] && [ "\$VERIFY" = 1 ] && [ -n "\$BAJTY" ] && [ -n "\$PELNE" ]
 		\$BB dd if="\$DEV" bs=4M skip="\$PELNE" count=1 2> /dev/null | \$BB head -c "\$RESZTA"; } |
 		\$BB sha256sum | \$BB cut -d' ' -f1)
 fi
+# CO: odlaczenie karty od starego systemu (odpiecie sterownika mmcblk).
+# DLACZEGO: nawet z partycjami tylko do odczytu jadro moze jeszcze zapisac na
+#     karte naglowek dziennika ext4 (jbd2 nie sprawdza trybu tylko do odczytu,
+#     a warstwa blokowa tylko ostrzega). Po odpieciu karty kazdy taki zapis konczy
+#     sie bledem w pamieci, a nowy obraz zostaje nietkniety. Restart (sysrq,
+#     watchdog) dziala z RAM, a U-Boot po resecie wykrywa karte od nowa.
+KARTA=\$(\$BB basename "\$(\$BB readlink -f /sys/block/\${DEV##*/}/device)")
+[ -n "\$KARTA" ] && [ -e /sys/bus/mmc/drivers/mmcblk/unbind ] &&
+	echo "\$KARTA" > /sys/bus/mmc/drivers/mmcblk/unbind 2> /dev/null
 echo "RESULT code=\$KOD bytes=\${BAJTY:-0} sum=\${SUMA:--} readback=\$ODCZYT"
 exec >&- <&-
 
