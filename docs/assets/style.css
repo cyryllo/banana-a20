@@ -8,8 +8,13 @@
   --karta: #ffffff;
   --tekst: #1d2330;
   --slaby: #5b6475;
-  --akcent: #c8102e;
-  --akcent2: #f2b705;
+  /* CO: kolor bananowy. DLACZEGO dwa odcienie: zolty tekst na bialym tle jest
+     slabo czytelny, wiec linki maja ciemniejszy, zlocisty odcien, a zolty
+     sluzy na tla przyciskow i wyroznien (z ciemnym napisem). */
+  --banan: #ffd93b;
+  --akcent: #9a6b00;
+  --akcent2: #ffd93b;
+  --na-bananie: #2a2205;
   --ramka: #e1e4ea;
   --cien: 0 1px 3px rgba(20, 30, 50, .08), 0 6px 18px rgba(20, 30, 50, .06);
   --kod: #eef0f4;
@@ -21,8 +26,10 @@
     --karta: #1b2029;
     --tekst: #e6e9ef;
     --slaby: #9aa3b5;
-    --akcent: #ff4d63;
-    --akcent2: #f2b705;
+    --banan: #ffd93b;
+    --akcent: #ffd93b;
+    --akcent2: #ffd93b;
+    --na-bananie: #2a2205;
     --ramka: #2c3340;
     --cien: 0 1px 3px rgba(0, 0, 0, .4);
     --kod: #252b36;
@@ -85,7 +92,7 @@ code {
   border-radius: 999px;
   text-decoration: none;
 }
-.jezyk strong { background: var(--akcent); border-color: var(--akcent); color: #fff; }
+.jezyk strong { background: var(--banan); border-color: var(--banan); color: var(--na-bananie); }
 
 .w { max-width: 1100px; margin: 0 auto; }
 
@@ -95,7 +102,10 @@ code {
   text-align: center;
 }
 .czolo h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 .5rem; line-height: 1.15; }
-.czolo h1 span { color: var(--akcent); }
+.czolo h1 span {
+  background: linear-gradient(transparent 58%, var(--banan) 58%);
+  padding: 0 .1em;
+}
 .czolo p { font-size: 1.15rem; color: var(--slaby); max-width: 760px; margin: 0 auto 1.5rem; }
 
 .przyciski { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
@@ -105,10 +115,12 @@ code {
   border-radius: 8px;
   text-decoration: none;
   font-weight: 600;
-  border: 1px solid var(--akcent);
+  border: 1px solid var(--banan);
 }
-.przycisk.glowny { background: var(--akcent); color: #fff; }
-.przycisk.drugi { color: var(--akcent); }
+.przycisk.glowny { background: var(--banan); color: var(--na-bananie); }
+.przycisk.glowny:hover { filter: brightness(.95); }
+.przycisk.drugi { color: var(--tekst); }
+.przycisk.drugi:hover { background: color-mix(in srgb, var(--banan) 20%, transparent); }
 
 /* ---- kafelki projektow ---- */
 .kafelki {
@@ -127,7 +139,7 @@ code {
   box-shadow: var(--cien);
   transition: transform .12s ease;
 }
-.kafelek:hover { transform: translateY(-2px); border-color: var(--akcent); }
+.kafelek:hover { transform: translateY(-2px); border-color: var(--banan); }
 .kafelek h3 { margin: .2rem 0 .3rem; font-size: 1.1rem; }
 .kafelek p { margin: 0; color: var(--slaby); font-size: .93rem; }
 .znaczek {
@@ -136,7 +148,8 @@ code {
   font-weight: 600;
   padding: .1rem .5rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--akcent2) 25%, transparent);
+  background: var(--banan);
+  color: var(--na-bananie);
 }
 
 /* ---- sekcje projektow ---- */
