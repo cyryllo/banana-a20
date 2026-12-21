@@ -12,7 +12,7 @@ Nazwy w menu RetroArch są po angielsku (tak jak na ekranie konsoli), poza pozyc
 
 ## Pobieranie
 
-Gotowy obraz: [Releases](https://github.com/cyryllo/banana-a20/releases), tagi zaczynające się od `arkada20-` (najnowszy: [arkada20-v1.1-trixie-6.18.63](https://github.com/cyryllo/banana-a20/releases/tag/arkada20-v1.1-trixie-6.18.63)). Nagraj go na kartę SD programem [USBImager](https://gitlab.com/bztsrc/usbimager) albo balenaEtcher.
+Gotowy obraz: [Releases](https://github.com/cyryllo/banana-a20/releases), tagi zaczynające się od `arkada20-` (najnowszy: [arkada20-v1.3-trixie-6.18.68](https://github.com/cyryllo/banana-a20/releases/tag/arkada20-v1.3-trixie-6.18.68)). Nagraj go na kartę SD programem [USBImager](https://gitlab.com/bztsrc/usbimager) albo balenaEtcher.
 
 | Co | Stan |
 |---|---|
@@ -94,10 +94,10 @@ Ekran wybierasz w `/boot/armbianEnv.txt` (przez SSH: `sudo nano /boot/armbianEnv
 | Linia | Ekran |
 |---|---|
 | `overlays=lemaker-lcd5` | 5" RGB (konsolka), także razem z HDMI |
-| `overlays=lemaker-lcd7` | 7" LVDS bez HDMI |
-| `overlays=lemaker-lcd7-hdmi` | 7" LVDS razem z monitorem HDMI |
+| `overlays=lemaker-lcd7` | 7" LVDS, także razem z monitorem HDMI |
+| `overlays=lemaker-lcd7-hdmi` | 7" LVDS pod HDMI, tylko gdy z `lemaker-lcd7` LCD miga |
 
-Jeśli podłączony jest też monitor HDMI, dopisz `extraargs=video=HDMI-A-1:1920x1080@60`, inaczej LCD miga. Nakładki można też włączyć w `sudo armbian-config`.
+Przy `lemaker-lcd5` albo `lemaker-lcd7-hdmi` z monitorem HDMI dopisz też `extraargs=video=HDMI-A-1:1920x1080@60`. Nakładki można też włączyć w `sudo armbian-config`.
 
 ## Budowanie obrazu
 

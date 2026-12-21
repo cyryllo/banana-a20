@@ -10,7 +10,7 @@ Made for two setups: a handheld with the 5" panel and an arcade cabinet with the
 
 ## Download
 
-Ready image: [Releases](https://github.com/cyryllo/banana-a20/releases), tags starting with `arkada20-` (latest: [arkada20-v1.1-trixie-6.18.63](https://github.com/cyryllo/banana-a20/releases/tag/arkada20-v1.1-trixie-6.18.63)). Write it to an SD card with [USBImager](https://gitlab.com/bztsrc/usbimager) or balenaEtcher.
+Ready image: [Releases](https://github.com/cyryllo/banana-a20/releases), tags starting with `arkada20-` (latest: [arkada20-v1.3-trixie-6.18.68](https://github.com/cyryllo/banana-a20/releases/tag/arkada20-v1.3-trixie-6.18.68)). Write it to an SD card with [USBImager](https://gitlab.com/bztsrc/usbimager) or balenaEtcher.
 
 | What | Status |
 |---|---|
@@ -92,10 +92,10 @@ Choose the panel in `/boot/armbianEnv.txt` (over SSH: `sudo nano /boot/armbianEn
 | Line | Panel |
 |---|---|
 | `overlays=lemaker-lcd5` | 5" RGB (handheld), also together with HDMI |
-| `overlays=lemaker-lcd7` | 7" LVDS without HDMI |
-| `overlays=lemaker-lcd7-hdmi` | 7" LVDS together with an HDMI monitor |
+| `overlays=lemaker-lcd7` | 7" LVDS, also together with an HDMI monitor |
+| `overlays=lemaker-lcd7-hdmi` | 7" LVDS for HDMI, only if the LCD flickers with `lemaker-lcd7` |
 
-With an HDMI monitor connected too, also add `extraargs=video=HDMI-A-1:1920x1080@60`, otherwise the LCD flickers. `sudo armbian-config` can enable the overlays as well.
+With `lemaker-lcd5` or `lemaker-lcd7-hdmi` and an HDMI monitor, also add `extraargs=video=HDMI-A-1:1920x1080@60`. `sudo armbian-config` can enable the overlays as well.
 
 ## Building the image
 
