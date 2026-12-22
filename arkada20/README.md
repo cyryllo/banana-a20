@@ -10,7 +10,7 @@ Made for two setups: a handheld with the 5" panel and an arcade cabinet with the
 
 ## Download
 
-Ready image: [Releases](https://github.com/cyryllo/banana-a20/releases), tags starting with `arkada20-` (latest: [arkada20-v1.3-trixie-6.18.68](https://github.com/cyryllo/banana-a20/releases/tag/arkada20-v1.3-trixie-6.18.68)). Write it to an SD card with [USBImager](https://gitlab.com/bztsrc/usbimager) or balenaEtcher.
+Ready image: [Releases](https://github.com/cyryllo/banana-a20/releases), tags starting with `arkada20-` (latest: [arkada20-v1.4-trixie-6.18.70](https://github.com/cyryllo/banana-a20/releases/tag/arkada20-v1.4-trixie-6.18.70)). Write it to an SD card with [USBImager](https://gitlab.com/bztsrc/usbimager) or balenaEtcher.
 
 | What | Status |
 |---|---|
@@ -22,7 +22,7 @@ Ready image: [Releases](https://github.com/cyryllo/banana-a20/releases), tags st
 ## First boot
 
 1. Write the image to an SD card, connect the panel and a USB gamepad, power on.
-2. RetroArch starts on the LCD (the 7" panel is enabled by default, see [Screen](#screen) for the 5").
+2. The Arkada20 boot screen appears, then RetroArch starts on the LCD (the 7" panel is enabled by default, see [Screen](#screen) for the 5").
 3. Connect to Wi-Fi in RetroArch: **Settings → Wi-Fi**. A USB keyboard works for typing the password, so does the on-screen keyboard.
 4. Copy games over the network (see [Games](#games)).
 

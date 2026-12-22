@@ -12,7 +12,7 @@ Nazwy w menu RetroArch są po angielsku (tak jak na ekranie konsoli), poza pozyc
 
 ## Pobieranie
 
-Gotowy obraz: [Releases](https://github.com/cyryllo/banana-a20/releases), tagi zaczynające się od `arkada20-` (najnowszy: [arkada20-v1.3-trixie-6.18.68](https://github.com/cyryllo/banana-a20/releases/tag/arkada20-v1.3-trixie-6.18.68)). Nagraj go na kartę SD programem [USBImager](https://gitlab.com/bztsrc/usbimager) albo balenaEtcher.
+Gotowy obraz: [Releases](https://github.com/cyryllo/banana-a20/releases), tagi zaczynające się od `arkada20-` (najnowszy: [arkada20-v1.4-trixie-6.18.70](https://github.com/cyryllo/banana-a20/releases/tag/arkada20-v1.4-trixie-6.18.70)). Nagraj go na kartę SD programem [USBImager](https://gitlab.com/bztsrc/usbimager) albo balenaEtcher.
 
 | Co | Stan |
 |---|---|
@@ -24,7 +24,7 @@ Gotowy obraz: [Releases](https://github.com/cyryllo/banana-a20/releases), tagi z
 ## Pierwsze uruchomienie
 
 1. Nagraj obraz na kartę SD, podłącz ekran i pad USB, włącz zasilanie.
-2. RetroArch uruchamia się na LCD (domyślnie włączony jest ekran 7", dla 5" zobacz [Ekran](#ekran)).
+2. Pojawia się ekran startowy Arkada20, potem RetroArch uruchamia się na LCD (domyślnie włączony jest ekran 7", dla 5" zobacz [Ekran](#ekran)).
 3. Połącz się z Wi-Fi w RetroArch: **Settings → Wi-Fi**. Hasło można wpisać klawiaturą USB albo klawiaturą ekranową.
 4. Skopiuj gry przez sieć (zobacz [Gry](#gry)).
 
