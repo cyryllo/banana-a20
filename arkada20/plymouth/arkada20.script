@@ -1,0 +1,67 @@
+# Ekran startowy Arkada20 (Plymouth, modul script).
+# CO: tlo z logo w rozmiarze najblizszym ekranowi (5", 7" albo HDMI) i rzad pieciu
+#     pikseli pod logo, po ktorym przesuwa sie rozowy piksel, jak pasek ladowania.
+# DLACZEGO trzy pliki tla: skalowanie jednej grafiki na A20 rozmywa piksele logo,
+#     a gotowe rozmiary trafiaja w 800x480, 1024x600 i 1920x1080 bez skalowania.
+# DLACZEGO kropki osobno: tlo (ekran-startowy-*-tlo.png) jest bez kropek, a ich
+#     polozenie liczymy tak samo jak arkada20/logo/generuj-ekran-startowy.py.
+
+szer = Window.GetWidth();
+wys = Window.GetHeight();
+
+if (szer <= 800)
+  { rozmiar = "800x480"; }
+else if (szer <= 1024)
+  { rozmiar = "1024x600"; }
+else
+  { rozmiar = "1920x1080"; }
+
+tlo = Image("ekran-startowy-" + rozmiar + "-tlo.png");
+if (tlo.GetWidth() != szer || tlo.GetHeight() != wys)
+  { tlo = tlo.Scale(szer, wys); }
+obraz = Sprite(tlo);
+obraz.SetX(Window.GetX());
+obraz.SetY(Window.GetY());
+obraz.SetZ(-10);
+
+# CO: polozenie rzedu pikseli: logo ma 62% szerokosci ekranu (613x140), srodek
+#     logo na 42% wysokosci, rzad 12% wysokosci ekranu pod logo.
+skala = szer * 0.62 / 613;
+gora_logo = wys * 0.42 - 140 * skala / 2;
+px = Math.Int(szer / 110 + 0.5);
+if (px < 6) { px = 6; }
+odstep = px * 2;
+dlugosc = 5 * px + 4 * odstep;
+x0 = Window.GetX() + Math.Int((szer - dlugosc) / 2);
+y0 = Window.GetY() + Math.Int(gora_logo + 140 * skala + wys * 0.12);
+
+global.niebieski = Image("piksel-niebieski.png").Scale(px, px);
+global.rozowy = Image("piksel-rozowy.png").Scale(px, px);
+for (i = 0; i < 5; i++)
+  {
+    global.kropka[i] = Sprite(global.niebieski);
+    global.kropka[i].SetX(x0 + i * (px + odstep));
+    global.kropka[i].SetY(y0);
+    global.kropka[i].SetZ(0);
+  }
+global.aktywna = 0;
+global.klatka = 0;
+global.kropka[0].SetImage(global.rozowy);
+
+# CO: co 12 klatek (Plymouth odswieza ok. 50 razy na sekunde, czyli ok. 4 kroki
+#     na sekunde) rozowy piksel przechodzi o jedno miejsce w prawo, po ostatnim
+#     wraca na poczatek.
+fun odswiez ()
+  {
+    global.klatka++;
+    if (global.klatka >= 12)
+      {
+        global.klatka = 0;
+        global.kropka[global.aktywna].SetImage(global.niebieski);
+        global.aktywna++;
+        if (global.aktywna >= 5) { global.aktywna = 0; }
+        global.kropka[global.aktywna].SetImage(global.rozowy);
+      }
+  }
+
+Plymouth.SetRefreshFunction(odswiez);

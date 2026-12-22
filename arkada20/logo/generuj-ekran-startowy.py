@@ -21,7 +21,7 @@ wnetrze = re.sub(r"<title>.*?</title>", "", wnetrze)
 LW, LH = 613, 140
 
 
-def ekran(w, h):
+def ekran(w, h, kropki=True):
     skala = w * 0.62 / LW
     lx, ly = (w - LW * skala) / 2, h * 0.42 - LH * skala / 2
     # CO: rzad pikseli pod logo: zielononiebieskie, rozowy w srodku jak "ladowanie".
@@ -46,11 +46,18 @@ def ekran(w, h):
 <rect width="{w}" height="{h}" fill="url(#tlo)"/>
 <rect width="{w}" height="{h}" fill="url(#linie)"/>
 <g transform="translate({lx:.1f},{ly:.1f}) scale({skala:.4f})">{wnetrze}</g>
-<g shape-rendering="crispEdges">{piksele}</g>
+<g shape-rendering="crispEdges">{piksele if kropki else ""}</g>
 </svg>
 '''
 
 
 for w, h in ((1024, 600), (800, 480), (1920, 1080)):
     open(os.path.join(OUT, f"ekran-startowy-{w}x{h}.svg"), "w").write(ekran(w, h))
-    print(f"ekran-startowy-{w}x{h}.svg")
+    # CO: tlo bez kropek dla Plymouth, ktory rysuje kropki sam i je animuje.
+    open(os.path.join(OUT, f"ekran-startowy-{w}x{h}-tlo.svg"), "w").write(ekran(w, h, kropki=False))
+    print(f"ekran-startowy-{w}x{h}.svg, ekran-startowy-{w}x{h}-tlo.svg")
+
+# CO: pojedyncze piksele (zielononiebieski i rozowy) do animacji w Plymouth.
+for nazwa, kolor in (("piksel-niebieski", C["line"]), ("piksel-rozowy", C["pink"])):
+    open(os.path.join(OUT, f"{nazwa}.svg"), "w").write(
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="{kolor}"/></svg>\n')

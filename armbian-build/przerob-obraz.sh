@@ -410,6 +410,9 @@ if [[ "${KONSOLA}" == "yes" ]]; then
 	mkdir -p "${K}/rdzenie"
 	cp -r "${KONSOLA_DIR}"/autoconfig "${KONSOLA_DIR}"/retroarch-bin "${K}/"
 	cp "${KONSOLA_DIR}"/{customize-konsola.sh,retroarch.cfg,retroarch-konsola.service,konsola-reset-dotyku,konsola-listy,konsola-listy.service,konsola-listy.path,avahi-samba.service} "${K}/"
+	# CO: ekran startowy (motyw Plymouth i grafiki z logo).
+	mkdir -p "${K}/plymouth"
+	cp "${KONSOLA_DIR}"/plymouth/arkada20.{plymouth,script} "${KONSOLA_DIR}"/logo/ekran-startowy-*.png "${KONSOLA_DIR}"/logo/piksel-*.png "${K}/plymouth/"
 	cp "${KONSOLA_DIR}"/rdzenie/{*_libretro.so,WERSJE.txt} "${K}/rdzenie/"
 	if [[ -n "${GRY}" ]]; then
 		[[ -d "${GRY}" ]] || blad "nie ma katalogu z grami: ${GRY}"

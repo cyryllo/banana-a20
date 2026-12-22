@@ -26,6 +26,10 @@ Environment=HOME=/root
 # ConditionPathExists, wiec przy pierwszym starcie zatrzymywal getty z kreatorem
 # Armbiana, choc RetroArch sie nie uruchamial (czarny ekran po graphical.target).
 ExecStartPre=-/bin/systemctl stop getty@tty1.service
+# CO: zamyka ekran startowy (Plymouth), ale zostawia logo na ekranie.
+# DLACZEGO: RetroArch i Plymouth potrzebuja ekranu (KMS) na wylacznosc; z
+# --retain-splash logo wisi, az RetroArch narysuje menu, bez czarnej przerwy.
+ExecStartPre=-/usr/bin/plymouth quit --retain-splash
 # CO: reset ukladu dotyku (swieza kalibracja, opis w skrypcie); minus = bez
 # ekranu z dotykiem albo przy bledzie RetroArch i tak startuje.
 ExecStartPre=-/usr/local/bin/konsola-reset-dotyku

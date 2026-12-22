@@ -188,6 +188,41 @@ echo arkada20 > /etc/hostname
 sed -i 's/^127\.0\.1\.1.*/127.0.1.1\tarkada20/' /etc/hosts
 grep -q "^127.0.1.1" /etc/hosts || printf '127.0.1.1\tarkada20\n' >> /etc/hosts
 
+# CO: ekran startowy Arkada20 (Plymouth) zamiast komunikatow systemu na ekranie.
+# DLACZEGO Plymouth i bootlogo=true: tak robi to sam Armbian (boot.cmd dopisuje
+# wtedy "splash" do linii jadra, armbian-config wlacza tak swoje logo); my dajemy
+# tylko wlasny motyw. "quiet" i bez kursora: zeby nie bylo widac tekstu przed logo.
+# DLACZEGO fontconfig: dodatek Plymouth do initramfs kopiuje /etc/fonts/fonts.conf
+# i uruchamia fc-match oraz fc-cache; bez tego pakietu (w obrazie minimal go nie ma)
+# update-initramfs konczy sie bledem.
+apt-get install -y --no-install-recommends plymouth fontconfig > /dev/null
+install -d /usr/share/plymouth/themes/arkada20
+install -m 0644 "${SRC}"/plymouth/arkada20.plymouth "${SRC}"/plymouth/arkada20.script \
+	"${SRC}"/plymouth/ekran-startowy-*.png "${SRC}"/plymouth/piksel-*.png /usr/share/plymouth/themes/arkada20/
+plymouth-set-default-theme arkada20
+update-initramfs -u
+ENV=/boot/armbianEnv.txt
+sed -i 's/^bootlogo=.*/bootlogo=true/' "${ENV}"
+grep -q '^bootlogo=' "${ENV}" || echo "bootlogo=true" >> "${ENV}"
+if grep -q '^extraargs=' "${ENV}"; then
+	grep -q '^extraargs=.*quiet' "${ENV}" || sed -i 's/^extraargs=.*/& quiet vt.global_cursor_default=0/' "${ENV}"
+else
+	echo "extraargs=quiet vt.global_cursor_default=0" >> "${ENV}"
+fi
+# CO: logo zostaje na ekranie do chwili, gdy RetroArch narysuje menu.
+# DLACZEGO: zwykle "plymouth quit" na koncu startu czysci ekran do konsoli;
+# z --retain-splash obraz zostaje, a RetroArch (sam tez zamyka Plymouth przed
+# startem, bo obaj potrzebuja ekranu na wylacznosc) rysuje po nim.
+install -d /etc/systemd/system/plymouth-quit.service.d
+cat > /etc/systemd/system/plymouth-quit.service.d/arkada20.conf <<- 'EOF'
+	[Service]
+	ExecStart=
+	ExecStart=-/usr/bin/plymouth quit --retain-splash
+EOF
+# CO: ekran logowania na tty1 nie startuje sam (pojawia sie po wyjsciu z RetroArch).
+# DLACZEGO: inaczej miedzy logo a menu mignalby napis "login:".
+systemctl disable getty@tty1.service 2> /dev/null || true
+
 # CO: procesor zawsze na pelnej szybkosci (1 GHz).
 # DLACZEGO: przy "ondemand" gra zaczyna sie od niskiego taktowania i pierwsze
 # sekundy sie tna; A20 przy 1 GHz nie wymaga chlodzenia.

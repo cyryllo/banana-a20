@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Arkada20
+Description=Arkada20 boot screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/arkada20
+ScriptFile=/usr/share/plymouth/themes/arkada20/arkada20.script
