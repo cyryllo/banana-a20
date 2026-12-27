@@ -183,7 +183,9 @@ dt() { [[ -r "$1" ]] && tr -d '\0' < "$1"; }
 
 # CO: szybkosc odczytu urzadzenia blokowego (MB/s), tylko odczyt.
 odczyt_mbs() {
-	dd if="$1" of=/dev/null bs=1M count="${2:-200}" iflag=direct 2>&1 | awk '/copied/ {print $(NF-1), $NF}'
+	# DLACZEGO gnudd: dd z uutils (Ubuntu 26.04) konczy sie bledem "Invalid input"
+	# przy iflag=direct na 32-bitowym ARM; Ubuntu ma obok GNU dd jako gnudd.
+	"$(command -v gnudd || echo dd)" if="$1" of=/dev/null bs=1M count="${2:-200}" iflag=direct 2>&1 | awk '/copied/ {print $(NF-1), $NF}'
 }
 
 # CO: zapis i odczyt pliku testowego w katalogu $1 (MB = $2). Wypisuje "zapis|odczyt".
@@ -366,7 +368,9 @@ m_sd() {
 	else
 		wynik FAIL Storage "SD card speed" "write or read test failed"
 	fi
-	mmc=$(dmesg | grep -ciE 'mmc[0-9].*(error|timeout|fail)')
+	# DLACZEGO bez brcmfmac: Wi-Fi tez siedzi na szynie mmc (mmc1) i zglasza brak
+	# opcjonalnych plikow firmware, to nie sa bledy karty SD.
+	mmc=$(dmesg | grep -v brcmfmac | grep -ciE 'mmc[0-9].*(error|timeout|fail)')
 	if [[ ${mmc} -eq 0 ]]; then wynik PASS Storage "SD card errors" "none in dmesg"; else wynik WARN Storage "SD card errors" "${mmc} mmc error lines in dmesg"; fi
 }
 
