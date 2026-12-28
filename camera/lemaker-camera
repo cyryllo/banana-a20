@@ -1,14 +1,20 @@
 #!/bin/sh
-# lemaker-camera: zdjecie albo podglad z kamery LeMaker (OV5640) na Banana Pro.
+# lemaker-camera: wlaczenie kamery, zdjecie albo podglad z kamery LeMaker (OV5640) na Banana Pro.
 # CO: ustawia rozdzielczosc w czujniku i w ukladzie CSI (media-ctl), a obraz
 #     odbiera GStreamerem.
 # DLACZEGO media-ctl: sterownik sun4i-csi nie ustawia czujnika sam. Bez zgodnych
 #     formatow na obu elementach nagrywanie sie nie zaczyna.
 set -eu
 
+NAME=bananapro-lemaker-camera
+ENV=/boot/armbianEnv.txt
+DTS=/usr/share/lemaker-camera/$NAME.dts
+
 usage() {
 	cat << 'EOF'
 Usage:
+  lemaker-camera on                              enable the camera (needs a reboot)
+  lemaker-camera off                             disable the camera (needs a reboot)
   lemaker-camera photo FILE.jpg [WIDTHxHEIGHT]   take a photo
   lemaker-camera preview [WIDTHxHEIGHT]          live picture on the screen
                                                  (text console only, Ctrl+C ends)
@@ -18,7 +24,48 @@ EOF
 }
 fail() { echo "ERROR: $*" >&2; exit 1; }
 
+# CO: wpisuje nakladke do user_overlays= albo ja usuwa, inne nakladki zostaja.
+# DLACZEGO nowy plik i mv: przerwany zapis nie zostawi uszkodzonego
+#     armbianEnv.txt, bez ktorego plytka nie wystartuje z tymi ustawieniami.
+set_overlay() {
+	awk -v name="$NAME" -v add="$1" '
+		/^user_overlays=/ {
+			sub(/^user_overlays=/, ""); n = split($0, t, /[ \t\r]+/)
+			for (i = 1; i <= n; i++) if (t[i] != "" && t[i] != name) list = list t[i] " "
+			next
+		}
+		{ print }
+		END {
+			if (add) list = list name
+			sub(/ $/, "", list)
+			if (list != "") print "user_overlays=" list
+		}' "$ENV" > "$ENV.new"
+	if cmp -s "$ENV" "$ENV.new"; then rm "$ENV.new"; return; fi
+	cp "$ENV" "$ENV.before-camera"
+	mv "$ENV.new" "$ENV"
+	sync
+}
+
+switch_camera() {
+	[ "$(id -u)" = 0 ] || fail "run as root (sudo)"
+	[ -f "$ENV" ] || fail "$ENV is missing, this command needs Armbian"
+	if [ "$1" = on ]; then
+		grep -q 'sun7i-a20' /proc/device-tree/compatible || fail "this is not an Allwinner A20 board"
+		[ -f "$DTS" ] || fail "$DTS is missing, install the lemaker-camera package"
+		mkdir -p /boot/overlay-user
+		dtc -@ -q -I dts -O dtb -o "/boot/overlay-user/$NAME.dtbo" "$DTS" || fail "the overlay does not compile"
+		set_overlay 1
+		echo "Camera enabled, reboot the board."
+	else
+		set_overlay ""
+		rm -f "/boot/overlay-user/$NAME.dtbo"
+		echo "Camera disabled, reboot the board."
+	fi
+	exit 0
+}
+
 case "${1:-}" in
+	on | off) switch_camera "$1" ;;
 	photo) [ -n "${2:-}" ] || usage 1; FILE=$2; SIZE=${3:-640x480} ;;
 	preview) SIZE=${2:-640x480} ;;
 	-h | --help) usage ;;
@@ -27,7 +74,7 @@ esac
 case "$SIZE" in 640x480 | 1280x720) ;; *) fail "size must be 640x480 or 1280x720" ;; esac
 [ "$(id -u)" = 0 ] || fail "run as root (sudo)"
 for t in media-ctl gst-launch-1.0; do
-	command -v $t > /dev/null || fail "$t is missing, install the packages from the README"
+	command -v $t > /dev/null || fail "$t is missing, install v4l-utils and gstreamer1.0-tools"
 done
 
 # CO: szukanie kamery. DLACZEGO: numery /dev/media* i adres magistrali I2C w
@@ -36,7 +83,7 @@ MEDIA=""
 for m in /dev/media*; do
 	media-ctl -d "$m" -p 2> /dev/null | grep -q 'driver *sun4i-csi' && MEDIA=$m
 done
-[ -n "$MEDIA" ] || fail "no camera found, is the overlay enabled? (user_overlays=bananapro-lemaker-camera)"
+[ -n "$MEDIA" ] || fail "no camera found, is it enabled? (sudo lemaker-camera on, then reboot)"
 SENSOR=$(media-ctl -d "$MEDIA" -p | sed -n 's/^- entity [0-9]*: \(ov5640 [^ ]*\) .*/\1/p')
 [ -n "$SENSOR" ] || fail "the OV5640 sensor does not answer, check the ribbon cable"
 VIDEO=$(media-ctl -d "$MEDIA" -e sun4i_csi)

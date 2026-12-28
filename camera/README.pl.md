@@ -15,16 +15,13 @@ Moduł kamery LeMaker na obecnym jądrze Armbiana, bez zmian w jądrze: zdjęcia
 Kamerę podłączaj przy **wyłączonej** płytce. Potem na płytce:
 
 ```bash
-sudo apt install --no-install-recommends git v4l-utils gstreamer1.0-tools \
-    gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad
-git clone --depth 1 https://github.com/cyryllo/banana-a20.git
-cd banana-a20/camera
-sudo armbian-add-overlay bananapro-lemaker-camera.dts
-sudo install -m 755 lemaker-camera /usr/local/bin/
+wget https://github.com/cyryllo/banana-a20/raw/master/camera/dist/lemaker-camera_1.0.0_all.deb
+sudo apt install ./lemaker-camera_1.0.0_all.deb
+sudo lemaker-camera on
 sudo reboot
 ```
 
-Nakładka ekranu (`overlays=lemaker-lcd7`) zostaje bez zmian, obie działają jednocześnie.
+Nakładka ekranu (`overlays=lemaker-lcd7`) zostaje bez zmian, obie działają jednocześnie. `sudo lemaker-camera off` wyłącza kamerę, usunięcie pakietu też.
 
 ## Użycie
 
@@ -40,9 +37,9 @@ Podgląd działa w konsoli tekstowej (obraz minimal), nie na pulpicie. Zajmuje w
 
 | Objaw | Co zrobić |
 |---|---|
-| `no camera found` | sprawdź, czy w `/boot/armbianEnv.txt` jest `user_overlays=bananapro-lemaker-camera` |
+| `no camera found` | uruchom `sudo lemaker-camera on` i zrestartuj płytkę |
 | `the OV5640 sensor does not answer` | wyłącz płytkę i sprawdź taśmę |
-| obraz do góry nogami | usuń linię `rotation = <180>;` z pliku `.dts`, uruchom ponownie `armbian-add-overlay` i zrestartuj płytkę |
+| obraz do góry nogami | usuń linię `rotation = <180>;` z pliku `/usr/share/lemaker-camera/bananapro-lemaker-camera.dts`, uruchom `sudo lemaker-camera on` i zrestartuj płytkę |
 | poziome niebieskawe paski | zakłócenia zbierane przez kamerę, najsilniejsze w ciemnych miejscach; pomaga więcej światła |
 
 ## Szczegóły techniczne
@@ -50,4 +47,6 @@ Podgląd działa w konsoli tekstowej (obraz minimal), nie na pulpicie. Zajmuje w
 - Piny z sekcji `[csi0_para]` starych plików `fex`: dane i zegary PE0-PE11 (CSI0), I2C1 (PB18/PB19, adres 0x3c), zasilanie PH16, reset PH14, uśpienie PH19. Ekran LCD używa innych pinów.
 - Sterowniki jądra: `ov5640` i `sun4i-csi`, oba są w jądrze Armbiana. Jedyny format na wyjściu to YUV 4:2:0 w osobnych płaszczyznach (`YM12`).
 - `sun4i-csi` nie ustawia czujnika: przed nagrywaniem trzeba przez `media-ctl` ustawić `YUYV8_2X8` i ten sam rozmiar na czujniku i na `sun4i-csi-0`. Robi to `lemaker-camera`.
+- `lemaker-camera on` kompiluje nakładkę do `/boot/overlay-user/` i dopisuje ją do `user_overlays=` w `/boot/armbianEnv.txt`; poprzedni plik zostaje jako `armbianEnv.txt.before-camera`.
+- Pakiet buduje `zbuduj-deb.sh`.
 - Banana Pi M1+ ma w pliku `fex` te same piny kamery, tam nie sprawdzone.
