@@ -2,11 +2,11 @@
 
 # netflash: nowy obraz na działającą płytkę przez sieć
 
-`netflash.sh` działa na komputerze i wgrywa nowy obraz systemu na kartę SD **działającej** płytki Banana Pro, bez wyjmowania karty. Płytka dostaje obraz przez sieć, zapisuje go na swoją kartę, sprawdza i uruchamia się z nowego systemu. Nazwa: *flash* to w branży nagrywanie obrazu na kartę albo układ pamięci, *net*, bo przez sieć. Opcje i komunikaty programu są po angielsku.
+`netflash.sh` działa na komputerze i wgrywa nowy obraz systemu na kartę SD (albo eMMC) **działającej** płytki ARM, bez wyjmowania karty. Płytka dostaje obraz przez sieć, zapisuje go na swoją kartę, sprawdza i uruchamia się z nowego systemu. Nazwa: *flash* to w branży nagrywanie obrazu na kartę albo układ pamięci, *net*, bo przez sieć. Opcje i komunikaty programu są po angielsku.
 
 Powstał do testowania obrazów Armbiana jako opiekun płytki: przed każdym wydaniem jest kilka obrazów do sprawdzenia (Debian i Ubuntu, minimal i z pulpitem), a przekładanie karty między płytką a czytnikiem za każdym razem jest wolne i niszczy gniazdo.
 
-**Stan:** działa na Banana Pro (Allwinner A20), sprawdzony z Armbianem 26.11.3: obraz 2 GB w około 6 minut, płytka była z powrotem w sieci 50 sekund później. Inne płytki A20 (Banana Pi M1+, Olimex) powinny działać tak samo, jeszcze nie sprawdzone.
+**Stan:** działa na Banana Pro i Banana Pi M1+ (Allwinner A20): obraz z pulpitem 5 GB w około 16 minut, 2 GB w około 6. Płytki 64-bitowe też są obsługiwane, na razie sprawdzone tylko na maszynie wirtualnej.
 
 ## Szybki start
 
@@ -21,12 +21,21 @@ Skrypt pokazuje podsumowanie (model płytki, karta, obraz, rozmiar) i prosi o wp
 |---|---|
 | `--board ADRES` | adres IP albo nazwa płytki (SSH) |
 | `--image CO` | plik obrazu (`.img`, `.img.xz`, `.img.zst`, `.img.gz`), katalog (bierze najnowszy obraz) albo adres `http(s)` |
-| `--user NAZWA` | konto SSH na płytce, domyślnie `root`; inne konto musi mieć sudo bez hasła |
+| `--user NAZWA` | konto SSH na płytce, domyślnie `root`; inne konto musi mieć sudo |
 | `--key PLIK` | klucz SSH, domyślnie `~/.ssh/banana-pro-test`, jeśli istnieje |
 | `--port N` | port odbiornika na płytce, domyślnie 5555 (i N+1 na potwierdzenie restartu) |
 | `--device DEV` | karta na płytce, domyślnie dysk, z którego działa system |
 | `--no-verify` | bez odczytu karty po zapisie (szybciej, mniej pewnie) |
 | `--yes` | bez pytania o potwierdzenie |
+| `--info` | tylko pokazuje płytkę, nic nie zmienia |
+| `--machine` | dodatkowe linie `@netflash KLUCZ=WARTOŚĆ` dla innych programów |
+
+Żeby logować się hasłem zamiast kluczem, podaj je w środowisku (służy też do sudo):
+
+```bash
+read -rs NETFLASH_PASSWORD && export NETFLASH_PASSWORD
+./netflash.sh --board 192.168.0.182 --user pi --image obraz.img.xz
+```
 
 Stałe ustawienia można wpisać do `~/.config/netflash.conf`:
 
@@ -36,7 +45,9 @@ IMAGE=/mnt/nas/obrazy/      # np. udział z NAS-a zamontowany na komputerze
 SSH_KEY=~/.ssh/banana-pro-test
 ```
 
-**Potrzebne na komputerze:** `ssh`, `curl`, `python3`, `xz` (dla `.xz`) albo `zstd` (dla `.zst`). **Na płytce:** działający Armbian albo Debian z systemd, sieć, SSH jako root (albo użytkownik z sudo bez hasła) i system uruchomiony z karty SD.
+**Potrzebne na komputerze:** `ssh`, `curl`, `python3`, `xz` (dla `.xz`) albo `zstd` (dla `.zst`). **Na płytce:** działający Armbian albo Debian z systemd, **kabel sieciowy** (Wi-Fi zerwałoby się w czasie zapisu), SSH jako root albo użytkownik z sudo i system uruchomiony z karty SD albo eMMC.
+
+Jest też wersja z okienkiem: cel „Płytka w sieci” w [PiSafe GUI](https://github.com/cyryllo/pisafe-gui).
 
 ## Pomysł na jednym obrazku
 
@@ -55,7 +66,8 @@ Cała sztuczka jest w kroku 1. Zapis obrazu **nadpisuje system, z którego płyt
 ## Zabezpieczenia
 
 - Najpierw sprawdzana jest suma obrazu z pliku `.sha`, jeśli jest (Armbian je publikuje). Pobierany obraz jest najpierw ściągany w całości, dopiero potem cokolwiek trafia na płytkę.
-- Płytka musi mieć 32-bitowy ARM (A20), system musi być na karcie SD (`/dev/mmcblkN`), a obraz musi się na niej zmieścić.
+- Płytka musi mieć 32-bitowy (armv7) albo 64-bitowy ARM i kabel sieciowy, system musi być na karcie SD albo eMMC (`/dev/mmcblkN`), a obraz musi się na niej zmieścić.
+- Gdy nazwa obrazu nie zawiera nazwy płytki, skrypt ostrzega.
 - Nic się na płytce nie zmienia, dopóki nie wpiszesz `YES`.
 - Dwie sumy kontrolne: tego, co przyszło przez sieć, i tego, co płytka odczyta z karty (po opróżnieniu pamięci podręcznej, więc naprawdę z karty). Obie muszą się równać sumie, którą komputer policzył przy wysyłaniu.
 - Jeśli odczyt z karty się nie zgadza, karta jest czytana jeszcze raz, różniące się kawałki po 4 MiB są zapisywane ponownie i cała karta jest sprawdzana od nowa (do 3 razy). Skrypt wypisuje numery złych bloków. Jeśli wracają te same bloki, karta jest zużyta.
@@ -82,8 +94,8 @@ docker run --rm --privileged -v /dev/sdX:/dev/karta -v "$PWD/obraz.img":/obraz.i
 
 ## Plany
 
-- **Banana Pi M1+ i płytki Olimex A20:** test, gdy płytki będą pod ręką. Przy okazji ostrzeżenie, gdy obraz jest dla innej płytki (nazwa płytki jest w nazwie pliku obrazu i w `/etc/armbian-release` na płytce).
-- **Inne płytki (później, jeśli będzie potrzeba):** busybox dla procesora płytki (`uname -m`: arm64, riscv64) oraz systemy uruchamiane z NVMe, USB albo SATA, dopuszczone tylko z dodatkową opcją.
+- **Raspberry Pi 3 i 4, Rock Pi 4:** test na prawdziwych płytkach.
+- **Inne płytki (później, jeśli będzie potrzeba):** riscv64 oraz systemy uruchamiane z NVMe, USB albo SATA, dopuszczone tylko z dodatkową opcją.
 - **Obrazy na NAS-ie:** skrypt już teraz przyjmuje katalog i bierze z niego najnowszy obraz, więc wystarczy udział z NAS-a.
 - **Aplikacja** (pomysł): okienko, w którym podajesz adres i dane logowania płytki, wybierasz obraz z listy i uruchamiasz. W środku pracowałby ten skrypt.
 - **Rozważone i odłożone:** start z sieci (TFTP + NBD) nie testuje U-Boota i pierwszego startu z karty; FEL przez USB wymaga specjalnie zbudowanego U-Boota; przełącznik karty SD (SDWire) i gniazdko sterowane przez sieć pozwoliłyby testować nawet obrazy, które nie startują, warto przy dużej liczbie testów.

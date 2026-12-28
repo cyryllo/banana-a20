@@ -2,11 +2,11 @@
 
 # netflash: write a new image to a running board over the network
 
-`netflash.sh` runs on your computer and puts a new system image on the SD card of a **running** Banana Pro, without taking the card out. The board receives the image over the network, writes it to its own card, checks it and restarts into the new system. The name: to *flash* an image is the usual word for writing it to a card or chip, *net* because it goes over the network.
+`netflash.sh` runs on your computer and puts a new system image on the SD card (or eMMC) of a **running** ARM board, without taking the card out. The board receives the image over the network, writes it to its own card, checks it and restarts into the new system. The name: to *flash* an image is the usual word for writing it to a card or chip, *net* because it goes over the network.
 
 It was made for testing Armbian images as a board maintainer: before every release there are several images to try (Debian and Ubuntu, minimal and desktop), and moving the card between the board and a card reader each time is slow and wears out the slot.
 
-**Status:** works on the Banana Pro (Allwinner A20), tested with Armbian 26.11.3: a 2 GB image in about 6 minutes, the board was back on the network 50 seconds later. Other A20 boards (Banana Pi M1+, Olimex) should work the same way, not tested yet.
+**Status:** works on the Banana Pro and Banana Pi M1+ (Allwinner A20): a 5 GB desktop image in about 16 minutes, a 2 GB one in about 6. 64-bit boards are supported too, so far tested only on a virtual machine.
 
 ## Quick start
 
@@ -21,12 +21,21 @@ The script shows a summary (board model, card, image, size) and asks you to type
 |---|---|
 | `--board ADDRESS` | IP address or name of the board (SSH) |
 | `--image WHAT` | an image file (`.img`, `.img.xz`, `.img.zst`, `.img.gz`), a folder (the newest image in it is used) or an `http(s)` address |
-| `--user NAME` | SSH account on the board, default `root`; another account needs sudo without a password |
+| `--user NAME` | SSH account on the board, default `root`; another account needs sudo |
 | `--key FILE` | SSH key, default `~/.ssh/banana-pro-test` if it exists |
 | `--port N` | port of the receiver on the board, default 5555 (and N+1 for the restart confirmation) |
 | `--device DEV` | the card on the board, default: the disk the running system is on |
 | `--no-verify` | do not read the card back after writing (faster, less safe) |
 | `--yes` | do not ask for confirmation |
+| `--info` | only show the board, change nothing |
+| `--machine` | extra `@netflash KEY=VALUE` lines for other programs |
+
+To log in with a password instead of a key, put it in the environment (it is also used for sudo):
+
+```bash
+read -rs NETFLASH_PASSWORD && export NETFLASH_PASSWORD
+./netflash.sh --board 192.168.0.182 --user pi --image image.img.xz
+```
 
 Fixed settings can go into `~/.config/netflash.conf`:
 
@@ -36,7 +45,9 @@ IMAGE=/mnt/nas/images/      # e.g. a share on the NAS mounted on the computer
 SSH_KEY=~/.ssh/banana-pro-test
 ```
 
-**Needed on the computer:** `ssh`, `curl`, `python3`, `xz` (for `.xz`) or `zstd` (for `.zst`). **On the board:** a running Armbian or Debian with systemd, a network connection, SSH as root (or a user with sudo without a password), and the system started from the SD card.
+**Needed on the computer:** `ssh`, `curl`, `python3`, `xz` (for `.xz`) or `zstd` (for `.zst`). **On the board:** a running Armbian or Debian with systemd, a **network cable** (Wi-Fi would break during the write), SSH as root or a user with sudo, and the system started from the SD card or eMMC.
+
+There is also a window for it: the "Board in the network" target in [PiSafe GUI](https://github.com/cyryllo/pisafe-gui).
 
 ## The idea in one picture
 
@@ -55,7 +66,8 @@ The trick is in step 1. Writing the image **overwrites the system the board is r
 ## Safety checks
 
 - The image is checked against its `.sha` file first, when there is one (Armbian publishes them). A download is completed before anything is written to the board.
-- The board must be a 32-bit ARM (A20), the system must be on an SD card (`/dev/mmcblkN`), and the image must fit on the card.
+- The board must be a 32-bit (armv7) or 64-bit ARM, connected with a cable, the system must be on an SD card or eMMC (`/dev/mmcblkN`), and the image must fit on the card.
+- You get a warning when the image name does not contain the name of the board.
 - Nothing changes on the board before you type `YES`.
 - Two checksums: of what arrived over the network and of what is read back from the card (with the page cache dropped, so it really comes from the card). Both must equal the checksum the computer computed while sending.
 - If the data read back from the card is wrong, the card is read once more, the different 4 MiB parts are written again and the whole card is checked again (up to 3 times). The numbers of the wrong blocks are printed. If the same blocks keep coming back, the card is worn out.
@@ -82,8 +94,8 @@ docker run --rm --privileged -v /dev/sdX:/dev/card -v "$PWD/image.img":/image.im
 
 ## Plans
 
-- **Banana Pi M1+ and Olimex A20 boards:** test as soon as the boards are at hand. Then also a warning when the image is meant for another board (the board name is in the image file name and in `/etc/armbian-release` on the board).
-- **Other boards (later, if needed):** the busybox for the board's CPU (`uname -m`: arm64, riscv64), and systems started from NVMe, USB or SATA, allowed only with an extra option.
+- **Raspberry Pi 3 and 4, Rock Pi 4:** test on real boards.
+- **Other boards (later, if needed):** riscv64, and systems started from NVMe, USB or SATA, allowed only with an extra option.
 - **Images on the NAS:** the script already takes a folder and uses the newest image in it, so a share on the NAS is enough.
 - **An application** (idea): a window where you enter the board's address and login, pick an image from a list and start it. This script would do the work inside.
 - **Considered and put aside:** booting from the network (TFTP + NBD) does not test U-Boot and the first boot from the card; FEL over USB needs a special U-Boot build; an SD card switch (SDWire) and a power switch controlled over the network would make even non-booting images testable, worth it when there are many tests.
