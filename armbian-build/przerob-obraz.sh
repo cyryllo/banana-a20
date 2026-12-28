@@ -144,7 +144,26 @@ wewnatrz() {
 		local d
 		for d in dev dev/pts proc sys run; do
 			case "${d}" in
-				dev) mount --bind /dev "${ROOT}/dev" ;;
+				dev)
+					# CO: wlasny, maly /dev dla chroota (tylko podstawowe urzadzenia).
+					# DLACZEGO nie --bind /dev: pakiety w chroot (udev) zmieniaja
+					# wlasciciela plikow w /dev, a numery grup w obrazie sa inne niz
+					# na komputerze (/dev/kvm tracilo grupe kvm, 2026-12-28).
+					mount -t tmpfs -o mode=0755,nosuid tmpfs "${ROOT}/dev"
+					mkdir "${ROOT}/dev/pts" "${ROOT}/dev/shm"
+					chmod 1777 "${ROOT}/dev/shm"
+					mknod -m 666 "${ROOT}/dev/null" c 1 3
+					mknod -m 666 "${ROOT}/dev/zero" c 1 5
+					mknod -m 666 "${ROOT}/dev/full" c 1 7
+					mknod -m 666 "${ROOT}/dev/random" c 1 8
+					mknod -m 666 "${ROOT}/dev/urandom" c 1 9
+					mknod -m 666 "${ROOT}/dev/tty" c 5 0
+					ln -s /proc/self/fd "${ROOT}/dev/fd"
+					ln -s /proc/self/fd/0 "${ROOT}/dev/stdin"
+					ln -s /proc/self/fd/1 "${ROOT}/dev/stdout"
+					ln -s /proc/self/fd/2 "${ROOT}/dev/stderr"
+					ln -s pts/ptmx "${ROOT}/dev/ptmx"
+					;;
 				dev/pts) mount -t devpts devpts "${ROOT}/dev/pts" -o gid=5,mode=620,ptmxmode=666 ;;
 				proc) mount -t proc proc "${ROOT}/proc" ;;
 				sys) mount -t sysfs sysfs "${ROOT}/sys" ;;
