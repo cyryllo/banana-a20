@@ -1,0 +1,66 @@
+#!/bin/sh
+# lemaker-camera: zdjecie albo podglad z kamery LeMaker (OV5640) na Banana Pro.
+# CO: ustawia rozdzielczosc w czujniku i w ukladzie CSI (media-ctl), a obraz
+#     odbiera GStreamerem.
+# DLACZEGO media-ctl: sterownik sun4i-csi nie ustawia czujnika sam. Bez zgodnych
+#     formatow na obu elementach nagrywanie sie nie zaczyna.
+set -eu
+
+usage() {
+	cat << 'EOF'
+Usage:
+  lemaker-camera photo FILE.jpg [WIDTHxHEIGHT]   take a photo
+  lemaker-camera preview [WIDTHxHEIGHT]          live picture on the screen
+                                                 (text console only, Ctrl+C ends)
+WIDTHxHEIGHT: 640x480 (default) or 1280x720. Run as root.
+EOF
+	exit "${1:-0}"
+}
+fail() { echo "ERROR: $*" >&2; exit 1; }
+
+case "${1:-}" in
+	photo) [ -n "${2:-}" ] || usage 1; FILE=$2; SIZE=${3:-640x480} ;;
+	preview) SIZE=${2:-640x480} ;;
+	-h | --help) usage ;;
+	*) usage 1 ;;
+esac
+case "$SIZE" in 640x480 | 1280x720) ;; *) fail "size must be 640x480 or 1280x720" ;; esac
+[ "$(id -u)" = 0 ] || fail "run as root (sudo)"
+for t in media-ctl gst-launch-1.0; do
+	command -v $t > /dev/null || fail "$t is missing, install the packages from the README"
+done
+
+# CO: szukanie kamery. DLACZEGO: numery /dev/media* i adres magistrali I2C w
+# nazwie czujnika zaleza od kolejnosci startu.
+MEDIA=""
+for m in /dev/media*; do
+	media-ctl -d "$m" -p 2> /dev/null | grep -q 'driver *sun4i-csi' && MEDIA=$m
+done
+[ -n "$MEDIA" ] || fail "no camera found, is the overlay enabled? (user_overlays=bananapro-lemaker-camera)"
+SENSOR=$(media-ctl -d "$MEDIA" -p | sed -n 's/^- entity [0-9]*: \(ov5640 [^ ]*\) .*/\1/p')
+[ -n "$SENSOR" ] || fail "the OV5640 sensor does not answer, check the ribbon cable"
+VIDEO=$(media-ctl -d "$MEDIA" -e sun4i_csi)
+
+media-ctl -d "$MEDIA" --set-v4l2 "\"$SENSOR\":0[fmt:YUYV8_2X8/$SIZE@1/30]"
+media-ctl -d "$MEDIA" --set-v4l2 "\"sun4i-csi-0\":0[fmt:YUYV8_2X8/$SIZE]"
+CAPS="video/x-raw,format=I420,width=${SIZE%x*},height=${SIZE#*x}"
+
+if [ "$1" = photo ]; then
+	# DLACZEGO 30 klatek: czujnik potrzebuje chwili na dobranie jasnosci i
+	# kolorow. multifilesink nadpisuje plik, zostaje ostatnia klatka.
+	gst-launch-1.0 -q v4l2src device="$VIDEO" num-buffers=30 ! "$CAPS" ! \
+		jpegenc quality=92 ! multifilesink location="$FILE"
+	[ -s "$FILE" ] || fail "no picture from the camera"
+	echo "$FILE"
+else
+	SCREEN=""
+	for c in /sys/class/drm/card*-*; do
+		[ "$(cat "$c/status")" = connected ] || continue
+		case "$c" in *LVDS* | *DPI* | *Unknown*) SCREEN=$c; break ;; esac
+		[ -n "$SCREEN" ] || SCREEN=$c
+	done
+	[ -n "$SCREEN" ] || fail "no screen connected"
+	exec gst-launch-1.0 -q v4l2src device="$VIDEO" ! "$CAPS" ! \
+		queue max-size-buffers=2 leaky=downstream ! videoconvert ! video/x-raw,format=BGRx ! \
+		kmssink connector-id="$(cat "$SCREEN/connector_id")" sync=false
+fi

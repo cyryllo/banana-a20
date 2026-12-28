@@ -1,0 +1,90 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * Kamera LeMaker (OV5640, 5 Mpx) na zlaczu CSI0 plytki Banana Pro.
+ * Piny z sekcji [csi0_para] w plikach fex: dane PE0-PE11, I2C1 (PB18/PB19),
+ * zasilanie PH16, reset PH14, uspienie (stby) PH19.
+ */
+/ {
+	compatible = "lemaker,bananapro", "allwinner,sun7i-a20";
+
+	/* CO: wlacznik zasilania kamery (PH16, stan wysoki = wlaczone). */
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			lemaker_cam_power: lemaker-cam-power {
+				compatible = "regulator-fixed";
+				regulator-name = "lemaker-cam-power";
+				regulator-min-microvolt = <2800000>;
+				regulator-max-microvolt = <2800000>;
+				gpio = <&pio 7 16 0>;
+				enable-active-high;
+				startup-delay-us = <5000>;
+			};
+		};
+	};
+
+	/* CO: czujnik na magistrali I2C1.
+	 * DLACZEGO 0x3c: fex podaje adres 8-bitowy 0x78, tu wpisuje sie 7-bitowy.
+	 * DLACZEGO reg_ldo3: linie PE maja byc zasilane 2,8 V (csi_vol_iovdd). */
+	fragment@1 {
+		target = <&i2c1>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			camera@3c {
+				compatible = "ovti,ov5640";
+				reg = <0x3c>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&csi0_clk_pin>;
+				clocks = <&ccu 158>;	/* CLK_CSI0, wychodzi na PE1 */
+				clock-names = "xclk";
+				assigned-clocks = <&ccu 158>;
+				assigned-clock-rates = <24000000>;
+				reset-gpios = <&pio 7 14 1>;	/* PH14, aktywny niski */
+				powerdown-gpios = <&pio 7 19 0>;	/* PH19, aktywny wysoki */
+				DOVDD-supply = <&reg_ldo3>;
+				AVDD-supply = <&lemaker_cam_power>;
+				DVDD-supply = <&lemaker_cam_power>;
+				/* DLACZEGO: modul siedzi w obudowie "do gory nogami"
+				 * (w fex: csi_vflip = 1), sterownik obraca obraz. */
+				rotation = <180>;
+
+				port {
+					cam_to_csi0: endpoint {
+						remote-endpoint = <&csi0_from_cam>;
+						bus-width = <8>;
+						data-shift = <2>;	/* czujnik: linie D9-D2 */
+						hsync-active = <1>;
+						vsync-active = <0>;
+						data-active = <1>;
+						pclk-sample = <1>;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@2 {
+		target = <&csi0>;
+		__overlay__ {
+			pinctrl-names = "default";
+			pinctrl-0 = <&csi0_8bits_pins>;
+			status = "okay";
+
+			port {
+				csi0_from_cam: endpoint {
+					remote-endpoint = <&cam_to_csi0>;
+					bus-width = <8>;
+					hsync-active = <1>;
+					vsync-active = <0>;
+					data-active = <1>;
+					pclk-sample = <1>;
+				};
+			};
+		};
+	};
+};
