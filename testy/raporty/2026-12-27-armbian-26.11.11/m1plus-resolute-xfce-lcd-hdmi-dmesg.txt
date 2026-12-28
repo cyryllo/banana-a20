@@ -1,0 +1,757 @@
+[    0.000000] Booting Linux on physical CPU 0x0
+[    0.000000] Linux version 6.18.71-current-sunxi (build@armbian) (arm-linux-gnueabihf-gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP Wed Dec 23 09:42:46 UTC 2026
+[    0.000000] CPU: ARMv7 Processor [410fc074] revision 4 (ARMv7), cr=50c5387d
+[    0.000000] CPU: div instructions available: patching division code
+[    0.000000] CPU: PIPT / VIPT nonaliasing data cache, VIPT aliasing instruction cache
+[    0.000000] OF: fdt: Machine model: Banana Pi BPI-M1-Plus
+[    0.000000] Memory policy: Data cache writealloc
+[    0.000000] Reserved memory: created CMA memory pool at 0x4a000000, size 96 MiB
+[    0.000000] OF: reserved mem: initialized node default-pool, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: 0x4a000000..0x4fffffff (98304 KiB) map reusable default-pool
+[    0.000000] Zone ranges:
+[    0.000000]   Normal   [mem 0x0000000040000000-0x000000006fffffff]
+[    0.000000]   HighMem  [mem 0x0000000070000000-0x000000007dffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000007dffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000007dffffff]
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: Using PSCI v0.1 Function IDs from DT
+[    0.000000] percpu: Embedded 20 pages/cpu s49484 r8192 d24244 u81920
+[    0.000000] pcpu-alloc: s49484 r8192 d24244 u81920 alloc=20*4096
+[    0.000000] pcpu-alloc: [0] 0 [0] 1 
+[    0.000000] Kernel command line: root=UUID=5fcf53ee-f19e-4ceb-9a3d-5edca4e93ae4 rootwait rootfstype=ext4 splash plymouth.ignore-serial-consoles console=ttyS0,115200 console=tty1 hdmi.audio=EDID:0 disp.screen0_output_mode=1920x1080p60 consoleblank=0 loglevel=1 ubootpart=8a037b09-01 ubootsource=mmc usb-storage.quirks=0x2537:0x1066:u,0x2537:0x1068:u   sunxi_ve_mem_reserve=0 sunxi_g2d_mem_reserve=0 sunxi_fb_mem_reserve=16 cgroup_enable=memory
+[    0.000000] Unknown kernel command line parameters "splash ubootpart=8a037b09-01 ubootsource=mmc sunxi_ve_mem_reserve=0 sunxi_g2d_mem_reserve=0 sunxi_fb_mem_reserve=16 cgroup_enable=memory", will be passed to user space.
+[    0.000000] printk: log buffer data + meta data: 131072 + 409600 = 540672 bytes
+[    0.000000] Dentry cache hash table entries: 131072 (order: 7, 524288 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 253952
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] allocated 1048576 bytes of page_ext
+[    0.000000] ftrace: allocating 46879 entries in 138 pages
+[    0.000000] ftrace: allocated 138 pages with 3 groups
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=8 to nr_cpu_ids=2.
+[    0.000000] 	Rude variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] RCU Tasks Rude: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000] RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000] NR_IRQS: 16, nr_irqs: 16, preallocated irqs: 16
+[    0.000000] GIC: Using split EOI/Deactivate mode
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer running at 24.00MHz (phys).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x588fe9dc0, max_idle_ns: 440795202592 ns
+[    0.000001] sched_clock: 56 bits at 24MHz, resolution 41ns, wraps every 4398046511097ns
+[    0.000019] Switching to timer-based delay loop, resolution 41ns
+[    0.000586] clocksource: timer: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 79635851949 ns
+[    0.001624] Console: colour dummy device 80x30
+[    0.001656] printk: legacy console [tty1] enabled
+[    0.001858] Calibrating delay loop (skipped), value calculated using timer frequency.. 48.00 BogoMIPS (lpj=96000)
+[    0.001888] CPU: Testing write buffer coherency: ok
+[    0.001969] pid_max: default: 32768 minimum: 301
+[    0.008663] LSM: initializing lsm=capability,yama,safesetid,apparmor,bpf
+[    0.011924] Yama: becoming mindful.
+[    0.012398] AppArmor: AppArmor initialized
+[    0.013029] LSM support for eBPF active
+[    0.014515] VFS: Disk quotas dquot_6.6.0
+[    0.014830] VFS: Dquot-cache hash table entries: 1024 (order 0, 4096 bytes)
+[    0.015167] Mount-cache hash table entries: 2048 (order: 1, 8192 bytes, linear)
+[    0.015195] Mountpoint-cache hash table entries: 2048 (order: 1, 8192 bytes, linear)
+[    0.031893] CPU0: thread -1, cpu 0, socket 0, mpidr 80000000
+[    0.034565] Setting up static identity map for 0x40100000 - 0x40100054
+[    0.034959] rcu: Hierarchical SRCU implementation.
+[    0.034978] rcu: 	Max phase no-delay instances is 1000.
+[    0.035555] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.038405] smp: Bringing up secondary CPUs ...
+[    0.050063] CPU1: thread -1, cpu 1, socket 0, mpidr 80000001
+[    0.050380] smp: Brought up 1 node, 2 CPUs
+[    0.050408] SMP: Total of 2 processors activated (96.00 BogoMIPS).
+[    0.050424] CPU: All CPU(s) started in HYP mode.
+[    0.050432] CPU: Virtualization extensions available.
+[    0.050775] Memory: 858516K/1015808K available (10240K kernel code, 1640K rwdata, 9072K rodata, 1024K init, 360K bss, 54896K reserved, 98304K cma-reserved, 229376K highmem)
+[    0.052862] devtmpfs: initialized
+[    0.067702] VFP support v0.3: implementor 41 architecture 2 part 30 variant 7 rev 4
+[    0.068829] posixtimers hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.068953] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.074939] pinctrl core: initialized pinctrl subsystem
+[    0.078931] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.088379] DMA: preallocated 256 KiB pool for atomic coherent allocations
+[    0.089419] audit: initializing netlink subsys (disabled)
+[    0.090112] audit: type=2000 audit(0.076:1): state=initialized audit_enabled=0 res=1
+[    0.091062] thermal_sys: Registered thermal governor 'fair_share'
+[    0.091083] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.091095] thermal_sys: Registered thermal governor 'step_wise'
+[    0.091273] cpuidle: using governor ladder
+[    0.091327] cpuidle: using governor menu
+[    0.092214] hw-breakpoint: found 5 (+1 reserved) breakpoint and 4 watchpoint registers.
+[    0.092244] hw-breakpoint: maximum watchpoint size is 8 bytes.
+[    0.104711] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /soc/hdmi@1c16000
+[    0.104792] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /lemaker-lcd-panel
+[    0.105070] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.105192] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.105356] /soc/lcd-controller@1c0d000: Fixed dependency cycle(s) with /soc/hdmi@1c16000
+[    0.105538] /soc/lcd-controller@1c0d000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.105720] /soc/lcd-controller@1c0d000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.106215] /soc/hdmi@1c16000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0d000
+[    0.106414] /soc/hdmi@1c16000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0c000
+[    0.106966] /soc/interrupt-controller@1c81000: Fixed dependency cycle(s) with /soc/interrupt-controller@1c81000
+[    0.107269] /soc/display-frontend@1e00000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.107562] /soc/display-frontend@1e00000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.107869] /soc/display-frontend@1e20000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.108160] /soc/display-frontend@1e20000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.108307] /soc/display-backend@1e40000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0d000
+[    0.108418] /soc/display-backend@1e40000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0c000
+[    0.108539] /soc/display-backend@1e40000: Fixed dependency cycle(s) with /soc/display-frontend@1e20000
+[    0.108661] /soc/display-backend@1e40000: Fixed dependency cycle(s) with /soc/display-frontend@1e00000
+[    0.108814] /soc/display-backend@1e60000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0d000
+[    0.108925] /soc/display-backend@1e60000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0c000
+[    0.109046] /soc/display-backend@1e60000: Fixed dependency cycle(s) with /soc/display-frontend@1e20000
+[    0.109167] /soc/display-backend@1e60000: Fixed dependency cycle(s) with /soc/display-frontend@1e00000
+[    0.110404] /lemaker-lcd-panel: Fixed dependency cycle(s) with /soc/lcd-controller@1c0c000
+[    0.110669] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /soc/hdmi@1c16000
+[    0.110726] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /lemaker-lcd-panel
+[    0.110929] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.111062] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.111520] /soc/lcd-controller@1c0d000: Fixed dependency cycle(s) with /soc/hdmi@1c16000
+[    0.111724] /soc/lcd-controller@1c0d000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.111925] /soc/lcd-controller@1c0d000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.114358] /soc/lcd-controller@1c0d000: Fixed dependency cycle(s) with /soc/hdmi@1c16000
+[    0.114653] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /soc/hdmi@1c16000
+[    0.115108] /soc/hdmi@1c16000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0d000
+[    0.115399] /soc/hdmi@1c16000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0c000
+[    0.123357] /soc/display-frontend@1e00000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.123554] /soc/display-frontend@1e00000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.124052] /soc/display-frontend@1e20000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.124224] /soc/display-frontend@1e20000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.124715] /soc/display-frontend@1e20000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.124994] /soc/display-frontend@1e00000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.125221] /soc/lcd-controller@1c0d000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.125373] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /soc/display-backend@1e40000
+[    0.125528] /soc/display-backend@1e40000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0d000
+[    0.125699] /soc/display-backend@1e40000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0c000
+[    0.125851] /soc/display-backend@1e40000: Fixed dependency cycle(s) with /soc/display-frontend@1e20000
+[    0.126024] /soc/display-backend@1e40000: Fixed dependency cycle(s) with /soc/display-frontend@1e00000
+[    0.126599] /soc/display-frontend@1e20000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.126898] /soc/display-frontend@1e00000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.127123] /soc/lcd-controller@1c0d000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.127267] /soc/lcd-controller@1c0c000: Fixed dependency cycle(s) with /soc/display-backend@1e60000
+[    0.127422] /soc/display-backend@1e60000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0d000
+[    0.127562] /soc/display-backend@1e60000: Fixed dependency cycle(s) with /soc/lcd-controller@1c0c000
+[    0.127762] /soc/display-backend@1e60000: Fixed dependency cycle(s) with /soc/display-frontend@1e20000
+[    0.127914] /soc/display-backend@1e60000: Fixed dependency cycle(s) with /soc/display-frontend@1e00000
+[    0.129496] /soc/hdmi@1c16000: Fixed dependency cycle(s) with /hdmi-connector
+[    0.129902] /hdmi-connector: Fixed dependency cycle(s) with /soc/hdmi@1c16000
+[    0.153179] iommu: Default domain type: Translated
+[    0.153208] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.154214] SCSI subsystem initialized
+[    0.156489] libata version 3.00 loaded.
+[    0.156873] usbcore: registered new interface driver usbfs
+[    0.156968] usbcore: registered new interface driver hub
+[    0.157043] usbcore: registered new device driver usb
+[    0.157343] pps_core: LinuxPPS API ver. 1 registered
+[    0.157357] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.157384] PTP clock support registered
+[    0.158482] Advanced Linux Sound Architecture Driver Initialized.
+[    0.160417] NetLabel: Initializing
+[    0.160447] NetLabel:  domain hash size = 128
+[    0.160459] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.160590] NetLabel:  unlabeled traffic allowed by default
+[    0.166956] clocksource: Switched to clocksource arch_sys_counter
+[    0.172696] AppArmor: AppArmor Filesystem Enabled
+[    0.199517] NET: Registered PF_INET protocol family
+[    0.199913] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.287680] tcp_listen_portaddr_hash hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    0.287973] TCP established hash table entries: 8192 (order: 3, 32768 bytes, linear)
+[    0.288181] TCP bind hash table entries: 8192 (order: 5, 131072 bytes, linear)
+[    0.288589] TCP: Hash tables configured (established 8192 bind 8192)
+[    0.288845] UDP hash table entries: 512 (order: 3, 28672 bytes, linear)
+[    0.288986] UDP-Lite hash table entries: 512 (order: 3, 28672 bytes, linear)
+[    0.289867] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.293527] Initialise system trusted keyrings
+[    0.293752] Key type blacklist registered
+[    0.294654] Trying to unpack rootfs image as initramfs...
+[    0.295095] workingset: timestamp_bits=14 max_order=18 bucket_order=4
+[    0.308333] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.327779] fuse: init (API version 7.45)
+[    0.333224] integrity: Platform Keyring initialized
+[    0.333951] cryptd: max_cpu_qlen set to 1000
+[    0.334079] Key type asymmetric registered
+[    0.334105] Asymmetric key parser 'x509' registered
+[    0.334530] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 246)
+[    0.335325] io scheduler mq-deadline registered
+[    0.335357] io scheduler kyber registered
+[    0.335951] io scheduler bfq registered
+[    0.348349] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.369193] Serial: 8250/16550 driver, 8 ports, IRQ sharing disabled
+[    0.403676] brd: module loaded
+[    0.417256] loop: module loaded
+[    0.418924] ahci-sunxi 1c18000.sata: supply ahci not found, using dummy regulator
+[    0.419515] ahci-sunxi 1c18000.sata: supply phy not found, using dummy regulator
+[    0.419634] ahci-sunxi 1c18000.sata: supply target not found, using dummy regulator
+[    0.467457] ahci-sunxi 1c18000.sata: controller can't do PMP, turning off CAP_PMP
+[    0.467514] ahci-sunxi 1c18000.sata: forcing PORTS_IMPL to 0x1
+[    0.467657] ahci-sunxi 1c18000.sata: AHCI vers 0001.0100, 32 command slots, 3 Gbps, platform mode
+[    0.467685] ahci-sunxi 1c18000.sata: 1/1 ports implemented (port mask 0x1)
+[    0.467703] ahci-sunxi 1c18000.sata: flags: ncq sntf pm led clo only pio slum part ccc 
+[    0.471428] scsi host0: ahci-sunxi
+[    0.472490] ata1: SATA max UDMA/133 mmio [mem 0x01c18000-0x01c18fff] port 0x100 irq 32 lpm-pol 0
+[    0.482831] usbcore: registered new interface driver usb-storage
+[    0.485861] sunxi-rtc 1c20d00.rtc: registered as rtc0
+[    0.485948] sunxi-rtc 1c20d00.rtc: setting system clock to 1970-01-01T00:00:08 UTC (8)
+[    0.486332] i2c_dev: i2c /dev entries driver
+[    0.490745] sunxi-wdt 1c20c90.watchdog: Watchdog enabled (timeout=16 sec, nowayout=0)
+[    0.491505] device-mapper: uevent: version 1.0.3
+[    0.492390] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    0.496073] sun4i-ss 1c15000.crypto-engine: no reset control found
+[    0.496192] sun4i-ss 1c15000.crypto-engine: Die ID 0
+[    0.498280] clocksource: hstimer: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 6370868154 ns
+[    0.499258] hid: raw HID events driver (C) Jiri Kosina
+[    0.499560] usbcore: registered new interface driver usbhid
+[    0.499580] usbhid: USB HID core driver
+[    0.500977] armv7-pmu pmu: hw perfevents: no interrupt-affinity property, guessing.
+[    0.502193] hw perfevents: enabled with armv7_cortex_a7 PMU driver, 5 (8000000f) counters available
+[    0.519851] NET: Registered PF_INET6 protocol family
+[    0.525508] Segment Routing with IPv6
+[    0.525704] In-situ OAM (IOAM) with IPv6
+[    0.525889] NET: Registered PF_PACKET protocol family
+[    0.525920] NET: Registered PF_KEY protocol family
+[    0.526018] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[    0.527647] Key type dns_resolver registered
+[    0.528542] Registering SWP/SWPB emulation handler
+[    0.544933] registered taskstats version 1
+[    0.545337] Loading compiled-in X.509 certificates
+[    0.565638] zswap: loaded using pool zstd
+[    0.569727] Key type .fscrypt registered
+[    0.569770] Key type fscrypt-provisioning registered
+[    0.798558] ata1: SATA link down (SStatus 0 SControl 300)
+[    1.978183] Freeing initrd memory: 21116K
+[    2.036176] Key type encrypted registered
+[    2.036223] AppArmor: AppArmor sha256 policy hashing enabled
+[    2.058280] gpio gpiochip0: Static allocation of GPIO base is deprecated, use dynamic allocation.
+[    2.061197] sun4i-pinctrl 1c20800.pinctrl: initialized sunXi PIO driver
+[    2.062614] sun4i-pinctrl 1c20800.pinctrl: supply vcc-ph not found, using dummy regulator
+[    2.064032] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pb not found, using dummy regulator
+[    2.065311] printk: legacy console [ttyS0] disabled
+[    2.086184] 1c28000.serial: ttyS0 at MMIO 0x1c28000 (irq = 70, base_baud = 1500000) is a U6_16550A
+[    2.086284] printk: legacy console [ttyS0] enabled
+[    2.088801] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[    2.098555] axp20x-i2c 0-0034: AXP20x variant AXP209 found
+[    2.115513] input: axp20x-pek as /devices/platform/soc/1c2ac00.i2c/i2c-0/0-0034/axp20x-pek/input/input0
+[    2.122883] axp20x-i2c 0-0034: Backup (RTC) battery charging is disabled
+[    2.123148] axp20x-i2c 0-0034: AXP20X driver loaded
+[    2.124773] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pi not found, using dummy regulator
+[    2.129681] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pf not found, using dummy regulator
+[    2.132045] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[    2.140277] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[    2.143812] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pa not found, using dummy regulator
+[    2.144479] sun7i-dwmac 1c50000.ethernet: IRQ eth_wake_irq not found
+[    2.144515] sun7i-dwmac 1c50000.ethernet: IRQ sfty not found
+[    2.144832] sun7i-dwmac 1c50000.ethernet: PTP uses main clock
+[    2.145754] sunxi-mmc 1c0f000.mmc: Got CD GPIO
+[    2.171512] sunxi-mmc 1c0f000.mmc: initialized, max. request size: 16384 KB
+[    2.210257] mmc0: host does not support reading read-only switch, assuming write-enable
+[    2.212265] mmc0: new high speed SDHC card at address 1234
+[    2.214688] mmcblk0: mmc0:1234 SA16G 14.6 GiB
+[    2.220722]  mmcblk0: p1
+[    2.247753] sun7i-dwmac 1c50000.ethernet: Version ID not available
+[    2.247804] sun7i-dwmac 1c50000.ethernet: 	DWMAC1000
+[    2.247821] sun7i-dwmac 1c50000.ethernet: No HW DMA feature register supported
+[    2.247836] sun7i-dwmac 1c50000.ethernet: TX Checksum insertion supported
+[    2.247852] sun7i-dwmac 1c50000.ethernet: Normal descriptors
+[    2.247867] sun7i-dwmac 1c50000.ethernet: Ring mode enabled
+[    2.271958] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[    2.280232] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[    2.282404] of_cfs_init
+[    2.282652] of_cfs_init: OK
+[    2.384294] clk: Disabling unused clocks
+[    2.384524] PM: genpd: Disabling unused power domains
+[    2.384557] ALSA device list:
+[    2.384569]   #0: sun4i-codec
+[    2.393499] Freeing unused kernel image (initmem) memory: 1024K
+[    2.394103] Run /init as init process
+[    2.394128]   with arguments:
+[    2.394144]     /init
+[    2.394156]     splash
+[    2.394168]   with environment:
+[    2.394179]     HOME=/
+[    2.394191]     TERM=linux
+[    2.394202]     ubootpart=8a037b09-01
+[    2.394213]     ubootsource=mmc
+[    2.394225]     sunxi_ve_mem_reserve=0
+[    2.394237]     sunxi_g2d_mem_reserve=0
+[    2.394249]     sunxi_fb_mem_reserve=16
+[    2.394260]     cgroup_enable=memory
+[    4.597053] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[    4.663500] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[    4.671662] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[    4.802051] sun7i-dwmac 1c50000.ethernet end0: renamed from eth0
+[    6.923068] raid6: neonx8   gen()   580 MB/s
+[    6.991043] raid6: neonx4   gen()   818 MB/s
+[    7.059059] raid6: neonx2   gen()   821 MB/s
+[    7.127049] raid6: neonx1   gen()   673 MB/s
+[    7.195061] raid6: int32x8  gen()   250 MB/s
+[    7.263084] raid6: int32x4  gen()   288 MB/s
+[    7.331086] raid6: int32x2  gen()   364 MB/s
+[    7.399067] raid6: int32x1  gen()   334 MB/s
+[    7.399084] raid6: using algorithm neonx2 gen() 821 MB/s
+[    7.467058] raid6: .... xor() 613 MB/s, rmw enabled
+[    7.467073] raid6: using neon recovery algorithm
+[    7.469655] xor: measuring software checksum speed
+[    7.472626]    arm4regs        :  1120 MB/sec
+[    7.477422]    8regs           :   688 MB/sec
+[    7.482273]    32regs          :   680 MB/sec
+[    7.485052]    neon            :  1198 MB/sec
+[    7.485074] xor: using function: neon (1198 MB/sec)
+[    7.682114] Btrfs loaded, zoned=no, fsverity=yes
+[    8.860680] EXT4-fs (mmcblk0p1): mounted filesystem 5fcf53ee-f19e-4ceb-9a3d-5edca4e93ae4 ro with writeback data mode. Quota mode: none.
+[    9.812323] systemd[1]: System time advanced to built-in epoch: Wed 2026-09-16 16:55:31 CEST
+[    9.855710] systemd[1]: Inserted module 'autofs4'
+[   10.298665] systemd[1]: systemd 259.9-0ubuntu0.1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+[   10.298751] systemd[1]: Detected architecture arm.
+[   10.331997] systemd[1]: Hostname set to <bananapim1plus>.
+[   12.668896] systemd[1]: Queued start job for default target graphical.target.
+[   12.705491] systemd[1]: Created slice system-cups.slice - CUPS Slice.
+[   12.711742] systemd[1]: Created slice system-modprobe.slice - Slice /system/modprobe.
+[   12.717164] systemd[1]: Created slice system-serial\x2dgetty.slice - Slice /system/serial-getty.
+[   12.720583] systemd[1]: Created slice user.slice - User and Session Slice.
+[   12.721700] systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+[   12.724176] systemd[1]: Set up automount proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point.
+[   12.724977] systemd[1]: Reached target imports.target - Image Downloads.
+[   12.725992] systemd[1]: Reached target slices.target - Slice Units.
+[   12.726680] systemd[1]: Reached target swap.target - Swaps.
+[   12.765473] systemd[1]: Listening on rpcbind.socket - RPCbind Server Activation Socket.
+[   12.767512] systemd[1]: Listening on syslog.socket - Syslog Socket.
+[   12.785061] systemd[1]: Listening on systemd-ask-password.socket - Query the User Interactively for a Password.
+[   12.797103] systemd[1]: Listening on systemd-creds.socket - Credential Encryption/Decryption.
+[   12.814526] systemd[1]: Listening on systemd-factory-reset.socket - Factory Reset Management.
+[   12.816320] systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+[   12.818017] systemd[1]: Listening on systemd-journald.socket - Journal Sockets.
+[   12.836904] systemd[1]: Listening on systemd-mute-console.socket - Console Output Muting Service Socket.
+[   12.837587] systemd[1]: systemd-pcrextend.socket - TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-uki
+[   12.837938] systemd[1]: systemd-pcrlock.socket - Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+[   12.839225] systemd[1]: Listening on systemd-resolved-monitor.socket - Resolve Monitor Varlink Socket.
+[   12.840598] systemd[1]: Listening on systemd-resolved-varlink.socket - Resolve Service Varlink Socket.
+[   12.842091] systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+[   12.843562] systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+[   12.844955] systemd[1]: Listening on systemd-udevd-varlink.socket - udev Varlink Socket.
+[   12.846491] systemd[1]: dev-hugepages.mount - Huge Pages File System skipped, unmet condition check ConditionPathExists=/sys/kernel/mm/hugepages
+[   12.856244] systemd[1]: Mounting dev-mqueue.mount - POSIX Message Queue File System...
+[   12.868894] systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+[   12.892665] systemd[1]: Mounting sys-kernel-tracing.mount - Kernel Trace File System...
+[   12.899951] systemd[1]: auth-rpcgss-module.service - Kernel Module supporting RPCSEC_GSS skipped, unmet condition check ConditionPathExists=/etc/krb5.keytab
+[   12.920378] systemd[1]: Starting fake-hwclock-load.service - Restore the current clock...
+[   12.948020] systemd[1]: Starting keyboard-setup.service - Set the console keyboard layout...
+[   12.979574] systemd[1]: Starting kmod-static-nodes.service - Create List of Static Device Nodes...
+[   12.980994] systemd[1]: modprobe@configfs.service - Load Kernel Module configfs skipped, unmet condition check ConditionKernelModuleLoaded=!configfs
+[   13.022670] systemd[1]: Mounting sys-kernel-config.mount - Kernel Configuration File System...
+[   13.024026] systemd[1]: modprobe@drm.service - Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+[   13.091783] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+[   13.092491] systemd[1]: modprobe@fuse.service - Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+[   13.127714] systemd[1]: Mounting sys-fs-fuse-connections.mount - FUSE Control File System...
+[   13.139791] systemd[1]: systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+[   13.193300] systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+[   13.204880] systemd[1]: systemd-pcrmachine.service - TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[   13.206585] systemd[1]: systemd-tpm2-setup-early.service - Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[   13.206987] systemd[1]: systemd-pcrnvdone.service - TPM PCR NvPCR Initialization Separator skipped, unmet condition check ConditionPathExists=/etc/initrd-release
+[   13.211695] systemd[1]: systemd-pcrproduct.service - TPM NvPCR Product ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[   13.235760] systemd[1]: Starting systemd-udev-load-credentials.service - Load udev Rules from Credentials...
+[   13.296004] systemd[1]: Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+[   13.431813] systemd[1]: Mounted dev-mqueue.mount - POSIX Message Queue File System.
+[   13.437338] systemd[1]: Mounted sys-kernel-debug.mount - Kernel Debug File System.
+[   13.444746] systemd[1]: Mounted sys-kernel-tracing.mount - Kernel Trace File System.
+[   13.459664] systemd[1]: Finished kmod-static-nodes.service - Create List of Static Device Nodes.
+[   13.469251] systemd[1]: Mounted sys-kernel-config.mount - Kernel Configuration File System.
+[   13.472957] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[   13.479560] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+[   13.482338] systemd[1]: Mounted sys-fs-fuse-connections.mount - FUSE Control File System.
+[   13.493582] systemd[1]: Finished systemd-modules-load.service - Load Kernel Modules.
+[   13.530664] systemd[1]: Starting systemd-sysctl.service - Apply Kernel Variables...
+[   13.563901] systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully...
+[   13.575960] systemd[1]: Finished systemd-udev-load-credentials.service - Load udev Rules from Credentials.
+[   13.602270] systemd[1]: fake-hwclock-load.service: Deactivated successfully.
+[   13.609323] systemd[1]: Finished fake-hwclock-load.service - Restore the current clock.
+[   13.625037] systemd[1]: systemd-fsck-root.service - File System Check on Root Device skipped, unmet condition check ConditionPathExists=!/run/initramfs/fsck-root
+[   13.651628] systemd[1]: Starting systemd-remount-fs.service - Remount Root and Kernel File Systems...
+[   13.847786] systemd[1]: Finished systemd-sysctl.service - Apply Kernel Variables.
+[   13.885797] systemd[1]: Starting armbian-console-loglevel.service - Armbian console log level from kernel command line...
+[   13.955268] EXT4-fs (mmcblk0p1): re-mounted 5fcf53ee-f19e-4ceb-9a3d-5edca4e93ae4 r/w.
+[   13.975639] systemd[1]: Finished systemd-remount-fs.service - Remount Root and Kernel File Systems.
+[   13.984571] systemd[1]: systemd-hwdb-update.service - Rebuild Hardware Database skipped, unmet condition check ConditionNeedsUpdate=/etc
+[   13.985265] systemd[1]: systemd-pstore.service - Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+[   14.019898] systemd[1]: Starting systemd-random-seed.service - Load/Save OS Random Seed...
+[   14.020426] systemd[1]: systemd-tpm2-setup.service - TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[   14.032987] systemd[1]: Finished systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+[   14.044000] systemd[1]: systemd-sysusers.service - Create System Users skipped, no trigger condition checks were met.
+[   14.095734] systemd[1]: Starting systemd-resolved.service - Network Name Resolution...
+[   14.122004] systemd[1]: Starting systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev...
+[   14.147781] systemd[1]: Finished armbian-console-loglevel.service - Armbian console log level from kernel command line.
+[   14.369004] systemd[1]: Finished systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev.
+[   14.395784] systemd[1]: Starting systemd-udevd.service - Rule-based Manager for Device Events and Files...
+[   14.403575] systemd[1]: Finished keyboard-setup.service - Set the console keyboard layout.
+[   14.405220] systemd[1]: Reached target local-fs-pre.target - Preparation for Local File Systems.
+[   14.833550] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[   14.840622] platform 1c13400.phy: deferred probe pending: (reason unknown)
+[   14.840672] platform 1c14000.usb: deferred probe pending: platform: supplier 1c13400.phy not ready
+[   14.840690] platform 1c1c000.usb: deferred probe pending: platform: supplier 1c13400.phy not ready
+[   14.840706] platform 1c1c400.usb: deferred probe pending: platform: supplier 1c13400.phy not ready
+[   14.840722] platform 1c14400.usb: deferred probe pending: platform: supplier 1c13400.phy not ready
+[   14.840738] platform 1c0c000.lcd-controller: deferred probe pending: (reason unknown)
+[   15.039991] systemd[1]: Mounting tmp.mount - /tmp...
+[   15.200732] systemd[1]: Mounted tmp.mount - /tmp.
+[   15.202641] systemd[1]: Reached target local-fs.target - Local File Systems.
+[   15.232751] systemd[1]: Listening on systemd-sysext.socket - System Extension Image Management.
+[   15.257785] systemd[1]: Starting apparmor.service - Load AppArmor profiles...
+[   15.302018] systemd[1]: Starting armbian-zram-config.service - Armbian ZRAM config...
+[   15.354294] systemd[1]: Starting console-setup.service - Set console font and keymap...
+[   15.423749] systemd[1]: Starting netplan-configure.service - Netplan Backend Configuration...
+[   15.474243] systemd[1]: Starting plymouth-read-write.service - Tell Plymouth To Write Out Runtime Data...
+[   15.540027] systemd[1]: Starting systemd-binfmt.service - Set Up Additional Binary Formats...
+[   15.807589] systemd[1]: Finished console-setup.service - Set console font and keymap.
+[   15.933708] systemd[1]: proc-sys-fs-binfmt_misc.automount: Got automount request for /proc/sys/fs/binfmt_misc, triggered by 273 (systemd-binfmt)
+[   16.005541] systemd[1]: Mounting proc-sys-fs-binfmt_misc.mount - Arbitrary Executable File Formats File System...
+[   16.123183] random: crng init done
+[   16.248550] systemd[1]: Finished systemd-random-seed.service - Load/Save OS Random Seed.
+[   16.253258] systemd[1]: first-boot-complete.target - First Boot Complete skipped, unmet condition check ConditionFirstBoot=yes
+[   16.253703] systemd[1]: systemd-machine-id-commit.service - Save Transient machine-id to Disk skipped, unmet condition check ConditionPathIsMountPoint=/etc/machine-id
+[   16.424309] systemd[1]: Mounted proc-sys-fs-binfmt_misc.mount - Arbitrary Executable File Formats File System.
+[   16.464915] systemd[1]: Finished systemd-binfmt.service - Set Up Additional Binary Formats.
+[   16.677653] systemd[1]: Finished systemd-udev-trigger.service - Coldplug All udev Devices.
+[   16.845497] audit: type=1400 audit(1798467252.252:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=294 comm="apparmor_parser"
+[   16.845570] audit: type=1400 audit(1798467252.252:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=293 comm="apparmor_parser"
+[   16.886039] audit: type=1400 audit(1798467252.300:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=305 comm="apparmor_parser"
+[   16.911384] audit: type=1400 audit(1798467252.328:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=304 comm="apparmor_parser"
+[   16.967304] zram: Added device: zram0
+[   16.971545] zram: Added device: zram1
+[   16.972807] zram: Added device: zram2
+[   17.060698] audit: type=1400 audit(1798467252.476:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=308 comm="apparmor_parser"
+[   17.170836] audit: type=1400 audit(1798467252.584:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="babeld" pid=317 comm="apparmor_parser"
+[   17.221244] audit: type=1400 audit(1798467252.628:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Xorg" pid=307 comm="apparmor_parser"
+[   17.221308] audit: type=1400 audit(1798467252.628:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Xorg_wrap" pid=307 comm="apparmor_parser"
+[   17.221329] audit: type=1400 audit(1798467252.628:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=321 comm="apparmor_parser"
+[   17.295742] zram0: detected capacity change from 0 to 3932208
+[   17.313623] audit: type=1400 audit(1798467252.728:11): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bfdd" pid=322 comm="apparmor_parser"
+[   17.415242] systemd[1]: Started systemd-udevd.service - Rule-based Manager for Device Events and Files.
+[   17.439328] systemd[1]: Starting plymouth-start.service - Show Plymouth Boot Screen...
+[   17.566921] systemd[1]: Started systemd-resolved.service - Network Name Resolution.
+[   17.572968] systemd[1]: Reached target nss-lookup.target - Host and Network Name Lookups.
+[   17.595710] Adding 1966100k swap on /dev/zram0.  Priority:5 extents:1 across:1966100k SS
+[   18.231754] systemd[1]: Received SIGRTMIN+20 from PID 158 (plymouthd).
+[   18.246772] systemd[1]: Finished plymouth-read-write.service - Tell Plymouth To Write Out Runtime Data.
+[   18.258738] zram1: detected capacity change from 0 to 102400
+[   18.273144] systemd[1]: Started plymouth-start.service - Show Plymouth Boot Screen.
+[   18.274684] systemd[1]: systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+[   18.281232] systemd[1]: Started systemd-ask-password-plymouth.path - Forward Password Requests to Plymouth Directory Watch.
+[   18.507518] systemd[1]: Finished armbian-zram-config.service - Armbian ZRAM config.
+[   18.537813] systemd[1]: Starting armbian-ramlog.service - Armbian memory supported logging...
+[   18.980330] EXT4-fs (zram1): mounted filesystem 5cd4156b-7d8d-4332-8ef4-3fa405b4f712 r/w without journal. Quota mode: none.
+[   20.051727] systemd[1]: Finished netplan-configure.service - Netplan Backend Configuration.
+[   21.379967] systemd[1]: systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+[   21.381274] systemd[1]: dev-hugepages.mount - Huge Pages File System skipped, unmet condition check ConditionPathExists=/sys/kernel/mm/hugepages
+[   21.435743] systemd[1]: Starting fake-hwclock-load.service - Restore the current clock...
+[   21.499725] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+[   21.500498] systemd[1]: systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+[   21.501364] systemd[1]: systemd-hwdb-update.service - Rebuild Hardware Database skipped, unmet condition check ConditionNeedsUpdate=/etc
+[   21.502030] systemd[1]: systemd-machine-id-commit.service - Save Transient machine-id to Disk skipped, unmet condition check ConditionPathIsMountPoint=/etc/machine-id
+[   21.502280] systemd[1]: systemd-pcrmachine.service - TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[   21.527481] systemd[1]: systemd-sysusers.service - Create System Users skipped, no trigger condition checks were met.
+[   21.527930] systemd[1]: systemd-tpm2-setup-early.service - Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[   21.528204] systemd[1]: systemd-pcrnvdone.service - TPM PCR NvPCR Initialization Separator skipped, unmet condition check ConditionPathExists=/etc/initrd-release
+[   21.528415] systemd[1]: systemd-pcrproduct.service - TPM NvPCR Product ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[   21.528580] systemd[1]: systemd-tpm2-setup.service - TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[   21.952672] kauditd_printk_skb: 67 callbacks suppressed
+[   21.952703] audit: type=1400 audit(1798467257.360:79): apparmor="STATUS" operation="profile_load" profile="unconfined" name="nvidia_modprobe" pid=447 comm="apparmor_parser"
+[   21.952736] audit: type=1400 audit(1798467257.360:80): apparmor="STATUS" operation="profile_load" profile="unconfined" name="nvidia_modprobe//kmod" pid=447 comm="apparmor_parser"
+[   22.009069] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[   22.019552] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+[   22.021987] systemd[1]: systemd-pstore.service - Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+[   22.099268] systemd[1]: fake-hwclock-load.service: Deactivated successfully.
+[   22.101690] systemd[1]: Finished fake-hwclock-load.service - Restore the current clock.
+[   24.255883] audit: type=1400 audit(1798467259.672:81): apparmor="STATUS" operation="profile_load" profile="unconfined" name="obsidian" pid=449 comm="apparmor_parser"
+[   24.282688] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[   24.299701] sun5i-a13-gpadc-iio: Failed to locate of_node [id: 0]
+[   24.315846] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[   24.338211] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[   24.364317] systemd[1]: Created slice system-systemd\x2dbacklight.slice - Slice /system/systemd-backlight.
+[   24.374596] systemd[1]: Starting systemd-backlight@backlight:lemaker-lcd-backlight.service - Load/Save Screen Backlight Brightness of backlight:lemaker-lcd-backlight...
+[   25.055581] sun4i-pinctrl 1c20800.pinctrl: supply vcc-pd not found, using dummy regulator
+[   25.067761] Registered IR keymap rc-empty
+[   25.085642] audit: type=1400 audit(1798467260.500:82): apparmor="STATUS" operation="profile_load" profile="unconfined" name="opera" pid=457 comm="apparmor_parser"
+[   25.088894] rc rc0: sunxi-ir as /devices/platform/soc/1c21800.ir/rc/rc0
+[   25.095428] rc rc0: lirc_dev: driver sunxi-ir registered at minor = 0, raw IR receiver, no transmitter
+[   25.095814] input: sunxi-ir as /devices/platform/soc/1c21800.ir/rc/rc0/input1
+[   25.115646] sunxi-ir 1c21800.ir: initialized sunXi IR driver
+[   25.122163] sun4i-drm display-engine: bound 1e00000.display-frontend (ops 0xc0b9e5c8)
+[   25.122592] sun4i-drm display-engine: bound 1e20000.display-frontend (ops 0xc0b9e5c8)
+[   25.123609] sun4i-drm display-engine: bound 1e60000.display-backend (ops 0xc0b9dd10)
+[   25.127523] audit: type=1400 audit(1798467260.544:83): apparmor="STATUS" operation="profile_load" profile="unconfined" name="opam" pid=454 comm="apparmor_parser"
+[   25.128231] sun4i-drm display-engine: bound 1e40000.display-backend (ops 0xc0b9dd10)
+[   25.129402] sun4i-drm display-engine: bound 1c0c000.lcd-controller (ops 0xc0b9c034)
+[   25.130440] sun4i-drm display-engine: No panel or bridge found... RGB output disabled
+[   25.130492] sun4i-drm display-engine: bound 1c0d000.lcd-controller (ops 0xc0b9c034)
+[   25.141357] sun4i-drm display-engine: bound 1c16000.hdmi (ops 0xc0ba0648)
+[   25.143720] [drm] Initialized sun4i-drm 1.0.0 for display-engine on minor 0
+[   25.273141] sun4i-drm display-engine: [drm] *ERROR* Unsupported infoframe type: 131
+[   25.273182] sun4i-drm display-engine: [drm] *ERROR* Unsupported infoframe type: 129
+[   25.311514] Console: switching to colour frame buffer device 128x37
+[   25.339370] sun4i-drm display-engine: [drm] fb0: sun4i-drmdrmfb frame buffer device
+[   25.377935] sunxi-mmc 1c12000.mmc: allocated mmc-pwrseq
+[   25.407238] sunxi-mmc 1c12000.mmc: initialized, max. request size: 16384 KB
+[   25.477099] mmc1: new high speed SDIO card at address 0001
+[   27.028565] mc: Linux media interface: v0.10
+[   28.081336] edt_ft5x06 1-0038: supply iovcc not found, using dummy regulator
+[   28.084490] axp20x-gpio axp20x-gpio: AXP209 pinctrl and GPIO driver loaded
+[   28.157685] systemd[1]: Finished systemd-backlight@backlight:lemaker-lcd-backlight.service - Load/Save Screen Backlight Brightness of backlight:lemaker-lcd-backlight.
+[   28.467308] videodev: Linux video capture interface: v2.00
+[   28.473981] audit: type=1400 audit(1798467263.876:84): apparmor="STATUS" operation="profile_load" profile="unconfined" name="os-prober" pid=464 comm="apparmor_parser"
+[   28.474052] audit: type=1400 audit(1798467263.888:85): apparmor="STATUS" operation="profile_load" profile="unconfined" name="ospf6d" pid=466 comm="apparmor_parser"
+[   28.479538] input: generic ft5x06 (79) as /devices/platform/soc/1c2b800.i2c/i2c-1/1-0038/input/input2
+[   28.496039] ehci-platform 1c14000.usb: EHCI Host Controller
+[   28.496129] ehci-platform 1c14000.usb: new USB bus registered, assigned bus number 1
+[   28.498800] ehci-platform 1c1c000.usb: EHCI Host Controller
+[   28.498897] ehci-platform 1c1c000.usb: new USB bus registered, assigned bus number 2
+[   28.525935] musb-hdrc musb-hdrc.1.auto: MUSB HDRC host driver
+[   28.526015] musb-hdrc musb-hdrc.1.auto: new USB bus registered, assigned bus number 3
+[   28.526730] ehci-platform 1c1c000.usb: irq 122, io mem 0x01c1c000
+[   28.534842] usb usb3: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+[   28.534905] usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   28.534925] usb usb3: Product: MUSB HDRC host driver
+[   28.534940] usb usb3: Manufacturer: Linux 6.18.71-current-sunxi musb-hcd
+[   28.534955] usb usb3: SerialNumber: musb-hdrc.1.auto
+[   28.537865] ehci-platform 1c1c000.usb: USB 2.0 started, EHCI 1.00
+[   28.538443] ehci-platform 1c14000.usb: irq 121, io mem 0x01c14000
+[   28.538919] hub 3-0:1.0: USB hub found
+[   28.539144] hub 3-0:1.0: 1 port detected
+[   28.540587] usb usb2: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+[   28.540631] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   28.540650] usb usb2: Product: EHCI Host Controller
+[   28.540665] usb usb2: Manufacturer: Linux 6.18.71-current-sunxi ehci_hcd
+[   28.540681] usb usb2: SerialNumber: 1c1c000.usb
+[   28.546816] ohci-platform 1c1c400.usb: Generic Platform OHCI controller
+[   28.547302] ehci-platform 1c14000.usb: USB 2.0 started, EHCI 1.00
+[   28.549079] ohci-platform 1c14400.usb: Generic Platform OHCI controller
+[   28.555469] hub 2-0:1.0: USB hub found
+[   28.555942] hub 2-0:1.0: 1 port detected
+[   28.557165] ohci-platform 1c1c400.usb: new USB bus registered, assigned bus number 4
+[   28.558753] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+[   28.558800] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   28.558820] usb usb1: Product: EHCI Host Controller
+[   28.558836] usb usb1: Manufacturer: Linux 6.18.71-current-sunxi ehci_hcd
+[   28.558853] usb usb1: SerialNumber: 1c14000.usb
+[   28.565693] hub 1-0:1.0: USB hub found
+[   28.566460] hub 1-0:1.0: 1 port detected
+[   28.571278] ohci-platform 1c14400.usb: new USB bus registered, assigned bus number 5
+[   28.582072] ohci-platform 1c1c400.usb: irq 123, io mem 0x01c1c400
+[   28.582960] ohci-platform 1c14400.usb: irq 124, io mem 0x01c14400
+[   28.588272] audit: type=1400 audit(1798467264.004:86): apparmor="STATUS" operation="profile_load" profile="unconfined" name="pageedit" pid=485 comm="apparmor_parser"
+[   28.640453] audit: type=1400 audit(1798467264.056:87): apparmor="STATUS" operation="profile_load" profile="unconfined" name="ospfd" pid=484 comm="apparmor_parser"
+[   28.655452] usb usb5: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+[   28.655508] usb usb5: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   28.655527] usb usb5: Product: Generic Platform OHCI controller
+[   28.655542] usb usb5: Manufacturer: Linux 6.18.71-current-sunxi ohci_hcd
+[   28.655557] usb usb5: SerialNumber: 1c14400.usb
+[   28.663765] hub 5-0:1.0: USB hub found
+[   28.667324] hub 5-0:1.0: 1 port detected
+[   28.668954] usb usb4: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+[   28.669011] usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   28.669031] usb usb4: Product: Generic Platform OHCI controller
+[   28.669047] usb usb4: Manufacturer: Linux 6.18.71-current-sunxi ohci_hcd
+[   28.669062] usb usb4: SerialNumber: 1c1c400.usb
+[   28.670358] hub 4-0:1.0: USB hub found
+[   28.670505] hub 4-0:1.0: 1 port detected
+[   28.713752] audit: type=1400 audit(1798467264.128:88): apparmor="STATUS" operation="profile_load" profile="unconfined" name="pathd" pid=486 comm="apparmor_parser"
+[   28.756375] lima 1c40000.gpu: gp - mali400 version major 1 minor 1
+[   28.756561] lima 1c40000.gpu: pp0 - mali400 version major 1 minor 1
+[   28.756688] lima 1c40000.gpu: pp1 - mali400 version major 1 minor 1
+[   28.756750] lima 1c40000.gpu: l2_cache0 64K, 4-way, 64byte cache line, 64bit external bus
+[   28.768173] lima 1c40000.gpu: bus rate = 300000000
+[   28.768224] lima 1c40000.gpu: mod rate = 384000000
+[   28.779369] [drm] Initialized lima 1.1.0 for 1c40000.gpu on minor 1
+[   28.811405] usb 2-1: new high-speed USB device number 2 using ehci-platform
+[   28.821321] sunxi_cedrus: module is from the staging directory, the quality is unknown, you have been warned.
+[   28.822885] audit: type=1400 audit(1798467264.236:89): apparmor="STATUS" operation="profile_load" profile="unconfined" name="pbrd" pid=487 comm="apparmor_parser"
+[   28.850808] cedrus 1c0e000.video-codec: Device registered as /dev/video0
+[   28.871732] audit: type=1400 audit(1798467264.288:90): apparmor="STATUS" operation="profile_load" profile="unconfined" name="pim6d" pid=489 comm="apparmor_parser"
+[   28.931858] audit: type=1400 audit(1798467264.348:91): apparmor="STATUS" operation="profile_load" profile="unconfined" name="pimd" pid=494 comm="apparmor_parser"
+[   28.946311] systemd[1]: systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+[   28.950190] systemd[1]: dev-hugepages.mount - Huge Pages File System skipped, unmet condition check ConditionPathExists=/sys/kernel/mm/hugepages
+[   28.978835] audit: type=1400 audit(1798467264.392:92): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell" pid=495 comm="apparmor_parser"
+[   28.978890] audit: type=1400 audit(1798467264.392:93): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell//QtWebEngineProcess" pid=495 comm="apparmor_parser"
+[   28.985736] usb 2-1: New USB device found, idVendor=8564, idProduct=1000, bcdDevice= 1.10
+[   28.985801] usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[   28.985825] usb 2-1: Product: JetFlashVault
+[   28.985846] usb 2-1: Manufacturer: Transcend
+[   28.985874] usb 2-1: SerialNumber: 0700070873DFA2878448
+[   28.992215] usb-storage 2-1:1.0: USB Mass Storage device detected
+[   29.059283] systemd[1]: Starting fake-hwclock-load.service - Restore the current clock...
+[   29.067270] usb 5-1: new low-speed USB device number 2 using ohci-platform
+[   29.087342] scsi host1: usb-storage 2-1:1.0
+[   29.182365] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+[   29.187613] systemd[1]: systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+[   29.188788] systemd[1]: systemd-hwdb-update.service - Rebuild Hardware Database skipped, unmet condition check ConditionNeedsUpdate=/etc
+[   29.189648] systemd[1]: systemd-machine-id-commit.service - Save Transient machine-id to Disk skipped, unmet condition check ConditionPathIsMountPoint=/etc/machine-id
+[   29.189938] systemd[1]: systemd-pcrmachine.service - TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[   29.190961] systemd[1]: systemd-sysusers.service - Create System Users skipped, no trigger condition checks were met.
+[   29.219398] systemd[1]: systemd-tpm2-setup-early.service - Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[   29.219748] systemd[1]: systemd-pcrnvdone.service - TPM PCR NvPCR Initialization Separator skipped, unmet condition check ConditionPathExists=/etc/initrd-release
+[   29.219987] systemd[1]: systemd-pcrproduct.service - TPM NvPCR Product ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[   29.220213] systemd[1]: systemd-tpm2-setup.service - TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[   29.277631] usb 5-1: New USB device found, idVendor=03f0, idProduct=0c4a, bcdDevice= 0.00
+[   29.277694] usb 5-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[   29.277712] usb 5-1: Product: HP
+[   29.277726] usb 5-1: Manufacturer: HP
+[   29.323957] input: HP HP as /devices/platform/soc/1c14400.usb/usb5/5-1/5-1:1.0/0003:03F0:0C4A.0001/input/input3
+[   29.324755] hid-generic 0003:03F0:0C4A.0001: input,hidraw0: USB HID v1.11 Mouse [HP HP] on usb-1c14400.usb-1/input0
+[   29.442158] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[   29.446066] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+[   29.449274] systemd[1]: systemd-pstore.service - Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+[   29.943910] systemd[1]: fake-hwclock-load.service: Deactivated successfully.
+[   29.954621] systemd[1]: Finished fake-hwclock-load.service - Restore the current clock.
+[   30.101704] scsi 1:0:0:0: Direct-Access     JetFlash Vault            PMAP PQ: 0 ANSI: 6
+[   30.116240] sd 1:0:0:0: Attached scsi generic sg0 type 0
+[   30.123368] sd 1:0:0:0: [sda] 14974976 512-byte logical blocks: (7.67 GB/7.14 GiB)
+[   30.125286] scsi 1:0:0:1: CD-ROM            JetFlash Vault            PMAP PQ: 0 ANSI: 0 CCS
+[   30.127195] scsi 1:0:0:1: Attached scsi generic sg1 type 5
+[   30.127995] sd 1:0:0:0: [sda] Write Protect is off
+[   30.128034] sd 1:0:0:0: [sda] Mode Sense: 23 00 00 00
+[   30.129099] sd 1:0:0:0: [sda] No Caching mode page found
+[   30.129147] sd 1:0:0:0: [sda] Assuming drive cache: write through
+[   30.183644]  sda: sda1
+[   30.191578] sd 1:0:0:0: [sda] Attached SCSI removable disk
+[   31.289096] systemd[1]: Finished armbian-ramlog.service - Armbian memory supported logging.
+[   31.382992] systemd[1]: Starting systemd-journald.service - Journal Service...
+[   32.361271] systemd[1]: systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+[   32.362765] systemd[1]: dev-hugepages.mount - Huge Pages File System skipped, unmet condition check ConditionPathExists=/sys/kernel/mm/hugepages
+[   32.394232] systemd[1]: Starting fake-hwclock-load.service - Restore the current clock...
+[   32.548168] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+[   32.548962] systemd[1]: systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+[   32.549862] systemd[1]: systemd-hwdb-update.service - Rebuild Hardware Database skipped, unmet condition check ConditionNeedsUpdate=/etc
+[   32.591996] systemd[1]: systemd-machine-id-commit.service - Save Transient machine-id to Disk skipped, unmet condition check ConditionPathIsMountPoint=/etc/machine-id
+[   32.592291] systemd[1]: systemd-pcrmachine.service - TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[   32.593310] systemd[1]: systemd-sysusers.service - Create System Users skipped, no trigger condition checks were met.
+[   32.593767] systemd[1]: systemd-tpm2-setup-early.service - Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[   32.594048] systemd[1]: systemd-pcrnvdone.service - TPM PCR NvPCR Initialization Separator skipped, unmet condition check ConditionPathExists=/etc/initrd-release
+[   32.594275] systemd[1]: systemd-pcrproduct.service - TPM NvPCR Product ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[   32.594499] systemd[1]: systemd-tpm2-setup.service - TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[   32.849409] systemd-journald[584]: Collecting audit messages is disabled.
+[   32.942387] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   33.033406] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[   33.055914] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+[   33.058496] systemd[1]: systemd-pstore.service - Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+[   33.228074] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   33.230272] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   33.275806] systemd[1]: Reached target usb-gadget.target - Hardware activated USB gadget.
+[   33.527288] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43362-sdio for chip BCM43362/1
+[   33.534488] systemd[1]: fake-hwclock-load.service: Deactivated successfully.
+[   33.576367] systemd[1]: Finished fake-hwclock-load.service - Restore the current clock.
+[   34.373619] kauditd_printk_skb: 60 callbacks suppressed
+[   34.373650] audit: type=1400 audit(1798467269.788:154): apparmor="STATUS" operation="profile_load" profile="unconfined" name="/usr/sbin/chronyd" pid=650 comm="apparmor_parser"
+[   34.375484] brcmfmac mmc1:0001:1: Direct firmware load for brcm/brcmfmac43362-sdio.sinovoip,bpi-m1-plus.bin failed with error -2
+[   34.375533] brcmfmac mmc1:0001:1: Falling back to sysfs fallback for: brcm/brcmfmac43362-sdio.sinovoip,bpi-m1-plus.bin
+[   34.509152] systemd[1]: Started systemd-journald.service - Journal Service.
+[   34.916420] audit: type=1400 audit(1798467270.328:155): apparmor="STATUS" operation="profile_load" profile="unconfined" name="/usr/bin/evince" pid=637 comm="apparmor_parser"
+[   34.916484] audit: type=1400 audit(1798467270.328:156): apparmor="STATUS" operation="profile_load" profile="unconfined" name="/usr/bin/evince//sanitized_helper" pid=637 comm="apparmor_parser"
+[   34.916505] audit: type=1400 audit(1798467270.328:157): apparmor="STATUS" operation="profile_load" profile="unconfined" name="/usr/bin/evince//snap_browsers" pid=637 comm="apparmor_parser"
+[   34.916522] audit: type=1400 audit(1798467270.332:158): apparmor="STATUS" operation="profile_load" profile="unconfined" name="/usr/bin/evince//snap_browsers//getent" pid=637 comm="apparmor_parser"
+[   34.916539] audit: type=1400 audit(1798467270.332:159): apparmor="STATUS" operation="profile_load" profile="unconfined" name="/usr/bin/evince//snap_browsers//systemctl" pid=637 comm="apparmor_parser"
+[   34.916556] audit: type=1400 audit(1798467270.332:160): apparmor="STATUS" operation="profile_load" profile="unconfined" name="/usr/bin/evince-previewer" pid=637 comm="apparmor_parser"
+[   34.916572] audit: type=1400 audit(1798467270.332:161): apparmor="STATUS" operation="profile_load" profile="unconfined" name="/usr/bin/evince-previewer//sanitized_helper" pid=637 comm="apparmor_parser"
+[   34.916589] audit: type=1400 audit(1798467270.332:162): apparmor="STATUS" operation="profile_load" profile="unconfined" name="/usr/bin/evince-thumbnailer" pid=637 comm="apparmor_parser"
+[   35.110474] audit: type=1400 audit(1798467270.488:163): apparmor="STATUS" operation="profile_load" profile="unconfined" name="rsyslogd" pid=696 comm="apparmor_parser"
+[   35.115381] brcmfmac mmc1:0001:1: Direct firmware load for brcm/brcmfmac43362-sdio.clm_blob failed with error -2
+[   35.115434] brcmfmac mmc1:0001:1: Falling back to sysfs fallback for: brcm/brcmfmac43362-sdio.clm_blob
+[   35.148522] systemd-journald[584]: Received client request to flush runtime journal.
+[   35.279565] usbcore: registered new interface driver uas
+[   35.635291] brcmfmac: brcmf_c_process_clm_blob: no clm_blob available (err=-2), device may have limited channels available
+[   35.635339] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   35.637544] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM43362/1 wl0: Apr 22 2013 14:50:00 version 5.90.195.89.6 FWID 01-b30a427d
+[   35.893845] sr 1:0:0:1: [sr0] scsi3-mmc drive: 31x/31x writer cd/rw tray
+[   35.899762] cdrom: Uniform CD-ROM driver Revision: 3.20
+[   35.995817] sr 1:0:0:1: Attached scsi CD-ROM sr0
+[   37.031338] RPC: Registered named UNIX socket transport module.
+[   37.031388] RPC: Registered udp transport module.
+[   37.031398] RPC: Registered tcp transport module.
+[   37.031409] RPC: Registered tcp-with-tls transport module.
+[   37.031419] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[   40.889255] kauditd_printk_skb: 56 callbacks suppressed
+[   40.889288] audit: type=1400 audit(1798467276.304:220): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1021 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   40.889968] audit: type=1400 audit(1798467276.304:221): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1021 comm="systemd-detect-" capability=38  capname="perfmon"
+[   40.891182] audit: type=1400 audit(1798467276.304:222): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1021 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   44.251238] audit: type=1400 audit(1798467279.663:223): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1058 comm="apparmor_parser"
+[   47.222456] NOTICE: Automounting of tracing to debugfs is deprecated and will be removed in 2030
+[   60.733048] sun7i-dwmac 1c50000.ethernet end0: Register MEM_TYPE_PAGE_POOL RxQ-0
+[   60.756025] sun7i-dwmac 1c50000.ethernet end0: PHY [stmmac-0:01] driver [Generic PHY] (irq=POLL)
+[   60.759105] sun7i-dwmac 1c50000.ethernet end0: No Safety Features support found
+[   60.759158] sun7i-dwmac 1c50000.ethernet end0: RX IPC Checksum Offload disabled
+[   60.759182] sun7i-dwmac 1c50000.ethernet end0: No MAC Management Counters available
+[   60.782863] sun7i-dwmac 1c50000.ethernet end0: PTP not supported by HW
+[   60.782920] sun7i-dwmac 1c50000.ethernet end0: configuring for phy/rgmii-id link mode
+[   63.265323] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[   63.265408] axp20x-i2c 0-0034: Unable to read parameter: -11
+[   64.588583] ieee80211 phy0: brcmf_p2p_create_p2pdev: timeout occurred
+[   64.588623] ieee80211 phy0: brcmf_cfg80211_add_iface: add iface p2p-dev-wlan0 type 10 failed: err=-5
+[   64.877574] sun7i-dwmac 1c50000.ethernet end0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   67.178905] audit: type=1400 audit(1798467302.590:224): apparmor="DENIED" operation="open" class="file" profile="/usr/sbin/cupsd" name="/etc/paperspecs" pid=1300 comm="cupsd" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   67.651978] audit: type=1400 audit(1798467303.062:225): apparmor="DENIED" operation="capable" class="cap" profile="/usr/sbin/cupsd" pid=1300 comm="cupsd" capability=12  capname="net_admin"
+[   71.481433] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[   71.481512] axp20x-i2c 0-0034: Unable to read parameter: -11
+[   74.774193] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[   74.774274] axp20x-i2c 0-0034: Unable to read parameter: -11
+[   82.403345] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[   82.403429] axp20x-i2c 0-0034: Unable to read parameter: -11
+[   83.091187] audit: type=1400 audit(1798467401.602:226): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=1622 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   83.091465] audit: type=1400 audit(1798467401.602:227): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=1622 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   83.094267] audit: type=1400 audit(1798467401.606:228): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=1622 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   83.094869] audit: type=1400 audit(1798467401.606:229): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=1622 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   86.444004] audit: type=1400 audit(1798467404.954:230): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/sys/firmware/devicetree/base/compatible" pid=1446 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   87.902211] sun4i-drm display-engine: [drm] *ERROR* Unsupported infoframe type: 131
+[   87.902267] sun4i-drm display-engine: [drm] *ERROR* Unsupported infoframe type: 129
+[   95.757123] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[   95.757258] axp20x-i2c 0-0034: Unable to read parameter: -11
+[   96.356255] audit: type=1400 audit(1798467414.865:231): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=1946 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   96.356682] audit: type=1400 audit(1798467414.865:232): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=1946 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   96.365587] audit: type=1400 audit(1798467414.873:233): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=1946 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   96.366683] audit: type=1400 audit(1798467414.877:234): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=1946 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   96.368632] audit: type=1400 audit(1798467414.877:235): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=1946 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   96.368920] audit: type=1400 audit(1798467414.877:236): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=1946 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   96.372892] audit: type=1400 audit(1798467414.881:237): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=1946 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   96.375157] audit: type=1400 audit(1798467414.885:238): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=1946 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  110.723441] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[  110.729831] axp20x-i2c 0-0034: Unable to read parameter: -11
+[  111.681345] audit: type=1400 audit(1798467430.192:239): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2566 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  111.690974] audit: type=1400 audit(1798467430.204:240): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2566 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  111.692652] audit: type=1400 audit(1798467430.204:241): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2566 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  111.692930] audit: type=1400 audit(1798467430.204:242): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2566 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  111.694535] audit: type=1400 audit(1798467430.204:243): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2566 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  111.699971] audit: type=1400 audit(1798467430.212:244): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2566 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  111.701714] audit: type=1400 audit(1798467430.212:245): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2566 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  111.706957] audit: type=1400 audit(1798467430.220:246): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2566 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  129.590105] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[  141.754752] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[  141.754829] axp20x-i2c 0-0034: Unable to read parameter: -11
+[  142.839751] audit: type=1400 audit(1798467461.346:247): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3805 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  142.839809] audit: type=1400 audit(1798467461.346:248): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3805 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  142.842751] audit: type=1400 audit(1798467461.350:249): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3805 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  142.842805] audit: type=1400 audit(1798467461.350:250): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3805 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  142.844307] audit: type=1400 audit(1798467461.350:251): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3805 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  142.844356] audit: type=1400 audit(1798467461.350:252): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3805 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  142.848896] audit: type=1400 audit(1798467461.358:253): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3805 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  142.854749] audit: type=1400 audit(1798467461.362:254): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3805 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  142.856017] audit: type=1400 audit(1798467461.362:255): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3805 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  142.856117] audit: type=1400 audit(1798467461.362:256): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3805 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  154.502817] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[  197.975866] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[  261.192331] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[  357.038341] i2c i2c-0: mv64xxx_i2c_fsm: Ctlr Error -- state: 0x2, status: 0x0, addr: 0x34, flags: 0x0
+[  459.790969] kauditd_printk_skb: 14 callbacks suppressed
+[  459.791002] audit: type=1400 audit(1798467778.277:271): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=4356 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  459.791168] audit: type=1400 audit(1798467778.277:272): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=4356 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  459.793061] audit: type=1400 audit(1798467778.277:273): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=4356 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  459.793264] audit: type=1400 audit(1798467778.277:274): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=4356 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  459.797082] audit: type=1400 audit(1798467778.281:275): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=4356 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  459.797603] audit: type=1400 audit(1798467778.285:276): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=4356 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  459.800807] audit: type=1400 audit(1798467778.285:277): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=4356 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  459.800868] audit: type=1400 audit(1798467778.285:278): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=4356 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
