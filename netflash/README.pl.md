@@ -58,6 +58,7 @@ Cała sztuczka jest w kroku 1. Zapis obrazu **nadpisuje system, z którego płyt
 - Płytka musi mieć 32-bitowy ARM (A20), system musi być na karcie SD (`/dev/mmcblkN`), a obraz musi się na niej zmieścić.
 - Nic się na płytce nie zmienia, dopóki nie wpiszesz `YES`.
 - Dwie sumy kontrolne: tego, co przyszło przez sieć, i tego, co płytka odczyta z karty (po opróżnieniu pamięci podręcznej, więc naprawdę z karty). Obie muszą się równać sumie, którą komputer policzył przy wysyłaniu.
+- Jeśli odczyt z karty się nie zgadza, karta jest czytana jeszcze raz, różniące się kawałki po 4 MiB są zapisywane ponownie i cała karta jest sprawdzana od nowa (do 3 razy). Skrypt wypisuje numery złych bloków. Jeśli wracają te same bloki, karta jest zużyta.
 - Płytka restartuje się dopiero po potwierdzeniu z komputera. Jeśli coś się nie zgadza (także uszkodzone archiwum `.xz` wykryte przy rozpakowywaniu), płytka się nie restartuje, a stary system zostaje zamrożony: wyłącz płytkę, wyjmij kartę i nagraj obraz na komputerze. Obrazy większe niż 4 GB są liczone i sprawdzane poprawnie.
 - Po zapisie stare partycje są ustawiane tylko do odczytu, a karta zostaje odłączona od starego systemu, więc jego obsługa systemu plików nie zapisze nic na nowy obraz przed restartem.
 - Restart nie czeka na nic, co mogłoby się zawiesić, a na zapas jest włączony sprzętowy watchdog. Komputer sprawdza, czy płytka naprawdę zniknęła z sieci, i ostrzega, jeśli nie.

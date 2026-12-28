@@ -359,9 +359,14 @@ fi
 #     a warstwa blokowa tylko ostrzega). Po odpieciu karty kazdy taki zapis konczy
 #     sie bledem w pamieci, a nowy obraz zostaje nietkniety. Restart (sysrq,
 #     watchdog) dziala z RAM, a U-Boot po resecie wykrywa karte od nowa.
-KARTA=\$(\$BB basename "\$(\$BB readlink -f /sys/block/\${DEV##*/}/device)")
-[ -n "\$KARTA" ] && [ -e /sys/bus/mmc/drivers/mmcblk/unbind ] &&
-	echo "\$KARTA" > /sys/bus/mmc/drivers/mmcblk/unbind 2> /dev/null
+odepnij_karte() {
+	KARTA=\$(\$BB basename "\$(\$BB readlink -f /sys/block/\${DEV##*/}/device)")
+	[ -n "\$KARTA" ] && [ -e /sys/bus/mmc/drivers/mmcblk/unbind ] &&
+		echo "\$KARTA" > /sys/bus/mmc/drivers/mmcblk/unbind 2> /dev/null
+}
+# DLACZEGO nie zawsze od razu: gdy odczyt z karty sie nie zgadza, karta jest
+#     jeszcze potrzebna do naprawy (polecenia SUMS, READ i WRITE nizej).
+if [ "\$ODCZYT" = - ] || [ "\$ODCZYT" = "\$SUMA" ]; then odepnij_karte; fi
 echo "RESULT code=\$KOD bytes=\${BAJTY:-0} sum=\${SUMA:--} readback=\$ODCZYT"
 exec >&- <&-
 
@@ -377,14 +382,15 @@ exec >&- <&-
 #     odswiezamy go: jesli restart przez sysrq nie zadziala, watchdog
 #     zresetuje plytke po kilkunastu sekundach.
 # DLACZEGO w petli: puste polaczenie (np. sprawdzanie portu) nie moze zuzyc
-#     jedynej szansy na potwierdzenie. Czekamy do 10 minut na slowo RESTART.
-KONIEC=\$((\$(\$BB date +%s) + 600))
-while :; do
-	ODP=\$(\$BB timeout 120 \$BB nc -l -p ${PORT_POTW} < /dev/null)
-	[ "\$ODP" = RESTART ] && break
-	[ "\$(\$BB date +%s)" -ge "\$KONIEC" ] && break
+#     jedynej szansy na potwierdzenie, a przy naprawie polecen jest wiele.
+#     Czekamy do 10 minut od ostatniego polecenia (command.sh zapisuje jego czas).
+\$BB date +%s > \$W/last
+while [ ! -e \$W/restart ]; do
+	\$BB timeout 300 \$BB nc -l -p ${PORT_POTW} -e \$W/command.sh
+	[ \$((\$(\$BB date +%s) - \$(\$BB cat \$W/last))) -ge 600 ] && break
 done
-if [ "\$ODP" = RESTART ]; then
+if [ -e \$W/restart ]; then
+	odepnij_karte
 	[ -e /dev/watchdog ] && exec 3> /dev/watchdog
 	echo b > /proc/sysrq-trigger
 	\$BB sleep 60
@@ -397,10 +403,52 @@ fi
 #     zapisany (2026-12-19). Plytke trzeba wtedy wylaczyc i wlaczyc.
 EOF
 
+# CO: polecenia z komputera po zapisie, jedno na polaczenie:
+#     SUMS OD ILE   sumy kontrolne kawalkow karty po 4 MiB
+#     TAIL NR ILE   suma ostatniego, niepelnego kawalka (ILE bajtow)
+#     READ NR       zawartosc kawalka (komputer pokazuje, ktore bloki sa zle)
+#     WRITE NR      nowa zawartosc kawalka, zapisywana na karte
+#     RESTART       wszystko sie zgadza, mozna uruchomic nowy system
+# DLACZEGO: gdy odczyt z karty nie zgadza sie z obrazem, wystarczy poprawic zle
+#     kawalki, bez wyjmowania karty i wgrywania calosci od nowa.
+cat > "${PACZKA}/command.sh" << EOF
+#!/run/netflash/busybox sh
+BB=/run/netflash/busybox
+W=/run/netflash
+DEV=${DEVICE}
+exec 2>> \$W/receiver.log
+read -r CMD A B || exit 0
+\$BB date +%s > \$W/last
+case "\$CMD" in
+	SUMS)
+		echo 3 > /proc/sys/vm/drop_caches
+		I=\$A
+		while [ "\$I" -lt \$((A + B)) ]; do
+			S=\$(\$BB dd if="\$DEV" bs=4M skip="\$I" count=1 2> /dev/null | \$BB sha256sum)
+			echo "\$I \${S%% *}"
+			I=\$((I + 1))
+		done
+		;;
+	TAIL)
+		echo 3 > /proc/sys/vm/drop_caches
+		S=\$(\$BB dd if="\$DEV" bs=4M skip="\$A" count=1 2> /dev/null | \$BB head -c "\$B" | \$BB sha256sum)
+		echo "\$A \${S%% *}"
+		;;
+	READ) \$BB dd if="\$DEV" bs=4M skip="\$A" count=1 2> /dev/null ;;
+	WRITE)
+		\$BB dd of="\$DEV" bs=4M seek="\$A" iflag=fullblock conv=notrunc,fsync
+		echo "WRITTEN \$?"
+		;;
+	RESTART) echo 1 > \$W/restart ;;
+esac
+\$BB date +%s > \$W/last
+EOF
+
 cat > "${PACZKA}/prepare.sh" << EOF
 set -e
 W=/run/netflash
-chmod 755 \$W/busybox \$W/receiver.sh
+chmod 755 \$W/busybox \$W/receiver.sh \$W/command.sh
+rm -f \$W/restart
 
 # CO: wylaczenie sprzetowego watchdoga, jesli pilnuje go systemd.
 # DLACZEGO: podczas zapisu systemd moze sie zawiesic (jego pliki na karcie
@@ -441,7 +489,7 @@ echo READY
 EOF
 
 echo "Preparing the board ..."
-tar -C "${PACZKA}" -cf - busybox receiver.sh prepare.sh |
+tar -C "${PACZKA}" -cf - busybox receiver.sh command.sh prepare.sh |
 	na_plytce "${SUDO} sh -c 'set -e; mkdir -p /run/netflash; mountpoint -q /run/netflash || mount -t tmpfs -o size=32m,mode=700 tmpfs /run/netflash; tar -x -C /run/netflash; sh /run/netflash/prepare.sh'" |
 	grep READY > /dev/null || blad "preparing the board failed (nothing was written yet)"
 
@@ -471,17 +519,26 @@ if sock is None:
     sys.exit(2)
 sock.settimeout(None)
 
+KAWALEK = 4 << 20
 suma = hashlib.sha256()
+sumy = []           # sumy kolejnych kawalkow po 4 MiB, do ewentualnej naprawy
+biezacy = hashlib.sha256()
 wyslane = 0
 start = ostatni = time.monotonic()
 wejscie = rozpakuj.stdout
 while True:
+    # DLACZEGO read(1 MiB) z bufora: zwraca pelny 1 MiB (poza koncem obrazu),
+    #     wiec 4 porcje to dokladnie jeden kawalek 4 MiB.
     kawalek = wejscie.read(1 << 20)
     if not kawalek:
         break
     sock.sendall(kawalek)
     suma.update(kawalek)
+    biezacy.update(kawalek)
     wyslane += len(kawalek)
+    if wyslane % KAWALEK == 0:
+        sumy.append(biezacy.hexdigest())
+        biezacy = hashlib.sha256()
     teraz = time.monotonic()
     if teraz - ostatni >= 1:
         ostatni = teraz
@@ -490,6 +547,10 @@ while True:
         cel = f" / {rozmiar / 1048576:.0f}" if rozmiar else ""
         print(f"\r  {mb:.0f}{cel} MiB, {tempo:.1f} MiB/s   ", end="", file=sys.stderr, flush=True)
 print(f"\r  sent {wyslane / 1048576:.0f} MiB in {time.monotonic() - start:.0f} s          ", file=sys.stderr)
+
+RESZTA = wyslane % KAWALEK
+if RESZTA:
+    sumy.append(biezacy.hexdigest())    # ostatni, niepelny kawalek
 
 kod_rozpakowania = rozpakuj.wait()
 sock.shutdown(socket.SHUT_WR)
@@ -520,25 +581,105 @@ if wynik.get("bytes") != str(wyslane):
     bledy.append(f"the board wrote {wynik.get('bytes')} bytes, {wyslane} were sent")
 if wynik.get("sum") != nasza:
     bledy.append("the checksum of the received data does not match")
-if wynik.get("readback") not in ("-", nasza):
-    bledy.append("the checksum read back from the card does not match (faulty card?)")
 if bledy:
     for b in bledy:
         print("ERROR: " + b, file=sys.stderr)
     sys.exit(1)
 print(f"  sha256 {nasza}", file=sys.stderr)
 
-# CO: potwierdzenie dla plytki, ze moze sie zrestartowac.
-for _ in range(30):
+
+
+def polecenie(tekst, dane=b""):
+    """CO: jedno polecenie dla command.sh na plytce, zwraca odpowiedz."""
+    for _ in range(30):
+        try:
+            s = socket.create_connection((host, port_potw), timeout=5)
+            break
+        except OSError:
+            time.sleep(1)
+    else:
+        raise OSError("the board does not answer")
+    with s:
+        s.settimeout(240)
+        s.sendall(tekst.encode() + b"\n" + dane)
+        s.shutdown(socket.SHUT_WR)
+        odp = b""
+        while True:
+            d = s.recv(1 << 16)
+            if not d:
+                return odp
+            odp += d
+
+
+def zle_kawalki():
+    """CO: porownuje cala karte z obrazem, zwraca numery roznych kawalkow."""
+    zle, ile = [], len(sumy) - (1 if RESZTA else 0)
+    # DLACZEGO po 32: krotkie polaczenia, widac postep i nie dziala limit czasu.
+    for od in range(0, ile, 32):
+        n = min(32, ile - od)
+        odp = dict(l.split() for l in polecenie(f"SUMS {od} {n}").decode().splitlines())
+        if len(odp) != n:
+            raise OSError("incomplete answer from the board")
+        zle += [i for i in range(od, od + n) if odp[str(i)] != sumy[i]]
+        print(f"\r  checked {(od + n) * 4} / {ile * 4} MiB, different parts: {len(zle)}   ", end="", file=sys.stderr, flush=True)
+    print(file=sys.stderr)
+    if RESZTA and polecenie(f"TAIL {ile} {RESZTA}").decode().split() != [str(ile), sumy[ile]]:
+        zle.append(ile)
+    return zle
+
+
+def napraw(zle):
+    """CO: czyta obraz jeszcze raz i nadpisuje na karcie zle kawalki."""
+    zrodlo = subprocess.Popen(sys.argv[5:], stdout=subprocess.PIPE)
     try:
-        with socket.create_connection((host, port_potw), timeout=5) as potw:
-            potw.sendall(b"RESTART")
-        break
-    except OSError:
-        time.sleep(1)
-else:
+        for nr in range(max(zle) + 1):
+            dobry = zrodlo.stdout.read(KAWALEK)
+            if nr not in zle:
+                continue
+            if hashlib.sha256(dobry).hexdigest() != sumy[nr]:
+                raise OSError("the image on the computer changed or cannot be read")
+            # CO: numery roznych blokow 4 KiB. DLACZEGO: po nich widac przyczyne
+            #     (pojedyncze bloki = dopisal je stary system, dlugie ciagi = karta).
+            karta = polecenie(f"READ {nr}")
+            bloki = [nr * 1024 + b // 4096 for b in range(0, len(dobry), 4096) if karta[b:b + 4096] != dobry[b:b + 4096]]
+            opis = ", ".join(map(str, bloki[:12])) + (", ..." if len(bloki) > 12 else "")
+            print(f"  part {nr}: {len(bloki)} different 4 KiB blocks" + (f" ({opis})" if bloki else " (reads correctly now)"), file=sys.stderr)
+            odp = polecenie(f"WRITE {nr}", dobry).decode().split()
+            if odp != ["WRITTEN", "0"]:
+                raise OSError(f"writing part {nr} failed")
+    finally:
+        zrodlo.kill()
+        zrodlo.wait()
+
+
+# CO: odczyt z karty nie zgadza sie z obrazem: znalezc zle kawalki i je poprawic.
+# DLACZEGO po naprawie znowu cala karta: restart tylko wtedy, gdy caly obraz
+#     na karcie jest zgodny, a nie tylko poprawione miejsca.
+if wynik.get("readback") not in ("-", nasza):
+    print("The data read back from the card does not match, reading the card again ...", file=sys.stderr)
+    try:
+        for proba in range(4):
+            zle = zle_kawalki()
+            if not zle:
+                break
+            if proba == 3 or len(zle) > 100:
+                raise OSError(f"{len(zle)} parts still differ (faulty card?)")
+            print(f"Writing {len(zle)} different parts again ...", file=sys.stderr)
+            napraw(set(zle))
+    except (OSError, ValueError, KeyError) as e:
+        print(f"ERROR: the card does not match the image: {e}", file=sys.stderr)
+        sys.exit(1)
+    if proba == 0:
+        print("  the second reading is correct, it was a one-time read error", file=sys.stderr)
+    else:
+        print("  the card was repaired", file=sys.stderr)
+
+# CO: potwierdzenie dla plytki, ze moze sie zrestartowac.
+try:
+    polecenie("RESTART")
+except OSError:
     print("WARNING: the board did not get the confirmation, restart it by hand", file=sys.stderr)
-print("  checksum of the received data OK" + (", read back from the card OK" if wynik.get("readback") != "-" else ""), file=sys.stderr)
+print("  checksum of the received data OK" + (", the card matches the image" if wynik.get("readback") != "-" else ""), file=sys.stderr)
 PYTHON
 set +e
 python3 -c "${WYSYLKA}" "${BOARD}" "${PORT}" "${PORT_POTW}" "${ROZMIAR:-0}" "${ROZPAKUJ[@]}" "${PLIK}"
